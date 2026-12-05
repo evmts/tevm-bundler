@@ -8,7 +8,7 @@ the TEVM language server and TypeScript plugin; the VS Code extension; and
 `@tevm/effect`.
 
 This repository is maintained independently from
-[`tevm`](https://github.com/evmts/tevm-monorepo). Applications install `tevm`
+[`tevm`](https://github.com/evmts/tevm). Applications install `tevm`
 for the in-process Ethereum node and install one of the packages here to compile
 and load Solidity. Keeping the bundler pipeline separate lets its packages
 release without forcing a release of the core node.
@@ -24,10 +24,10 @@ pnpm add -D @tevm/vite-plugin
 ```ts
 // vite.config.ts
 import { defineConfig } from 'vite'
-import { tevmVite } from '@tevm/vite-plugin'
+import { vitePluginTevm } from '@tevm/vite-plugin'
 
 export default defineConfig({
-	plugins: [tevmVite()],
+	plugins: [vitePluginTevm()],
 })
 ```
 

@@ -44,13 +44,14 @@ distributed as prebuilt native binaries. They implement the same behaviour with
 lower overhead; the JavaScript versions remain the reference implementations and
 the portable fallback.
 
-## `evmts/tevm-monorepo` — Tevm core
+## `evmts/tevm` — Tevm core
 
-The in-process Ethereum node and everything around it: `tevm`,
-`@tevm/memory-client`, `@tevm/contract`, `@tevm/utils`, `@tevm/logger`,
-`@tevm/actions`, the VM, state, and blockchain packages. Contract, utility, and
-logger packages deliberately remain in core; similarly named split repositories
-were archived and must not be used as dependency sources.
+The in-process Ethereum node and core EVM packages: `tevm`,
+`@tevm/memory-client`, `@tevm/actions`, `@tevm/node`, `@tevm/common`,
+`@tevm/utils`, the VM, state, and blockchain packages. `@tevm/utils` remains a
+compatibility dependency in core while Ethereum primitives migrate to
+[Voltaire](https://github.com/evmts/voltaire); there is intentionally no
+standalone `tevm-utils` repository.
 
 The relationship is deliberately one-directional at build time:
 
@@ -65,19 +66,22 @@ The relationship is deliberately one-directional at build time:
 
 Splitting them means a fix to the webpack adapter does not force a release of
 the EVM, and vice versa. Documentation for core lives at
-[tevm.sh](https://tevm.sh).
+[tevm.sh](https://tevm.sh) and [node.tevm.sh](https://node.tevm.sh).
 
 ## Other split repositories
 
 | Repository | Site | Contents |
 | --- | --- | --- |
-| `evmts/tevm-cli` | [cli.tevm.sh](https://cli.tevm.sh) | The `tevm` command line tool |
+| [`evmts/tevm-contract`](https://github.com/evmts/tevm-contract) | [contract.tevm.sh](https://contract.tevm.sh) | `@tevm/contract` shared type-safe contract kernel |
+| [`evmts/tevm-logger`](https://github.com/evmts/tevm-logger) | [logger.tevm.sh](https://logger.tevm.sh) | `@tevm/logger` structured logging |
+| [`evmts/tevm-cli`](https://github.com/evmts/tevm-cli) | [cli.tevm.sh](https://cli.tevm.sh) | `@tevm/cli` (`tevm` binary) and `tevm-run` |
+| [`evmts/tevm-test`](https://github.com/evmts/tevm-test) | [test.tevm.sh](https://test.tevm.sh) | `@tevm/test-matchers`, `@tevm/test-node`, `@tevm/test-utils` |
+| [`evmts/tevm-ethers`](https://github.com/evmts/tevm-ethers) | [ethers.tevm.sh](https://ethers.tevm.sh) | `@tevm/ethers` Ethers.js v6 adapter |
+| [`evmts/tevm-examples`](https://github.com/evmts/tevm-examples) | [examples.tevm.sh](https://examples.tevm.sh) | Standalone example applications |
 
-Two things that used to sit next to the bundler are explicitly **not** here:
-
-- **whatsabi integration** has been folded into Voltaire and the standalone
-  package is being removed. Do not depend on it.
-- **MUD support** and **tevm-run** have moved to their own repositories.
+Note that whatsabi integration has been folded into
+[Voltaire](https://github.com/evmts/voltaire), and MUD integration is maintained
+separately at [mud.tevm.sh](https://mud.tevm.sh).
 
 ## Choosing what to install
 

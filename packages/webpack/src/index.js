@@ -8,7 +8,7 @@
  * @example
  * ```javascript
  * // webpack.config.js
- * const { WebpackPluginTevm } = require('@tevm/webpack')
+ * const { WebpackPluginTevm } = require('@tevm/webpack-plugin')
  *
  * module.exports = {
  *   entry: './src/index.js',

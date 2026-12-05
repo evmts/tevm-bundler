@@ -23,15 +23,15 @@ jobs:
     outputs:
       publish-native: ${{ steps.release-state.outputs.publish-native }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 9.15.9
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
@@ -96,13 +96,13 @@ jobs:
             target: x86_64-pc-windows-msvc
             flags: ''
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 9.15.9
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
@@ -131,7 +131,7 @@ jobs:
         run: pnpm exec napi build --platform --release --no-js --target "${{ matrix.settings.target }}" ${{ matrix.settings.flags }}
 
       - name: Upload native binding
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: native-${{ matrix.package }}-${{ matrix.settings.target }}
           path: |
@@ -152,7 +152,7 @@ jobs:
           - resolutions-rs
           - runtime-rs
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Build FreeBSD binding
         uses: cross-platform-actions/action@v1.3.0
@@ -177,7 +177,7 @@ jobs:
             pnpm --dir "packages/${{ matrix.package }}" exec napi build --platform --release --no-js --target x86_64-unknown-freebsd
 
       - name: Upload FreeBSD binding
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: native-${{ matrix.package }}-x86_64-unknown-freebsd
           path: packages/${{ matrix.package }}/tevm_*.node
@@ -197,15 +197,15 @@ jobs:
       (needs.native-freebsd.result == 'success' || needs.native-freebsd.result == 'skipped')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 9.15.9
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
@@ -219,7 +219,7 @@ jobs:
 
       - name: Download resolutions native bindings
         if: needs.verify.outputs.publish-native == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: native-resolutions-rs-*
           path: packages/resolutions-rs/artifacts
@@ -227,7 +227,7 @@ jobs:
 
       - name: Download runtime native bindings
         if: needs.verify.outputs.publish-native == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: native-runtime-rs-*
           path: packages/runtime-rs/artifacts
@@ -247,27 +247,6 @@ jobs:
             test -f "${directory}/${entry}"
           done
 
-      - name: Configure npm publishing authentication
-        shell: bash
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if [ -n "${NPM_CONFIG_USERCONFIG:-}" ]; then
-            rm -f "${NPM_CONFIG_USERCONFIG}"
-          fi
-
-          if [ -n "${NODE_AUTH_TOKEN}" ]; then
-            printf '\n//registry.npmjs.org/:_authToken=%s\n' "${NODE_AUTH_TOKEN}" >> ~/.npmrc
-          else
-            echo "NODE_AUTH_TOKEN=" >> "$GITHUB_ENV"
-            echo "NPM_TOKEN=" >> "$GITHUB_ENV"
-          fi
-
-          {
-            echo "NPM_CONFIG_PROVENANCE=true"
-            echo "NPM_CONFIG_USERCONFIG="
-          } >> "$GITHUB_ENV"
-
       - uses: changesets/action@v1
         with:
           version: pnpm changeset-version
@@ -276,6 +255,3 @@ jobs:
           commit: "chore: release packages"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_CONFIG_PROVENANCE: "true"

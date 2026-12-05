@@ -20,9 +20,9 @@ npm install @tevm/contract
 ```
 
 `@tevm/contract` is a runtime dependency: the modules generated from your
-Solidity files import `createContract` from it. It ships from the
-[tevm core repository](https://github.com/evmts/tevm-monorepo), not from this
-one. If your project already depends on `tevm`, that is enough — the generated
+Solidity files import `createContract` from it. It ships from
+[`evmts/tevm-contract`](https://github.com/evmts/tevm-contract), not from this
+repository. If your project already depends on `tevm`, that is enough — the generated
 code will import from `tevm/contract` instead.
 
 All packages in this repository are published under the `@tevm` scope and are
