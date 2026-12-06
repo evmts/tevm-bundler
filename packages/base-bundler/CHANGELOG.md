@@ -1,5 +1,16 @@
 # @tevm/base
 
+## 1.0.1
+
+### Patch Changes
+
+- Updated dependencies [[`3c621d4`](https://github.com/evmts/tevm-bundler/commit/3c621d44109909513c463fd15c6cdab34a38a386)]:
+  - @tevm/bundler-cache@1.0.1
+  - @tevm/compiler@1.0.1
+  - @tevm/config@1.0.1
+  - @tevm/runtime@1.0.1
+  - @tevm/solc@1.0.1
+
 ## 1.0.0
 
 ### Patch Changes
