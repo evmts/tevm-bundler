@@ -1,0 +1,20 @@
+# Each measurement's `baseline`, the size, count, or check `uphill --update` accepted, and its
+# `target`. Edit a target here, and each run reports what changed since the baseline.
+
+verification:
+  lean-no-sorry:
+    "*": { baseline: pass }
+  lean-theorems: { baseline: 90, target: 90 }
+  smt-proofs: { baseline: 16, target: 16 }
+  smt-source-pins: { baseline: 21, target: 21 }
+  fuzz-suites: { baseline: 11, target: 11 }
+
+safety:
+  safety-audit-drift:
+    "*": { baseline: pass }
+  no-code-eval:
+    "*": { baseline: pass }
+  rust-unsafe-blocks:
+    "*": { target: 1 }
+    packages/resolutions-rs/src/module_factory.rs: { baseline: 1 }
+  rust-panic-sites: { baseline: 11, target: 0 }

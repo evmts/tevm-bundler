@@ -1,0 +1,91 @@
+name: Continuous Fuzzing
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Nightly deep campaign at 03:00 UTC with a date-derived seed.
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: 'Iterations per fuzz target'
+        required: false
+        default: '20000'
+      seed:
+        description: 'Seed (empty picks the run number)'
+        required: false
+        default: ''
+
+concurrency:
+  group: fuzz-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  # Pull requests and pushes run a smoke campaign. The nightly and manual runs go deep.
+  FUZZ_RUNS: ${{ github.event.inputs.runs || (github.event_name == 'schedule' && '20000' || '2000') }}
+  FUZZ_SEED: ${{ github.event.inputs.seed || github.run_number }}
+
+jobs:
+  property-fuzz:
+    name: Property fuzz suites (TypeScript and Rust proptest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@1.98.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Run every fuzz suite with FUZZ_SEED=${{ env.FUZZ_SEED }} FUZZ_RUNS=${{ env.FUZZ_RUNS }}
+        run: pnpm test:fuzz
+
+  differential-fuzz:
+    name: Lean-to-TypeScript differential oracle
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install elan and the pinned Lean 4 toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Cache Lean build and toolchain
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.elan/toolchains
+            verify/lean/.lake
+          key: ${{ runner.os }}-lean-${{ hashFiles('verify/lean/lean-toolchain', 'verify/lean/lakefile.toml', 'verify/lean/**/*.lean') }}
+          restore-keys: |
+            ${{ runner.os }}-lean-
+      - name: Build the Lean oracle
+        working-directory: verify/lean
+        run: lake build --wfail
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Differential fuzz with DIFF_SEED=${{ env.FUZZ_SEED }} DIFF_RUNS=${{ env.FUZZ_RUNS }}
+        run: node verify/differential/lean-ts-differential.mjs
+        env:
+          DIFF_RUNS: ${{ env.FUZZ_RUNS }}
+          DIFF_SEED: ${{ env.FUZZ_SEED }}

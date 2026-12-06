@@ -1,0 +1,23 @@
+import TevmBundlerVerify.Audit
+import TevmBundlerVerify.CacheConfinement
+import TevmBundlerVerify.Remapping
+import TevmBundlerVerify.ImportGraph
+import TevmBundlerVerify.Scanner
+import TevmBundlerVerify.VirtualModule
+import TevmBundlerVerify.Lsp
+
+/-! Axiom audit of every headline theorem. -/
+
+open TevmBundler
+
+#audit_proof clean_normalize normalize_idem normalize_append_clean relative_inside
+#audit_proof clean_cacheRoot entryDir_confined filePath_confined filePath_parent entryDir_external
+#audit_proof entryDir_internal_not_external entryDir_injective escapeSeg_ne_external
+#audit_proof select_sound select_longest select_complete select_order_independent
+#audit_proof select_order_independent_value clean_resolveFormatted isWithin_prefix
+#audit_proof isWithin_directory_confined splitOn_append_sep prefix_eq_of_length
+#audit_proof Graph.resolve_closed Graph.resolve_exact Graph.resolve_nodup Graph.run_deterministic
+#audit_proof Graph.resolve_terminates Scanner.skipComment_ge
+#audit_proof loadInclude_requires_sol loadInclude_sidecar_suppresses loadInclude_dts_irrelevant
+#audit_proof loadInclude_rejects_dts_file isSolidity_length isSolidity_not_hidden
+#audit_proof hashStep_exact hashUnits_lt hashUnits_last_edit_detected solidityUri_creates_virtualCode

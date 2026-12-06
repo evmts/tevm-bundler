@@ -1,0 +1,52 @@
+# .agents/uphill/uphill.yaml — Continuous quality metrics and hill climbing for evmts/tevm-bundler.
+# Scripts run from the repository root and append metric lines to $UPHILL_METRICS.
+
+verification:
+  title: Verification & Fuzzing
+  description: Lean 4 proofs, SMT-LIB2 proofs, source pins, and fuzz suites that cover the bundler's confinement and parity invariants.
+  run: bun .agents/uphill/metrics/verification.ts
+  # Every Lean file under verify/lean must be free of sorry, admit, axiom, and native_decide.
+  lean-no-sorry:
+    description: Never commit `sorry`, `admit`, `axiom`, or `native_decide` in verify/lean/**/*.lean; close every proof.
+    weight: 2
+  # Count of Lean 4 theorems in verify/lean.
+  lean-theorems:
+    description: Add Lean 4 theorems in verify/lean/ for path confinement, remapping precedence, import-graph traversal, and cache parity.
+    better: higher
+    poor: 40
+  # Count of SMT-LIB2 theorem files in verify/smt/proofs (vacuity companions excluded).
+  smt-proofs:
+    description: Add SMT-LIB2 proofs in verify/smt/run_smt_suite.py for string, bit-vector, and arithmetic facts the production code relies on.
+    better: higher
+    poor: 8
+  # Count of production declarations hashed in verify/smt/model_pins.json.
+  smt-source-pins:
+    description: Pin every production declaration that a Lean or SMT model describes in verify/smt/model_pins.json.
+    better: higher
+    poor: 10
+  # Count of seeded fuzz suites (TypeScript *.fuzz.spec.ts, Rust fuzz_proptest.rs, and the Lean differential fuzzer).
+  fuzz-suites:
+    description: Add a seeded fuzz suite for every package that parses or resolves untrusted input.
+    better: higher
+    poor: 6
+
+safety:
+  title: Safety Audit
+  description: Zero-drift audit of filesystem, process, loader, and Rust FFI operations in SAFETY.md.
+  run: bun .agents/uphill/metrics/safety.ts
+  # scripts/check-safety-audit.py must exit 0.
+  safety-audit-drift:
+    description: Keep SAFETY.md in exact agreement with production source; update the registry entry whenever an audited file gains or loses an operation.
+    weight: 3
+  # Production files must not evaluate strings as code.
+  no-code-eval:
+    description: Never use eval, new Function, or node:vm in production source under packages/*/src.
+    weight: 2
+  # Count of unsafe blocks per Rust source file.
+  rust-unsafe-blocks:
+    description: Keep unsafe blocks out of the Rust N-API crates; wrap any unavoidable libc call in one audited function.
+    poor: 4
+  # Count of unwrap, expect, and panic sites in production Rust.
+  rust-panic-sites:
+    description: Replace unwrap and expect in production Rust with Result propagation so no panic reaches the N-API boundary.
+    poor: 30

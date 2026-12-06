@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { cacheHash } from './cacheHash.js'
+import { getCacheEntryDir } from './getCacheEntryDir.js'
 
 /**
  * Resolves the path for the metadata file associated with a Solidity module.
@@ -32,26 +32,7 @@ import { cacheHash } from './cacheHash.js'
  * @internal
  */
 export const getMetadataPath = (entryModuleId, cwd, cacheDir) => {
-	const resolvedCwd = path.resolve(cwd)
-	const cacheRoot = path.isAbsolute(cacheDir)
-		? path.join(path.resolve(cacheDir), '__projects__', cacheHash(resolvedCwd).slice(0, 16))
-		: path.resolve(cwd, cacheDir)
-	const entryPath = path.resolve(cwd, entryModuleId)
-	const relativeEntryPath = path.relative(resolvedCwd, entryPath)
-	const isOutsideCwd =
-		relativeEntryPath === '..' || relativeEntryPath.startsWith(`..${path.sep}`) || path.isAbsolute(relativeEntryPath)
-	const normalizedEntryModuleId = isOutsideCwd
-		? path.join(
-				'__external__',
-				entryPath
-					.replace(/^[A-Za-z]:/, '')
-					.split(path.sep)
-					.filter(Boolean)
-					.join(path.sep),
-			)
-		: relativeEntryPath
-
-	const dir = path.resolve(cacheRoot, normalizedEntryModuleId)
+	const dir = getCacheEntryDir(entryModuleId, cwd, cacheDir)
 	const resolvedPath = path.join(dir, 'metadata.json')
 
 	return { dir, path: resolvedPath }

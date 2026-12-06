@@ -20,3 +20,6 @@ types/
 **/types/
 .vercel
 .env.local
+.lake/
+__pycache__/
+.uphill/

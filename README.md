@@ -61,6 +61,9 @@ pnpm test
 | `pnpm test` | Every unit, end-to-end, and fuzz spec (`vitest run`) plus `cargo test` for the Rust crates |
 | `pnpm test:fuzz` | Only the property fuzz suites |
 | `pnpm bench` | `vitest bench --run` in every package with a `bench/` directory (the Bun plugin bench needs `bun`) |
+| `pnpm bench:parity` | Warm/cold interleaved benchmarks behind a zero-tolerance parity gate |
+| `pnpm verify` | Safety audit linter, Lean hygiene linter, and the Z3 SMT suite with source pins |
+| `scripts/quality-gates.sh` | Every gate in one command |
 
 Fuzz suites are seeded and deterministic. A failure prints the seed and the
 counterexample. Reproduce it or widen the search with environment variables:
@@ -83,6 +86,57 @@ FUZZ_SEED=42 FUZZ_RUNS=1000 pnpm --filter @tevm/compiler test:fuzz
 `packages/unplugin/src/e2e.spec.ts` is the end-to-end test: it builds a project
 on disk through config loading, import resolution, `solc`, code generation, and
 the cache, then imports the generated module against the real `@tevm/contract`.
+
+### Verification, testing, safety audit, and benchmarks
+
+Every number below comes from one run of `scripts/quality-gates.sh` in a 4-vCPU Linux container (Node v26.5.0, AMD EPYC x4). Rerun the command in the last column to reproduce a row.
+
+| Gate | Result | Command |
+| --- | --- | --- |
+| Unit, end-to-end, and fuzz specs (Vitest) | 1672 passed, 21 skipped, 0 failed in 163 files | `pnpm test` |
+| Rust unit tests and `proptest` suites | 78 passed, 0 failed | `pnpm test` |
+| Lean 4.35.0 proofs | 90 theorems in 8 proof modules, 34 `#guard` checks, 38 axiom-audited theorems, 0 `sorry`, 0 warnings | `cd verify/lean && lake build --wfail` |
+| SMT-LIB2 proofs (Z3) | 16 of 16 theorems `unsat`, 10 of 10 vacuity checks `sat` | `python3 verify/smt/run_smt_suite.py` |
+| Source pins | 21 production declarations hashed, 0 drift | `python3 verify/smt/run_smt_suite.py --check` |
+| Lean-to-TypeScript differential fuzz | 120,000 vectors over 6 targets, 0 mismatches | `DIFF_RUNS=20000 pnpm verify:differential` |
+| Safety audit | 46 audited files, 167 operations, 203 files scanned, 0 drift | `python3 scripts/check-safety-audit.py` |
+| Fail-closed mutation checks | 18 of 18 mutations rejected | `scripts/check-fail-closed.sh` |
+| Benchmark parity gate | 20 of 20 checks passed at tolerance 0 | `pnpm bench:parity` |
+
+What the proofs cover:
+
+| Invariant | Lean theorem | SMT theorem |
+| --- | --- | --- |
+| A cache path never leaves `cacheRoot` | `entryDir_confined`, `filePath_confined` | `cache_outside_predicate_is_first_segment` |
+| Two modules never share a cache directory | `entryDir_injective` | `cache_escape_never_external` |
+| The longest remapping prefix wins in any declaration order | `select_longest`, `select_order_independent` | `remap_longest_prefix_unique` |
+| A remapped import cannot leave its target | `clean_resolveFormatted`, `isWithin_directory_confined` | `remap_directory_target_requires_separator` |
+| Import-graph traversal terminates and resolves exactly the reachable modules | `resolve_terminates`, `resolve_exact` | `module_graph_visit_step_decreases_measure` |
+| A `.sol.d.ts` file never suppresses compilation | `loadInclude_dts_irrelevant` | `sidecar_dts_probe_disjoint` |
+| The LSP snapshot hash is exact in float64 and detects edits | `hashStep_exact`, `hashUnits_last_edit_detected` | `hash_text_step_exact_in_float64` |
+
+The audit found and fixed two defects: a cache directory collision between `<cwd>/__external__/...` and out-of-workspace modules, and a remapping confinement bypass through backslash `..` segments on POSIX. [`SAFETY.md`](./SAFETY.md) describes both.
+
+Benchmarks run each variant once per round in shuffled order and discard warm-up rounds. The parity gate runs first: variants of one benchmark must return byte-identical output or no timing is reported. Results from the same run (30 measured rounds, recorded in [`bench/results/latest.json`](./bench/results/latest.json)):
+
+| Benchmark | Variant | Median | p95 | p99 | IQR |
+| --- | --- | ---: | ---: | ---: | ---: |
+| resolveEsmModule (solc, 3 files) | cold cache (async) | 14.86 ms | 22.50 ms | 26.60 ms | 2.02 ms |
+| resolveEsmModule (solc, 3 files) | warm cache (async) | 951.33 µs | 1.52 ms | 8.59 ms | 340.80 µs |
+| resolveEsmModule (solc, 3 files) | warm cache (sync) | 370.95 µs | 510.48 µs | 518.67 µs | 174.40 µs |
+| resolveDts (solc, 3 files) | cold cache (sync) | 3.55 ms | 4.43 ms | 4.81 ms | 750.95 µs |
+| resolveDts (solc, 3 files) | warm cache (sync) | 196.28 µs | 313.95 µs | 331.77 µs | 56.75 µs |
+| resolveDts (solc, 3 files) | warm cache (async) | 739.38 µs | 2.77 ms | 5.18 ms | 210.90 µs |
+| moduleFactory (64-module cyclic graph) | sync | 825.81 µs | 2.67 ms | 3.83 ms | 339.32 µs |
+| moduleFactory (64-module cyclic graph) | async | 1.04 ms | 3.35 ms | 4.67 ms | 294.95 µs |
+| resolveImportPath (78 imports, 26 remappings) | declared order | 2.46 µs | 2.73 µs | 2.82 µs | 0.16 µs |
+| resolveImportPath (78 imports, 26 remappings) | reversed order | 2.44 µs | 3.41 µs | 18.83 µs | 0.32 µs |
+| scanSolidityImports (30813 chars) | first pass | 167.90 µs | 293.96 µs | 317.98 µs | 42.46 µs |
+| scanSolidityImports (30813 chars) | repeat pass | 183.20 µs | 290.52 µs | 862.32 µs | 35.21 µs |
+| cache path (256 module IDs) | getArtifactsPath | 3.35 µs | 4.72 µs | 6.87 µs | 0.66 µs |
+| cache path (256 module IDs) | getMetadataPath | 3.58 µs | 5.58 µs | 6.50 µs | 0.98 µs |
+
+More detail: [`verify/README.md`](./verify/README.md) for the proof suites, [`SAFETY.md`](./SAFETY.md) for the audit registry, and `.agents/uphill/` for the tracked quality metrics.
 
 The Rust crates need the toolchain pinned in `rust-toolchain.toml`. Each crate
 builds its own `target/` directory (1 to 2 GB); run `cargo clean` in a crate to

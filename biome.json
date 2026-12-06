@@ -76,6 +76,10 @@
 			"!**/tevm.json",
 			"!**/fixtures/*",
 			"!**/__rpc_snapshots__",
+			"!**/.lake",
+			"!**/lake-manifest.json",
+			"!bench/results",
+			"!**/.uphill",
 			"!packages/resolutions-rs/*.js",
 			"!packages/resolutions-rs/examples/*.js",
 			"!packages/runtime-rs/*.js"

@@ -7,14 +7,7 @@ import { loadConfig } from '@tevm/config'
 import type { IScriptSnapshot, VirtualCode } from '@volar/language-core'
 import { runSync } from 'effect/Effect'
 import solc from 'solc'
-
-const hashText = (text: string): number => {
-	let hash = 0
-	for (let i = 0; i < text.length; i++) {
-		hash = (hash * 31 + text.charCodeAt(i)) >>> 0
-	}
-	return hash
-}
+import { hashText } from './hashText.js'
 
 export class SolFile implements VirtualCode {
 	readonly id = 'tevm-solidity'

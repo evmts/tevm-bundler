@@ -14,6 +14,7 @@
 	},
 	"scripts": {
 		"bench": "pnpm --recursive --if-present run bench",
+		"bench:parity": "node bench/run.mjs",
 		"build": "pnpm --recursive --if-present run build",
 		"changeset": "changeset",
 		"changeset-version": "changeset version && pnpm install --lockfile-only",
@@ -26,7 +27,9 @@
 		"release": "pnpm build && pnpm test && changeset publish",
 		"test": "pnpm --recursive --if-present run test:run",
 		"test:fuzz": "pnpm --recursive --if-present run test:fuzz",
-		"typecheck": "pnpm build && pnpm --recursive --if-present run typecheck"
+		"typecheck": "pnpm build && pnpm --recursive --if-present run typecheck",
+		"verify": "python3 scripts/check-safety-audit.py && python3 scripts/check-lean-hygiene.py && python3 verify/smt/run_smt_suite.py",
+		"verify:differential": "node verify/differential/lean-ts-differential.mjs"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.4.15",

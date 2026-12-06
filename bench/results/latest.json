@@ -1,0 +1,206 @@
+{
+	"generatedAt": "2026-12-06T13:57:24.105Z",
+	"node": "v26.5.0",
+	"platform": "linux x64",
+	"cpu": "AMD EPYC x4",
+	"rounds": 30,
+	"warmupRounds": 3,
+	"seed": 3195816465,
+	"parity": {
+		"checks": 20,
+		"failures": 0,
+		"tolerance": 0
+	},
+	"benchmarks": [
+		{
+			"name": "resolveEsmModule (solc, 3 files)",
+			"parity": "cold cache = warm cache = sync warm cache, byte-identical module code",
+			"variants": [
+				{
+					"name": "cold cache (async)",
+					"unit": "microseconds per operation",
+					"samples": 30,
+					"min": 13352.079,
+					"median": 14861.0345,
+					"p95": 22496.102949999975,
+					"p99": 26598.706299999998,
+					"iqr": 2020.9049999999988,
+					"max": 26659.528
+				},
+				{
+					"name": "warm cache (async)",
+					"unit": "microseconds per operation",
+					"samples": 30,
+					"min": 515.76,
+					"median": 951.3299999999999,
+					"p95": 1523.6693999999998,
+					"p99": 8586.402510000009,
+					"iqr": 340.79999999999995,
+					"max": 11457.6
+				},
+				{
+					"name": "warm cache (sync)",
+					"unit": "microseconds per operation",
+					"samples": 30,
+					"min": 180.55,
+					"median": 370.95,
+					"p95": 510.48,
+					"p99": 518.6656,
+					"iqr": 174.40249999999997,
+					"max": 521.09
+				}
+			]
+		},
+		{
+			"name": "resolveDts (solc, 3 files)",
+			"parity": "cold cache = warm cache = sync warm cache, byte-identical declarations",
+			"variants": [
+				{
+					"name": "cold cache (sync)",
+					"unit": "microseconds per operation",
+					"samples": 30,
+					"min": 2865.029,
+					"median": 3552.4645,
+					"p95": 4426.524,
+					"p99": 4814.23559,
+					"iqr": 750.9474999999998,
+					"max": 4970.119
+				},
+				{
+					"name": "warm cache (sync)",
+					"unit": "microseconds per operation",
+					"samples": 30,
+					"min": 113.63,
+					"median": 196.28,
+					"p95": 313.9459499999999,
+					"p99": 331.76901000000004,
+					"iqr": 56.7525,
+					"max": 336.36
+				},
+				{
+					"name": "warm cache (async)",
+					"unit": "microseconds per operation",
+					"samples": 30,
+					"min": 492.37,
+					"median": 739.375,
+					"p95": 2772.5744999999993,
+					"p99": 5179.924490000003,
+					"iqr": 210.90250000000003,
+					"max": 6115.789
+				}
+			]
+		},
+		{
+			"name": "moduleFactory (64-module cyclic graph)",
+			"parity": "sync = async, identical module map in identical key order",
+			"variants": [
+				{
+					"name": "sync",
+					"unit": "microseconds per operation",
+					"samples": 30,
+					"min": 658,
+					"median": 825.8050000000001,
+					"p95": 2669.6069999999972,
+					"p99": 3827.289400000001,
+					"iqr": 339.3165,
+					"max": 4129.22
+				},
+				{
+					"name": "async",
+					"unit": "microseconds per operation",
+					"samples": 30,
+					"min": 870.33,
+					"median": 1036.435,
+					"p95": 3353.1524999999956,
+					"p99": 4670.542300000001,
+					"iqr": 294.9525000000001,
+					"max": 4913.6
+				}
+			]
+		},
+		{
+			"name": "resolveImportPath (78 imports, 26 remappings)",
+			"parity": "declaration order = reversed declaration order, identical resolved paths",
+			"variants": [
+				{
+					"name": "declared order",
+					"unit": "microseconds per operation",
+					"samples": 30,
+					"min": 2.365897435897436,
+					"median": 2.4631410256410255,
+					"p95": 2.733960897435897,
+					"p99": 2.8223153846153846,
+					"iqr": 0.15842628205128184,
+					"max": 2.844102564102564
+				},
+				{
+					"name": "reversed order",
+					"unit": "microseconds per operation",
+					"samples": 30,
+					"min": 2.3265256410256407,
+					"median": 2.4416666666666664,
+					"p95": 3.4069749999999996,
+					"p99": 18.83047551282053,
+					"iqr": 0.31727564102564143,
+					"max": 25.102948717948717
+				}
+			]
+		},
+		{
+			"name": "scanSolidityImports (30813 chars)",
+			"parity": "repeat scans identical; exactly the 200 real imports found",
+			"variants": [
+				{
+					"name": "first pass",
+					"unit": "microseconds per operation",
+					"samples": 30,
+					"min": 160.7,
+					"median": 167.89999999999998,
+					"p95": 293.95894999999996,
+					"p99": 317.98190000000005,
+					"iqr": 42.46249999999998,
+					"max": 327.23
+				},
+				{
+					"name": "repeat pass",
+					"unit": "microseconds per operation",
+					"samples": 30,
+					"min": 160.32,
+					"median": 183.2,
+					"p95": 290.51809999999995,
+					"p99": 862.3171900000007,
+					"iqr": 35.214999999999975,
+					"max": 1093.56
+				}
+			]
+		},
+		{
+			"name": "cache path (256 module IDs)",
+			"parity": "getArtifactsPath dir = getMetadataPath dir; all dirs distinct and inside cacheRoot",
+			"variants": [
+				{
+					"name": "getArtifactsPath",
+					"unit": "microseconds per operation",
+					"samples": 30,
+					"min": 2.66824609375,
+					"median": 3.3455078125,
+					"p95": 4.721373046875,
+					"p99": 6.874102343750003,
+					"iqr": 0.6569970703125003,
+					"max": 7.743671875
+				},
+				{
+					"name": "getMetadataPath",
+					"unit": "microseconds per operation",
+					"samples": 30,
+					"min": 2.728125,
+					"median": 3.5790625,
+					"p95": 5.584925976562498,
+					"p99": 6.499047656250001,
+					"iqr": 0.9766240234374997,
+					"max": 6.73707421875
+				}
+			]
+		}
+	]
+}

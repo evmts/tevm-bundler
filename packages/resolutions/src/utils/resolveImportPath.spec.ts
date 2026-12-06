@@ -65,6 +65,23 @@ describe('resolveImportPath regressions', () => {
 		}
 	})
 
+	it('rejects remapped imports that escape the remapping target through backslash separators', () => {
+		const remappings = { 'lib/': '/project/lib/', 'bare/': '/project/bare' }
+		for (const importPath of ['lib/..\\..\\etc/passwd', 'lib/a\\..\\..\\..\\etc\\passwd', 'bare/..\\..\\etc/passwd']) {
+			const error = runSync(flip(resolveImportPath('/project/src/A.sol', importPath, remappings, [], true)))
+			expect(error._tag).toBe('CouldNotResolveImportError')
+			expect((error.cause as Error).message).toContain('escapes remapping target')
+		}
+	})
+
+	it('never returns a path with dot segments for remapped or local imports', () => {
+		const remappings = { 'lib/': '/project/lib/' }
+		expect(runSync(resolveImportPath('/project/src/A.sol', 'lib/a\\..\\b\\B.sol', remappings, [], true))).toBe(
+			'/project/lib/b/B.sol',
+		)
+		expect(runSync(resolveImportPath('/project/src/A.sol', './a\\..\\B.sol', {}, [], true))).toBe('/project/src/B.sol')
+	})
+
 	it('allows remapped imports that stay inside the remapping target', () => {
 		const remappings = { 'lib/': '/project/lib/' }
 		expect(runSync(resolveImportPath('/project/src/A.sol', 'lib/a/../b/B.sol', remappings, [], true))).toBe(

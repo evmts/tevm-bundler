@@ -1,0 +1,13 @@
+name = "TevmBundlerVerify"
+defaultTargets = ["TevmBundlerVerify", "tevm-bundler-oracle"]
+
+# Machine-checked models of the TEVM bundler's path, cache, remapping, import-graph,
+# scanner, virtual-module, and LSP snapshot logic. No external dependencies.
+[[lean_lib]]
+name = "TevmBundlerVerify"
+
+# Streaming differential-fuzz oracle: `lake exe tevm-bundler-oracle`.
+# `verify/differential/lean-ts-differential.mjs` compares it with the production TypeScript.
+[[lean_exe]]
+name = "tevm-bundler-oracle"
+root = "Oracle.Main"

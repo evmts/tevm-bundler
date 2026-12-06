@@ -91,3 +91,8 @@ Loads `tevm.config.json`, `tsconfig.json` compiler options, and Foundry `remappi
   - `@tevm/unplugin`: Virtual module ID filtering, sidecar precedence, and `@tevm/contract` resolution fuzzing
   - `@tevm/compiler`, `@tevm/runtime`, `@tevm/base-bundler`: Real-`solc` DAG compilation, ABI codegen, and cache invalidation fuzzing
   - `resolutions-rs`, `runtime-rs`, `solc-rs`: Rust `proptest` suites (`cargo test fuzz_`)
+- **Formal Verification (`verify/`)**: Lean 4 proofs of cache confinement and injectivity, remapping precedence and confinement, import-graph termination and exactness, sidecar precedence, and the LSP snapshot hash. A Z3 SMT-LIB2 suite proves the string and bit-vector facts the code relies on. `verify/smt/model_pins.json` hashes every modeled production declaration, so source drift fails CI. See [`verify/README.md`](../verify/README.md).
+- **Differential Fuzzing (`pnpm verify:differential`)**: Runs production TypeScript and the Lean oracle on the same seeded inputs for cache paths, remapping resolution, import scanning, `isSolidity`, `hashText`, and module-graph traversal.
+- **Safety Audit ([`SAFETY.md`](../SAFETY.md))**: Every filesystem, process, loader, and Rust FFI operation in production source, with proofs and a safety argument per file, enforced by `scripts/check-safety-audit.py`.
+- **Parity Benchmarks (`pnpm bench:parity`)**: Warm/cold interleaved timing behind a zero-tolerance gate: cold cache, warm cache, sync, and async must produce byte-identical output.
+- **Fail-Closed Checks (`scripts/check-fail-closed.sh`)**: Mutates sources, pins, proofs, and the audit, and requires every gate to reject the mutation.

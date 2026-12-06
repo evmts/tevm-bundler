@@ -27,6 +27,16 @@ export class CouldNotResolveImportError extends Error {
 }
 
 /**
+ * Resolves path segments to an absolute path that uses `/` separators and has no `.` or `..` segments.
+ * Backslashes become `/` before resolution. Converting them afterwards would turn the single POSIX
+ * segment `..\..\etc` into `../../etc` after the `..` check already ran, and the result would
+ * escape its remapping target when opened.
+ * @param {...string} segments
+ * @returns {string}
+ */
+const resolveFormatted = (...segments) => formatPath(pathResolve(...segments.map(formatPath)))
+
+/**
  * Returns whether a remapped import stays inside its remapping target.
  * `key/../../etc/passwd` must not escape `value`. A target without a trailing
  * separator is a plain string prefix, as in solc, so `value` + `rest` must still start with it.
@@ -36,7 +46,7 @@ export class CouldNotResolveImportError extends Error {
  * @returns {boolean}
  */
 const isWithinRemappingTarget = (value, rest, target) => {
-	const root = formatPath(pathResolve(value))
+	const root = resolveFormatted(value)
 	if (target === root) return true
 	const rootDir = root.endsWith('/') ? root : `${root}/`
 	if (target.startsWith(rootDir)) return true
@@ -69,7 +79,7 @@ export const resolveImportPath = (absolutePath, importPath, remappings, libs, sy
 				// Do not use String.prototype.replace here: `$&`, `$'` and friends in the
 				// remapping target would be interpreted as replacement patterns.
 				const rest = importPath.slice(key.length)
-				const target = formatPath(pathResolve(`${value}${rest}`))
+				const target = resolveFormatted(`${value}${rest}`)
 				if (!isWithinRemappingTarget(value, rest, target)) {
 					return fail(
 						new CouldNotResolveImportError(
@@ -85,7 +95,7 @@ export const resolveImportPath = (absolutePath, importPath, remappings, libs, sy
 	}
 	// Local import "./LocalContract.sol"
 	if (isImportLocal(importPath)) {
-		return succeed(formatPath(pathResolve(dirname(absolutePath), importPath)))
+		return succeed(resolveFormatted(dirname(absolutePath), importPath))
 	}
 	// try resolving with node resolution
 	if (sync) {

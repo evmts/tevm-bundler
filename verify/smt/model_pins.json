@@ -1,0 +1,23 @@
+{
+	"packages/bundler-cache/src/getArtifactsPath.js::getArtifactsPath": "7deb7a4e1d19e0ad",
+	"packages/bundler-cache/src/getCacheEntryDir.js::escapeReservedFirstSegment": "0b09e01318d87900",
+	"packages/bundler-cache/src/getCacheEntryDir.js::getCacheEntryDir": "69c078395705041b",
+	"packages/bundler-cache/src/getCacheEntryDir.js::reservedFirstSegment": "7f0adc2db26a600b",
+	"packages/bundler-cache/src/getMetadataPath.js::getMetadataPath": "9b31af0973b85611",
+	"packages/lsp/src/hashText.ts::hashText": "2e4724e9946f1a38",
+	"packages/lsp/src/language.ts::language": "067c9fc7a1ee9bb8",
+	"packages/resolutions/src/moduleFactory.js::moduleFactory": "1aa4fbe63222e191",
+	"packages/resolutions/src/utils/formatPath.js::formatPath": "3a117100c172cfa7",
+	"packages/resolutions/src/utils/isImportLocal.js::isImportLocal": "4935f19091359ca2",
+	"packages/resolutions/src/utils/isSolidity.js::isSolidity": "e6f3e7f7d1481481",
+	"packages/resolutions/src/utils/resolveImportPath.js::isWithinRemappingTarget": "068d7bc5463e760f",
+	"packages/resolutions/src/utils/resolveImportPath.js::resolveFormatted": "9f6d1b81490e4f77",
+	"packages/resolutions/src/utils/resolveImportPath.js::resolveImportPath": "61a88f82a29f0d95",
+	"packages/resolutions/src/utils/scanSolidityImports.js::isIdentifierChar": "08afc39e88d51f0e",
+	"packages/resolutions/src/utils/scanSolidityImports.js::parseImportStatement": "768f89d500d69a1d",
+	"packages/resolutions/src/utils/scanSolidityImports.js::scanSolidityImports": "18353a5bb21942bb",
+	"packages/resolutions/src/utils/scanSolidityImports.js::skipComment": "b5e87c511f5cb807",
+	"packages/resolutions/src/utils/scanSolidityImports.js::skipString": "445d6ee7518c8d0c",
+	"packages/unplugin/src/tevmUnplugin.js::loadInclude": "f4377913ab6917b4",
+	"packages/unplugin/src/tevmUnplugin.js::runtimeSidecarExtensions": "b1628337bb1c56f9"
+}

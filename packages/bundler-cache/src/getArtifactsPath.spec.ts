@@ -71,4 +71,28 @@ describe('getArtifactsPath', () => {
 		expect(result.dir).toBe(`/shared/.tevm/__projects__/${projectHash}/contracts/MyContract.sol`)
 		expect(result.path).toBe(`/shared/.tevm/__projects__/${projectHash}/contracts/MyContract.sol/contract.d.ts`)
 	})
+
+	it('should not let a project directory named __external__ share a cache directory with an external module', () => {
+		const internal = getArtifactsPath('/mock/cwd/__external__/lib/Token.sol', 'artifactsJson', cwd, cacheDir)
+		const external = getArtifactsPath('/lib/Token.sol', 'artifactsJson', cwd, cacheDir)
+
+		expect(external.dir).toBe('/mock/cwd/.tevm/__external__/lib/Token.sol')
+		expect(internal.dir).toBe('/mock/cwd/.tevm/___external__/lib/Token.sol')
+		expect(internal.dir).not.toBe(external.dir)
+	})
+
+	it('should keep already-escaped __external__ directory names distinct', () => {
+		const dirs = ['__external__', '___external__', '____external__', '__external__x', 'a/__external__'].map(
+			(name) => getArtifactsPath(`/mock/cwd/${name}/Token.sol`, 'mjs', cwd, cacheDir).dir,
+		)
+
+		expect(dirs).toEqual([
+			'/mock/cwd/.tevm/___external__/Token.sol',
+			'/mock/cwd/.tevm/____external__/Token.sol',
+			'/mock/cwd/.tevm/_____external__/Token.sol',
+			'/mock/cwd/.tevm/__external__x/Token.sol',
+			'/mock/cwd/.tevm/a/__external__/Token.sol',
+		])
+		expect(new Set(dirs).size).toBe(dirs.length)
+	})
 })
