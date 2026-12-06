@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@changesets/cli@2.31.1':
+    hash: wxiplfsr2efnlrohuzjchpol64
+    path: patches/@changesets__cli@2.31.1.patch
+
 importers:
 
   .:
@@ -16,7 +21,7 @@ importers:
         version: 0.7.0
       '@changesets/cli':
         specifier: ^2.31.0
-        version: 2.31.1(@types/node@25.9.5)
+        version: 2.31.1(patch_hash=wxiplfsr2efnlrohuzjchpol64)(@types/node@25.9.5)
       '@tevm/tsconfig':
         specifier: ^1.0.0-next.142
         version: 1.0.0-next.142
@@ -6741,7 +6746,7 @@ snapshots:
     transitivePeerDependencies:
       - encoding
 
-  '@changesets/cli@2.31.1(@types/node@25.9.5)':
+  '@changesets/cli@2.31.1(patch_hash=wxiplfsr2efnlrohuzjchpol64)(@types/node@25.9.5)':
     dependencies:
       '@changesets/apply-release-plan': 7.1.1
       '@changesets/assemble-release-plan': 6.0.10
