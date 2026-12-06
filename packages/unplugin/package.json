@@ -58,6 +58,7 @@
 		"lint:package": "bunx publint --strict && pnpm pack --pack-destination /tmp && attw /tmp/tevm-unplugin-*.tgz && rm /tmp/tevm-unplugin-*.tgz",
 		"test": "vitest --coverage",
 		"test:coverage": "vitest run --coverage",
+		"test:fuzz": "vitest run src/virtualModule.fuzz.spec.ts",
 		"test:run": "vitest run",
 		"test:ui": "vitest --ui",
 		"typecheck": "tsc --noEmit"

@@ -37,6 +37,10 @@ Other adapters include `@tevm/bun-plugin`, `@tevm/esbuild-plugin`,
 `@tevm/base-bundler`, `@tevm/compiler`, `@tevm/resolutions`, `@tevm/solc`, and
 `@tevm/runtime` directly.
 
+For the full compilation, bundler-plugin, LSP, TypeScript-plugin, and security
+confinement architecture, see [`docs/architecture.md`](./docs/architecture.md).
+Contributor and agent conventions live in [`AGENTS.md`](./AGENTS.md).
+
 ## Development
 
 The workspace requires Node.js 24 and pnpm 9.
@@ -68,7 +72,9 @@ FUZZ_SEED=42 FUZZ_RUNS=1000 pnpm --filter @tevm/compiler test:fuzz
 | Package | Fuzz target |
 | --- | --- |
 | `@tevm/config` | `remappings.txt` and Foundry remapping parsing |
-| `@tevm/resolutions` | Import graphs, cycles, and remapping resolution |
+| `@tevm/resolutions` | Import graphs, cycles, remapping resolution, and traversal escape rejection |
+| `@tevm/bundler-cache` | Virtual module ID & cache path confinement (zero path traversal outside `cacheRoot`) |
+| `@tevm/unplugin` | Virtual module ID filtering, runtime sidecar precedence, and `@tevm/contract` resolution |
 | `@tevm/compiler` | Compiling random import DAGs with the real `solc` |
 | `@tevm/runtime` | Generated code for arbitrary ABIs and contract names |
 | `@tevm/base-bundler` | Sync, async, and cached resolution for every module format |

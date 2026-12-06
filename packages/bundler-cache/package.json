@@ -60,6 +60,7 @@
 		"lint:package": "bunx publint --strict && attw --pack",
 		"test": "vitest --coverage",
 		"test:coverage": "vitest run --coverage",
+		"test:fuzz": "vitest run src/cachePath.fuzz.spec.ts",
 		"test:run": "vitest run",
 		"test:ui": "vitest --ui",
 		"typecheck": "tsc --noEmit"
