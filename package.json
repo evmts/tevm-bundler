@@ -51,5 +51,10 @@
 	"engines": {
 		"node": "^24.0.0",
 		"pnpm": "^9.0.0"
+	},
+	"pnpm": {
+		"patchedDependencies": {
+			"@changesets/cli@2.31.1": "patches/@changesets__cli@2.31.1.patch"
+		}
 	}
 }

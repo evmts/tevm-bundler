@@ -1,0 +1,26 @@
+diff --git a/dist/changesets-cli.cjs.js b/dist/changesets-cli.cjs.js
+index 56cd7bd47e22feb4f64f12a096958e33c8373888..40dda7ba36db5ba9a55a1b0348caa5c17b2a9683 100644
+--- a/dist/changesets-cli.cjs.js
++++ b/dist/changesets-cli.cjs.js
+@@ -1059,7 +1059,7 @@ async function publishPackages({
+   }
+   return Promise.all(unpublishedPackagesInfo.map(pkgInfo => {
+     let pkg = packagesByName.get(pkgInfo.name);
+-    return publishAPackage(pkg, access, twoFactorState, getReleaseTag(pkgInfo, preState, tag));
++    return publishAPackage(pkg, access, twoFactorState, getReleaseTag(pkgInfo, preState, tag || (!preState && pkg.packageJson.publishConfig?.tag)));
+   }));
+ }
+ async function publishAPackage(pkg, access, twoFactorState, tag) {
+diff --git a/dist/changesets-cli.esm.js b/dist/changesets-cli.esm.js
+index 87493a35c6324e77efa85fc96a287149aa021276..0e38c8090046b04d04faf8c29f08b7c39b1b0f7b 100644
+--- a/dist/changesets-cli.esm.js
++++ b/dist/changesets-cli.esm.js
+@@ -1022,7 +1022,7 @@ async function publishPackages({
+   }
+   return Promise.all(unpublishedPackagesInfo.map(pkgInfo => {
+     let pkg = packagesByName.get(pkgInfo.name);
+-    return publishAPackage(pkg, access, twoFactorState, getReleaseTag(pkgInfo, preState, tag));
++    return publishAPackage(pkg, access, twoFactorState, getReleaseTag(pkgInfo, preState, tag || (!preState && pkg.packageJson.publishConfig?.tag)));
+   }));
+ }
+ async function publishAPackage(pkg, access, twoFactorState, tag) {

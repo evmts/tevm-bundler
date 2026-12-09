@@ -9,7 +9,6 @@
 			"@tevm/bundler-cache",
 			"@tevm/compiler",
 			"@tevm/config",
-			"@tevm/effect",
 			"@tevm/esbuild-plugin",
 			"@tevm/lsp",
 			"@tevm/requirejs-plugin",
