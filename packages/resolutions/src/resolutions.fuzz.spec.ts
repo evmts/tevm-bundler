@@ -418,7 +418,10 @@ const run = (
 
 const snapshot = (modules: Map<string, ModuleInfo>) => [...modules.entries()]
 
-describe('resolutions import graph fuzz', { timeout: 60_000 }, () => {
+// Nightly campaigns generate 20,000 graphs per property. Keep the one-minute
+// smoke budget and allow one minute per 5,000 graphs, capped at five minutes.
+const graphTimeout = 60_000 * Math.min(5, Math.ceil(RUNS / 5_000))
+describe('resolutions import graph fuzz', { timeout: graphTimeout }, () => {
 	it(`terminates and resolves exactly the reachable module set for DAG, diamond, self importing and cyclic graphs (${RUNS} runs)`, async () => {
 		await forAll(
 			'module graph model equivalence',
