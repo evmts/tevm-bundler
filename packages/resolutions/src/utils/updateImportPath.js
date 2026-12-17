@@ -30,6 +30,10 @@ const replaceImportPaths = (code, getReplacement) => {
 			continue
 		}
 		updated += `${code.slice(lastIndex, start)}${escapePath(replacement, code.charAt(start - 1))}`
+		// Physical line continuations decode to zero bytes. Keep them inside
+		// the literal so diagnostics for subsequent lines stay aligned.
+		const continuations = code.slice(start, end).match(/\\(?:\r\n|[\r\n])/g)
+		if (continuations) updated += continuations.join('')
 		lastIndex = end
 	}
 	return `${updated}${code.slice(lastIndex)}`

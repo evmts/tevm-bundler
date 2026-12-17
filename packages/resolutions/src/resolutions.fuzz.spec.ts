@@ -15,6 +15,7 @@ import { moduleFactory } from './moduleFactory.js'
 import { resolveImports } from './resolveImports.js'
 import type { FileAccessObject, ModuleInfo } from './types.js'
 import { resolveImportPath } from './utils/resolveImportPath.js'
+import { scanSolidityImports } from './utils/scanSolidityImports.js'
 import { updateImportPaths } from './utils/updateImportPath.js'
 
 // ---------------------------------------------------------------------------
@@ -721,9 +722,11 @@ describe('resolveImports robustness fuzz', { timeout: 60_000 }, () => {
 					expect(['ImportDoesNotExistError', 'CouldNotResolveImportError']).toContain(result.left._tag)
 					return
 				}
+				// A Solidity literal can encode a quote or span lines. Compare the
+				// complete ordered list of decoded paths, including duplicates.
+				expect(result.right.map(({ original }) => original)).toEqual(scanSolidityImports(code).map(({ path }) => path))
 				for (const { original, absolute, updated } of result.right) {
 					expect(original.length).toBeGreaterThan(0)
-					expect(code).toContain(original)
 					expect(updated).toBe(absolute)
 					expect(posix.isAbsolute(absolute)).toBe(true)
 				}

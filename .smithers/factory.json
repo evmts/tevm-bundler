@@ -29,7 +29,17 @@
 				"on": "manual",
 				"flow": "deps-rebuild",
 				"title": "Run @tevm/*/viem rebuild, OIDC & docs check"
+			},
+			{
+				"on": "github.push",
+				"flow": "ci"
+			},
+			{
+				"on": "github.pull_request",
+				"flow": "ci"
 			}
 		]
-	}
+	},
+	"id": "repository",
+	"hostedCi": 1
 }

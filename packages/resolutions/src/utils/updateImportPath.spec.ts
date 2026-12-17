@@ -1,5 +1,6 @@
 import { runSync } from 'effect/Effect'
 import { describe, expect, it } from 'vitest'
+import { scanSolidityImports } from './scanSolidityImports.js'
 import { updateImportPath, updateImportPaths } from './updateImportPath.js'
 
 describe('updateImportPaths', () => {
@@ -174,6 +175,24 @@ import { B } from 'OtherContract.sol';`)
 })
 
 describe('updateImportPath lexical scanning', () => {
+	it.each(['\n', '\r\n', '\r'])('preserves physical lines across continued imports (%j)', (eol) => {
+		const continuation = `\\${eol}`
+		const source = `import "./A${continuation}.sol${continuation}";\ncontract C {}`
+		const target = '/lib/B.sol'
+		const rewritten = updateImportPath(source, './A.sol', target)
+		expect(rewritten).toBe(`import "${target}${continuation.repeat(2)}";\ncontract C {}`)
+		expect(scanSolidityImports(rewritten).map(({ path }) => path)).toEqual([target])
+		expect(updateImportPath(source, 'unrelated.sol', target)).toBe(source)
+	})
+
+	it('retains the trailing continuation of an incomplete import', () => {
+		const source = 'import"@lib/C.sol\\\n'
+		const path = '/lib/C.sol'
+		expect(runSync(updateImportPaths(source, [{ original: '@lib/C.sol', updated: path, absolute: path }]))).toBe(
+			'import"/lib/C.sol\\\n',
+		)
+	})
+
 	it('rewrites decoded paths and escapes each replacement for its surrounding quotes', () => {
 		const source = String.raw`import '\x41.sol'; import "\u0041.sol";`
 		const path = `/Users/josé/foo's/"B"/C\\D.sol`
