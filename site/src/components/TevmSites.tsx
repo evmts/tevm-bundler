@@ -15,7 +15,7 @@ export function TevmSites() {
 				<a
 					key={site.host}
 					className="tevm-site-card"
-					data-current={'current' in site && site.current ? 'true' : undefined}
+					aria-current={'current' in site && site.current ? 'page' : undefined}
 					href={site.href}
 				>
 					<span className="tevm-site-card-name">

@@ -64,9 +64,10 @@ function GetPane() {
 	)
 }
 
-const NOTES: Record<View, { icon: string; bad?: boolean; html: React.ReactNode }[]> = {
+const NOTES: Record<View, { id: string; icon: string; html: React.ReactNode }[]> = {
 	sol: [
 		{
+			id: 'source',
 			icon: '1',
 			html: (
 				<span>
@@ -78,6 +79,7 @@ const NOTES: Record<View, { icon: string; bad?: boolean; html: React.ReactNode }
 	],
 	write: [
 		{
+			id: 'import',
 			icon: '2',
 			html: (
 				<span>
@@ -89,6 +91,7 @@ const NOTES: Record<View, { icon: string; bad?: boolean; html: React.ReactNode }
 	],
 	get: [
 		{
+			id: 'types',
 			icon: '✓',
 			html: (
 				<span>
@@ -98,6 +101,7 @@ const NOTES: Record<View, { icon: string; bad?: boolean; html: React.ReactNode }
 			),
 		},
 		{
+			id: 'editor',
 			icon: '✓',
 			html: (
 				<span>
@@ -107,6 +111,7 @@ const NOTES: Record<View, { icon: string; bad?: boolean; html: React.ReactNode }
 			),
 		},
 		{
+			id: 'cache',
 			icon: '✓',
 			html: (
 				<span>
@@ -122,16 +127,9 @@ export function SolImportTransform() {
 
 	return (
 		<div className="tevm-transform">
-			<div className="tevm-transform-toggle" role="tablist" aria-label="Solidity import walkthrough">
+			<div className="tevm-transform-toggle" role="group" aria-label="Solidity import walkthrough">
 				{VIEWS.map((v) => (
-					<button
-						key={v.id}
-						type="button"
-						role="tab"
-						aria-selected={view === v.id}
-						data-active={view === v.id}
-						onClick={() => setView(v.id)}
-					>
+					<button key={v.id} type="button" aria-pressed={view === v.id} onClick={() => setView(v.id)}>
 						{v.label}
 					</button>
 				))}
@@ -141,13 +139,14 @@ export function SolImportTransform() {
 					{view === 'sol' ? <SolPane /> : view === 'write' ? <WritePane /> : <GetPane />}
 				</div>
 			</div>
-			<div className="tevm-transform-arrow">Counter.sol ──▶ tevm bundler plugin ──▶ typed Contract module</div>
+			<div className="tevm-transform-arrow">
+				<span>Counter.sol</span>
+				<span>tevm bundler plugin</span>
+				<span>typed Contract module</span>
+			</div>
 			<div className="tevm-transform-notes">
 				{NOTES[view].map((note) => (
-					<div
-						key={typeof note.icon === 'string' ? note.icon : undefined}
-						className={`tevm-transform-note${note.bad ? ' tevm-transform-note--bad' : ''}`}
-					>
+					<div key={note.id} className="tevm-transform-note">
 						<span className="tevm-transform-note-icon">{note.icon}</span>
 						{note.html}
 					</div>

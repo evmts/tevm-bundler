@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const MANAGERS = {
 	npm: 'npm install --save-dev @tevm/vite-plugin @tevm/ts-plugin',
@@ -13,27 +13,16 @@ type Manager = keyof typeof MANAGERS
 
 export function InstallCommand() {
 	const [manager, setManager] = useState<Manager>('npm')
-	const [copied, setCopied] = useState(false)
-
-	const copy = async () => {
-		try {
-			await navigator.clipboard.writeText(MANAGERS[manager])
-			setCopied(true)
-			setTimeout(() => setCopied(false), 1500)
-		} catch {
-			setCopied(false)
-		}
-	}
 
 	return (
 		<span className="tevm-install">
-			<span className="tevm-install-tabs">
+			<span className="tevm-install-tabs" role="group" aria-label="Package manager">
 				{(Object.keys(MANAGERS) as Manager[]).map((m) => (
 					<button
 						key={m}
 						type="button"
 						className="tevm-install-tab"
-						data-active={m === manager}
+						aria-pressed={m === manager}
 						onClick={() => setManager(m)}
 					>
 						{m}
@@ -41,9 +30,32 @@ export function InstallCommand() {
 				))}
 			</span>
 			<span className="tevm-install-code">{MANAGERS[manager]}</span>
-			<button type="button" className="tevm-install-copy" onClick={copy}>
-				{copied ? 'copied' : 'copy'}
-			</button>
+			<CopyCommand key={manager} command={MANAGERS[manager]} />
 		</span>
+	)
+}
+
+function CopyCommand({ command }: { command: string }) {
+	const [status, setStatus] = useState<'Copy' | 'Copied' | 'Retry'>('Copy')
+
+	useEffect(() => {
+		if (status !== 'Copied') return
+		const timer = setTimeout(() => setStatus('Copy'), 1800)
+		return () => clearTimeout(timer)
+	}, [status])
+
+	const copy = async () => {
+		try {
+			await navigator.clipboard.writeText(command)
+			setStatus('Copied')
+		} catch {
+			setStatus('Retry')
+		}
+	}
+
+	return (
+		<button type="button" className="tevm-install-copy" onClick={copy} aria-live="polite">
+			{status}
+		</button>
 	)
 }
