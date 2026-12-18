@@ -39,19 +39,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@1.98.0
 
       - run: pnpm install --frozen-lockfile
+      - run: node --test scripts/release-tags.test.mjs
       - run: pnpm build
       - run: pnpm test
 
       - name: Detect a version ready to publish
         id: release-state
-        shell: bash
-        run: |
-          version="$(node --print "require('./packages/base-bundler/package.json').version")"
-          if npm view "@tevm/base-bundler@${version}" version >/dev/null 2>&1; then
-            echo "publish-native=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "publish-native=true" >> "$GITHUB_OUTPUT"
-          fi
+        run: node scripts/native-release-state.mjs
 
   native:
     name: Native ${{ matrix.package }} / ${{ matrix.settings.target }}

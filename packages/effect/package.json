@@ -71,6 +71,7 @@
 		"@types/resolve": "^1.20.6"
 	},
 	"publishConfig": {
+		"tag": "legacy",
 		"access": "public",
 		"provenance": true
 	}
