@@ -43,10 +43,10 @@ Contributor and agent conventions live in [`AGENTS.md`](./AGENTS.md).
 
 ## Development
 
-The workspace requires Node.js 24 and pnpm 9.
+The workspace requires Node.js 26 and pnpm 12.
 
 ```sh
-corepack enable
+npm install --global pnpm@12.30.1
 pnpm install
 pnpm lint
 pnpm typecheck

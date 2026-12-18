@@ -86,7 +86,7 @@ type File = {
 }
 type Project = { files: File[]; useRemappings: boolean }
 
-const genProject = (rng: Rng): Project => {
+const genDag = (rng: Rng): Project => {
 	const count = rng.int(1, 6)
 	const files: File[] = []
 	for (let i = 0; i < count; i++) {
@@ -101,13 +101,41 @@ const genProject = (rng: Rng): Project => {
 		files.push({
 			path: `${ROOT}/${rng.pick(DIRS)}/C${i}${rng.pick(['', '.s', '.t'])}.sol`,
 			imports,
-			// most base-like first (higher index), otherwise C3 linearization is impossible
+			// put base contracts before their descendants, as Solidity requires
 			parents: imports.filter(() => rng.bool(0.6)).reverse(),
 			functions,
 			extraContract: rng.bool(0.3),
 		})
 	}
 	return { files, useRemappings: rng.bool() }
+}
+
+// A DAG can still impose incompatible orders on shared ancestors. Merge the
+// C3 precedence lists in Solidity's right-to-left order before testing success.
+const hasLinearization = (project: Project): boolean => {
+	const orders: number[][] = []
+	for (let i = project.files.length - 1; i >= 0; i--) {
+		const bases = [...(project.files[i] as File).parents].reverse()
+		const lists = [...bases.map((base) => [...(orders[base] as number[])]), bases]
+		const order = [i]
+		while (lists.some((list) => list.length)) {
+			const head = lists.find(([base]) => base !== undefined && lists.every((list) => !list.includes(base, 1)))?.[0]
+			if (head === undefined) return false
+			order.push(head)
+			for (const list of lists) if (list[0] === head) list.shift()
+		}
+		orders[i] = order
+	}
+	return true
+}
+
+const genProject = (rng: Rng): Project => {
+	// Generate a replacement instead of reducing the number of compiler trials.
+	for (let attempt = 0; attempt < 100; attempt++) {
+		const project = genDag(rng)
+		if (hasLinearization(project)) return project
+	}
+	throw new Error('Could not generate a linearizable inheritance graph')
 }
 
 const specifierFor = (project: Project, from: File, to: File) => {
@@ -213,6 +241,22 @@ const functionNames = (abi: ReadonlyArray<{ type: string; name?: string }>) =>
 // ---------------------------------------------------------------------------
 
 describe('compiler fuzz', { timeout: 300_000 }, () => {
+	it.each([
+		{ name: 'reachable graph', run: 862 },
+		{ name: 'deterministic', run: 75 },
+	])('rejects conflicting inheritance orders from seed 26, $name run $run', async ({ name, run }) => {
+		const seed = (26 ^ hash(name) ^ Math.imul(run + 1, 0x9e3779b9)) >>> 0
+		const project = genDag(makeRng(seed))
+		expect(hasLinearization(project)).toBe(false)
+		const entry = (project.files[0] as File).path
+		const fao = makeFao(renderProject(project))
+		const { logger, errors } = makeLogger()
+		await expect(resolveArtifacts(entry, ROOT, logger, configFor(project), false, false, fao, solc)).rejects.toThrow(
+			'Compilation failed',
+		)
+		expect(JSON.stringify(errors)).toContain('Linearization of inheritance graph impossible')
+	})
+
 	it('compiles exactly the reachable import graph and agrees between async and sync', async () => {
 		await forAll('reachable graph', genProject, async (project) => {
 			const sources = renderProject(project)

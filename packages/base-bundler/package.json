@@ -73,9 +73,9 @@
 		"@tevm/solc": "workspace:^",
 		"@tevm/tsconfig": "^1.0.0-next.142",
 		"@tevm/tsupconfig": "^1.0.0-next.148",
-		"@types/node": "^25.9.0",
-		"effect": "3.21.2",
-		"solc": "0.8.35",
+		"@types/node": "^26.6.12",
+		"effect": "3.22.6",
+		"solc": "0.8.39",
 		"solidity-ast": "^0.4.62"
 	},
 	"publishConfig": {

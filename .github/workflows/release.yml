@@ -29,11 +29,11 @@ jobs:
 
       - uses: pnpm/action-setup@v6
         with:
-          version: 9.15.9
+          version: 12.30.1
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: pnpm
 
       - uses: dtolnay/rust-toolchain@1.98.0
@@ -94,11 +94,11 @@ jobs:
 
       - uses: pnpm/action-setup@v6
         with:
-          version: 9.15.9
+          version: 12.30.1
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: pnpm
 
       - uses: dtolnay/rust-toolchain@1.98.0
@@ -161,8 +161,8 @@ jobs:
           environment_variables: GITHUB_TOKEN RUSTUP_IO_THREADS
           shell: bash
           run: |
-            sudo pkg install -y -f curl node24 libnghttp2 npm-node24
-            sudo npm install --global pnpm@9.15.9
+            sudo pkg install -y -f curl node26 libnghttp2 npm-node26
+            sudo npm install --global pnpm@12.30.1
             curl https://sh.rustup.rs -sSf --output rustup.sh
             sh rustup.sh -y --profile minimal --default-toolchain 1.98.0
             . "$HOME/.cargo/env"
@@ -197,17 +197,17 @@ jobs:
 
       - uses: pnpm/action-setup@v6
         with:
-          version: 9.15.9
+          version: 12.30.1
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: pnpm
 
       - uses: dtolnay/rust-toolchain@1.98.0
 
       - name: Install npm with trusted publishing support
-        run: npm install --global npm@^11.5.1
+        run: npm install --global npm@12.2.3
 
       - run: pnpm install --frozen-lockfile
 
@@ -249,3 +249,4 @@ jobs:
           commit: "chore: release packages"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_CONFIG_PROVENANCE: "true"

@@ -60,14 +60,14 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
-		"effect": "3.21.2",
+		"effect": "3.22.6",
 		"jsonc-parser": "^3.3.1",
 		"resolve": "^1.22.14"
 	},
 	"devDependencies": {
 		"@tevm/tsconfig": "^1.0.0-next.142",
 		"@tevm/tsupconfig": "^1.0.0-next.148",
-		"@types/node": "^25.9.0",
+		"@types/node": "^26.6.12",
 		"@types/resolve": "^1.20.6"
 	},
 	"publishConfig": {
