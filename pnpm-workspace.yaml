@@ -6,7 +6,9 @@ packages:
 
 allowBuilds:
   "@biomejs/biome": true
+  es5-ext: false
   esbuild: true
+  vue-demi: false
 
 minimumReleaseAgeExclude:
   - "@isaacs/nonrecursive-glob-match@1.1.8"
