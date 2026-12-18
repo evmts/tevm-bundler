@@ -71,7 +71,7 @@
 	},
 	"devDependencies": {
 		"solc": "0.8.39",
-		"vitest": "^5.1.2"
+		"vitest": "^4.1.12"
 	},
 	"publishConfig": {
 		"access": "public",
