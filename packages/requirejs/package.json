@@ -68,14 +68,14 @@
 		"@tevm/bundler-cache": "workspace:^",
 		"@tevm/config": "workspace:^",
 		"@tevm/solc": "workspace:^",
-		"effect": "3.21.2",
-		"solc": "0.8.35"
+		"effect": "3.22.6",
+		"solc": "0.8.39"
 	},
 	"devDependencies": {
-		"@tevm/contract": "^1.0.0-next.149",
+		"@tevm/contract": "^1.0.0",
 		"@tevm/tsconfig": "^1.0.0-next.142",
 		"@tevm/tsupconfig": "^1.0.0-next.148",
-		"@types/node": "^25.9.0"
+		"@types/node": "^26.6.12"
 	},
 	"publishConfig": {
 		"access": "public",

@@ -4,6 +4,14 @@ packages:
   - packages/resolutions-rs/npm/*
   - packages/runtime-rs/npm/*
 
-onlyBuiltDependencies:
-  - "@biomejs/biome"
-  - esbuild
+allowBuilds:
+  "@biomejs/biome": true
+  esbuild: true
+
+minimumReleaseAgeExclude:
+  - "@isaacs/nonrecursive-glob-match@1.1.8"
+  - glob@15.0.8
+  - minimatch@11.0.18
+
+patchedDependencies:
+  "@changesets/cli@2.31.1": "patches/@changesets__cli@2.31.1.patch"

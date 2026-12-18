@@ -67,7 +67,7 @@
 	"devDependencies": {
 		"@tevm/tsconfig": "^1.0.0-next.142",
 		"@tevm/tsupconfig": "^1.0.0-next.148",
-		"vitest": "^4.1.6"
+		"vitest": "^5.1.2"
 	},
 	"publishConfig": {
 		"access": "public",

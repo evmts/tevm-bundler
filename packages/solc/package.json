@@ -66,12 +66,12 @@
 	"dependencies": {
 		"@tevm/tsconfig": "^1.0.0-next.142",
 		"@tevm/tsupconfig": "^1.0.0-next.148",
-		"abitype": "^1.2.4",
-		"solidity-ast": "^0.4.61"
+		"abitype": "^1.3.0",
+		"solidity-ast": "^0.4.62"
 	},
 	"devDependencies": {
-		"solc": "0.8.35",
-		"vitest": "^4.1.6"
+		"solc": "0.8.39",
+		"vitest": "^5.1.2"
 	},
 	"publishConfig": {
 		"access": "public",
