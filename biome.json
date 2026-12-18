@@ -3,6 +3,12 @@
 	"vcs": {
 		"enabled": false
 	},
+	"markdown": {
+		"formatter": { "enabled": false }
+	},
+	"yaml": {
+		"formatter": { "enabled": false }
+	},
 	"files": {
 		"ignoreUnknown": true,
 		"includes": [

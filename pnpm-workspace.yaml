@@ -8,6 +8,7 @@ allowBuilds:
   "@biomejs/biome": true
   es5-ext: false
   esbuild: true
+  keytar: false
   vue-demi: false
 
 minimumReleaseAgeExclude:
