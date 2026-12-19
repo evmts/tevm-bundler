@@ -72,7 +72,7 @@
 		"solc": "0.8.39"
 	},
 	"devDependencies": {
-		"@tevm/contract": "^1.0.0",
+		"@tevm/contract": "^1.0.1",
 		"@tevm/tsconfig": "^1.0.0-next.142",
 		"@tevm/tsupconfig": "^1.0.0-next.148",
 		"@types/node": "^26.6.12"
