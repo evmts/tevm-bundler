@@ -1,5 +1,12 @@
 # @tevm/plugin
 
+## 1.0.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @tevm/unplugin@1.0.1
+
 ## 1.0.0
 
 ### Patch Changes
