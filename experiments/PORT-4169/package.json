@@ -1,0 +1,12 @@
+{
+	"name": "@tevm/experiment-port-4169",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Experimental whole-program Solidity plugin for esbuild, side by side with @tevm/esbuild-plugin",
+	"type": "module",
+	"scripts": {
+		"bench": "node bench/bench.mjs",
+		"demo": "node demo/watch.mjs",
+		"test": "node --test test/plugin.test.mjs"
+	}
+}
