@@ -161,6 +161,64 @@ describe('bundler pipeline e2e', { timeout: 120_000 }, () => {
 		expect(plugin.loadInclude(join(project, 'contracts/Counter.ts'))).toBe(false)
 	})
 
+	it('redirects an import with a runtime sidecar to that sidecar', async () => {
+		const importer = join(project, 'contracts/entry.ts')
+		const sidecar = join(project, 'contracts/Sidecar.sol.ts')
+		const webpack = (tevmUnplugin as any)({}, { framework: 'webpack' })
+
+		// webpack and Rspack contexts have no `resolve`, so relative and absolute specifiers are resolved directly
+		expect(await webpack.resolveId.call({}, './Sidecar.sol', importer)).toBe(sidecar)
+		expect(await webpack.resolveId.call({}, join(project, 'contracts/Sidecar.sol'), undefined)).toBe(sidecar)
+		expect(await webpack.resolveId.call({}, './Token.sol', importer)).toBeNull()
+		expect(await webpack.resolveId.call({}, './Sidecar.sol?raw', importer)).toBeNull()
+		expect(await webpack.resolveId.call({}, 'contracts/Sidecar.sol', importer)).toBeNull()
+
+		// Rollup and Vite contexts resolve aliases and packages first
+		const vite = (tevmUnplugin as any)({}, { framework: 'vite' })
+		const resolve = vi.fn().mockResolvedValue({ id: join(project, 'contracts/Sidecar.sol'), external: false })
+		expect(await vite.resolveId.call({ resolve }, '@contracts/Sidecar.sol', importer, { isEntry: false })).toBe(sidecar)
+		expect(resolve).toHaveBeenCalledWith('@contracts/Sidecar.sol', importer, { isEntry: false, skipSelf: true })
+		resolve.mockResolvedValue({ id: join(project, 'contracts/Sidecar.sol'), external: true })
+		expect(await vite.resolveId.call({ resolve }, './Sidecar.sol', importer)).toBeNull()
+		resolve.mockResolvedValue(null)
+		expect(await vite.resolveId.call({ resolve }, './Sidecar.sol', importer)).toBeNull()
+	})
+
+	it('lets a .sol.d.ts declaration keep the import on the Solidity file', async () => {
+		writeFileSync(join(project, 'contracts/Token.sol.d.ts'), 'export {}')
+		const plugin = (tevmUnplugin as any)({}, { framework: 'webpack' })
+		expect(await plugin.resolveId.call({}, './Token.sol', join(project, 'contracts/entry.ts'))).toBeNull()
+	})
+
+	it('redirects sidecar imports in the default esbuild namespace', async () => {
+		const plugin = (tevmUnplugin as any)({}, { framework: 'esbuild' })
+		const importer = join(project, 'contracts/entry.ts')
+		// unplugin would put a path returned from `resolveId` in its own namespace, where esbuild cannot load it
+		expect(await plugin.resolveId.call({}, './Sidecar.sol', importer)).toBeNull()
+
+		const onResolve = vi.fn()
+		const resolve = vi.fn()
+		plugin.esbuild.setup({ onResolve, resolve })
+		const [{ filter }, callback] = onResolve.mock.calls[0] as any
+		expect(filter.test('./Sidecar.sol')).toBe(true)
+		expect(filter.test('./Sidecar.sol.ts')).toBe(false)
+
+		const args = { path: './Sidecar.sol', importer, namespace: 'file', resolveDir: join(project, 'contracts') }
+		const resolved = { path: join(project, 'contracts/Sidecar.sol'), namespace: 'file', external: false, errors: [] }
+		resolve.mockResolvedValue(resolved)
+		expect(await callback(args)).toEqual({ path: join(project, 'contracts/Sidecar.sol.ts') })
+		// the nested resolve must not re-enter the callback
+		expect(await callback({ ...args, pluginData: resolve.mock.calls[0]?.[1].pluginData })).toBeUndefined()
+		expect(resolve).toHaveBeenCalledTimes(1)
+
+		resolve.mockResolvedValue({ ...resolved, path: join(project, 'contracts/Token.sol') })
+		expect(await callback(args)).toBeUndefined()
+		resolve.mockResolvedValue({ ...resolved, external: true })
+		expect(await callback(args)).toBeUndefined()
+		resolve.mockResolvedValue({ ...resolved, errors: [{ text: 'not found' }] })
+		expect(await callback(args)).toBeUndefined()
+	})
+
 	it('fails the build on a Solidity compile error', async () => {
 		const error = vi.spyOn(console, 'error').mockImplementation(() => {})
 		const { load } = await startPlugin()
