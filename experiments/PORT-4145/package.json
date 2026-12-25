@@ -1,0 +1,21 @@
+{
+	"name": "@tevm-experiments/port-4145-native-solidity",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Experiment: Solidity imports compiled to WebAssembly and executed in-process by Bun",
+	"type": "module",
+	"scripts": {
+		"bench": "bun bench/bench.js",
+		"demo": "bun --preload ./preload.js demo.js",
+		"test": "bun test"
+	},
+	"dependencies": {
+		"@ethereumjs/common": "10.2.0",
+		"@ethereumjs/evm": "10.2.0",
+		"@ethereumjs/statemanager": "10.2.0",
+		"@ethereumjs/util": "10.2.0",
+		"@noble/hashes": "2.5.1",
+		"@tevm/contract": "1.0.1",
+		"viem": "2.58.15"
+	}
+}

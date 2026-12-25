@@ -1,0 +1,32 @@
+{
+	"name": "tevm-sol-engine-experiment",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Solidity imports without a compiler: one native file for every x86-64 Linux Node.js",
+	"license": "MIT",
+	"type": "module",
+	"os": [
+		"linux"
+	],
+	"cpu": [
+		"x64"
+	],
+	"engines": {
+		"node": ">=14.18"
+	},
+	"exports": {
+		".": "./js/index.mjs",
+		"./register": "./js/register.mjs"
+	},
+	"bin": {
+		"tevm-sol": "./js/cli.mjs"
+	},
+	"files": [
+		"js",
+		"engine.linux-x64.node"
+	],
+	"scripts": {
+		"build": "sh build.sh",
+		"test": "node --expose-gc --test test/engine.test.mjs"
+	}
+}

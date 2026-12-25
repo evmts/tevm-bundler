@@ -1,0 +1,18 @@
+{
+	"name": "solc-mapper",
+	"version": "0.0.0",
+	"private": true,
+	"type": "commonjs",
+	"typescript": {
+		"contentMapper": {
+			"exec": [
+				"node",
+				"./mapper.cjs"
+			],
+			"extensions": [
+				".sol"
+			],
+			"dynamicConfig": true
+		}
+	}
+}

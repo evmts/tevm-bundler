@@ -1,0 +1,32 @@
+[package]
+name = "solgraph_improved"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "Best improvement on the current stack: napi-rs, std, Solar's lexer, mimalloc, threads"
+
+[lib]
+crate-type = ["cdylib"]
+
+[[bin]]
+name = "solgraph_improved_command"
+path = "src/main.rs"
+
+[dependencies]
+tevm_resolutions_rs = { path = "../../../packages/resolutions-rs" }
+solar = { version = "0.3.0", package = "solar-compiler", default-features = false }
+napi = { version = "3.16.3", default-features = false, features = ["napi8"] }
+napi-derive = "3.7.2"
+libc = "0.2"
+# musl refuses to load a library whose thread-local storage needs the static TLS block.
+mimalloc = { version = "0.1", default-features = false, features = ["local_dynamic_tls"] }
+
+[build-dependencies]
+napi-build = "2.7.0"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+
+[workspace]

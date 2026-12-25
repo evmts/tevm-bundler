@@ -1,0 +1,18 @@
+[package]
+name = "solgraph_node"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+description = "PORT-4367 experiment: the listing resolver as a Node addon"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+solgraph = { path = "../core" }
+napi = { version = "3.16.3", default-features = false, features = ["napi8"] }
+napi-derive = "3.7.2"
+
+[build-dependencies]
+napi-build = "2.7.0"

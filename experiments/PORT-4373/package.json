@@ -1,0 +1,17 @@
+{
+	"name": "solface-experiment",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Experiment PORT-4373: typed modules from Solidity source, the same file on every platform",
+	"license": "MIT",
+	"type": "module",
+	"files": [
+		"js",
+		"solface.wasm"
+	],
+	"exports": {
+		".": "./js/index.mjs",
+		"./plugin": "./js/plugin.mjs",
+		"./solface.wasm": "./solface.wasm"
+	}
+}
