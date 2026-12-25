@@ -47,6 +47,16 @@ describe(loadTsConfig.name, () => {
 		`)
 	})
 
+	it('should keep the options of every plugin entry', () => {
+		const plugins = [
+			{ name: 'other-plugin', libs: 'other', nested: { option: 1 } },
+			{ name: '@tevm/ts-plugin', libs: ['lib'], remappings: { 'dep/': 'vendor/dep/' }, cacheDir: '.cache' },
+		]
+		vi.mocked(readFileSync).mockReturnValue(JSON.stringify({ compilerOptions: { plugins } }))
+
+		expect(runSync(loadTsConfig('/mock/path')).compilerOptions.plugins).toEqual(plugins)
+	})
+
 	it('should load a jsconfig.json', async () => {
 		vi.mocked(existsSync).mockImplementation(
 			(path) => path.toString().includes('legacy-js') || path.toString().includes('jsconfig.json'),

@@ -7,6 +7,7 @@ import {
 	Array as SArray,
 	String as SString,
 	Struct,
+	Unknown,
 } from '@effect/schema/Schema'
 import { parseJson } from '@tevm/effect'
 import { catchTag, fail, flatMap, logDebug, succeed, tap, try as tryEffect } from 'effect/Effect'
@@ -14,7 +15,7 @@ import { match } from 'effect/Either'
 
 /**
  * Expected shape of tsconfig.json or jsconfig.json
- * @typedef {{ compilerOptions: { plugins?: ReadonlyArray<{ name: string }> | undefined, baseUrl?: string | undefined, paths?: Record<string, ReadonlyArray<string>> | undefined } }} TsConfig
+ * @typedef {{ compilerOptions: { plugins?: ReadonlyArray<{ name: string, [option: string]: unknown }> | undefined, baseUrl?: string | undefined, paths?: Record<string, ReadonlyArray<string>> | undefined } }} TsConfig
  * @internal
  */
 
@@ -60,9 +61,8 @@ const STsConfig = Struct({
 		baseUrl: optional(SString),
 		plugins: optional(
 			SArray(
-				Struct({
-					name: SString,
-				}),
+				// Keep the options next to `name`. `getTevmConfigFromTsConfig` validates those of `@tevm/ts-plugin`.
+				Struct({ name: SString }, Record({ key: SString, value: Unknown })),
 			),
 		),
 		paths: optional(Record({ key: SString, value: SArray(SString) })),

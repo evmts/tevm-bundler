@@ -1,0 +1,26 @@
+{
+	"compilerOptions": {
+		"plugins": [
+			{
+				"name": "other-plugin",
+				"debug": "verbose",
+				"libs": "other"
+			},
+			{
+				"name": "@tevm/ts-plugin",
+				"project": "../",
+				"foundryProject": true,
+				"libs": ["mylib"],
+				"remappings": {
+					"dep/": "vendor/dep/"
+				},
+				"debug": true,
+				"cacheDir": ".custom-cache"
+			}
+		],
+		"paths": {
+			"@/*": ["./*"]
+		}
+	},
+	"include": ["src"]
+}
