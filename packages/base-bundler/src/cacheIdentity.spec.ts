@@ -1,0 +1,198 @@
+/**
+ * A cached module may only be reused when everything that determined it is unchanged: every file in
+ * the import graph, the import resolution config, the requested outputs, and the compiler.
+ *
+ * Uses the real compiler, resolver, runtime generator and file system cache. Expectations come from
+ * the Solidity fixtures (function names and literals), never from another bundler run.
+ */
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
+import { access, mkdir, readFile, stat, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { createCache } from '@tevm/bundler-cache'
+import { defaultConfig, type ResolvedCompilerConfig } from '@tevm/config'
+import solc from 'solc'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { bundler } from './bundler.js'
+
+const fao = {
+	existsSync,
+	readFileSync,
+	readFile: (path: string, encoding: BufferEncoding) => readFile(path, { encoding }),
+	writeFileSync,
+	writeFile,
+	statSync,
+	stat,
+	mkdirSync,
+	mkdir,
+	exists: (path: string) =>
+		access(path).then(
+			() => true,
+			() => false,
+		),
+}
+
+type Mode = 'async' | 'sync'
+type Outputs = { ast?: boolean; bytecode?: boolean }
+
+let workspace: string
+let entry: string
+
+const write = (path: string, body: string) => {
+	const file = join(workspace, path)
+	mkdirSync(dirname(file), { recursive: true })
+	writeFileSync(file, `// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\n${body}\n`)
+	return file
+}
+
+/** A fresh bundler, as in a new process, over the cache directory shared by the whole test. */
+const open = (config: Partial<ResolvedCompilerConfig> = {}, solcVersion = solc.version()) => {
+	const cache = createCache('.tevm', fao, workspace)
+	const writes: Array<Promise<unknown>> = []
+	const errors: unknown[] = []
+	let compiles = 0
+	const resolved = bundler(
+		{ ...defaultConfig, ...config },
+		{ info: () => {}, log: () => {}, warn: () => {}, error: (message: unknown) => errors.push(message) } as any,
+		fao,
+		{
+			...solc,
+			version: () => solcVersion,
+			compile: (input: string) => {
+				compiles += 1
+				return solc.compile(input)
+			},
+		} as any,
+		{
+			...cache,
+			// async resolution does not await this write, so keep it to know when the cache is warm
+			writeArtifacts: (...args: Parameters<typeof cache.writeArtifacts>) => {
+				const pending = cache.writeArtifacts(...args)
+				writes.push(pending)
+				return pending
+			},
+		},
+		'@tevm/contract',
+	)
+	return async (mode: Mode, { ast = false, bytecode = false }: Outputs = {}) => {
+		const compilesBefore = compiles
+		const result =
+			mode === 'async'
+				? await resolved.resolveCjsModule(entry, workspace, ast, bytecode)
+				: resolved.resolveCjsModuleSync(entry, workspace, ast, bytecode)
+		await Promise.all(writes)
+		// readCache reports a broken cache through the logger and then recompiles
+		expect(errors).toEqual([])
+		const module = { exports: {} as Record<string, any> }
+		new Function('require', 'module', result.code)(() => ({ createContract: (contract: unknown) => contract }), module)
+		return { ...result, contract: module.exports['Entry'], compiled: compiles - compilesBefore }
+	}
+}
+
+beforeEach(() => {
+	workspace = mkdtempSync(join(tmpdir(), 'tevm-cache-identity-'))
+	entry = join(workspace, 'Entry.sol')
+})
+
+afterEach(() => {
+	rmSync(workspace, { recursive: true, force: true })
+})
+
+// Each case warms the cache through one code path and reads it back through the other.
+describe.each([
+	['async', 'sync'],
+	['sync', 'async'],
+] as const)('cache identity, %s write then %s read', (writer, reader) => {
+	it('recompiles an unchanged entry when only a transitive import changes', async () => {
+		write('Entry.sol', 'import "./Middle.sol";\ncontract Entry is Middle {}')
+		write('Middle.sol', 'import "./lib/Leaf.sol";\ncontract Middle is Leaf {}')
+		const leafBody = (literal: string) =>
+			`contract Leaf { function id() external pure returns (uint32) { return ${literal}; } }`
+		// A whole second, because utimes cannot restore the sub-millisecond part of a natural mtime.
+		const mtime = new Date('2024-01-01T00:00:00Z')
+		const writeLeaf = (literal: string) => {
+			const leaf = write('lib/Leaf.sol', leafBody(literal))
+			utimesSync(leaf, mtime, mtime)
+			const { mtimeMs, size } = statSync(leaf)
+			return { mtimeMs, size }
+		}
+		const stamp = writeLeaf('0x11223344')
+		const resolve = open()
+
+		const before = await resolve(writer, { bytecode: true })
+		expect(before.contract.deployedBytecode).toContain('11223344')
+		expect(await resolve(reader, { bytecode: true })).toMatchObject({ compiled: 0, code: before.code })
+
+		// Same ABI, same byte length and same mtime: only the content of the leaf tells them apart.
+		expect(writeLeaf('0x55667788')).toEqual(stamp)
+
+		const after = await resolve(reader, { bytecode: true })
+		expect(after.compiled).toBe(1)
+		expect(after.contract.deployedBytecode).toContain('55667788')
+		expect(after.contract.deployedBytecode).not.toContain('11223344')
+		expect(await resolve(writer, { bytecode: true })).toMatchObject({ compiled: 0, code: after.code })
+	})
+
+	it('recompiles unchanged sources when a remapping points at another dependency', async () => {
+		write('Entry.sol', 'import "@dep/Token.sol";\ncontract Entry is Token {}')
+		write('v1/Token.sol', 'contract Token { function fromV1() external {} }')
+		write('v2/Token.sol', 'contract Token { function fromV2() external {} }')
+		const remappings = (version: string) => ({
+			'@dep/': `${join(workspace, version)}/`,
+			'@unused/': `${join(workspace, 'unused')}/`,
+		})
+
+		const v1 = await open({ remappings: remappings('v1') })(writer)
+		expect(v1.contract.humanReadableAbi).toEqual(['function fromV1()'])
+
+		const v2 = await open({ remappings: remappings('v2') })(reader)
+		expect(v2.contract.humanReadableAbi).toEqual(['function fromV2()'])
+
+		// The longest prefix wins whatever the key order is, so reordering keys must stay a cache hit.
+		const reordered = Object.fromEntries(Object.entries(remappings('v2')).reverse())
+		expect(await open({ remappings: reordered })(writer)).toMatchObject({ compiled: 0, code: v2.code })
+	})
+
+	it('recompiles unchanged sources when the library search order changes', async () => {
+		write('Entry.sol', 'import "dep/Token.sol";\ncontract Entry is Token {}')
+		const first = dirname(dirname(write('first/dep/Token.sol', 'contract Token { function fromFirst() external {} }')))
+		const second = dirname(
+			dirname(write('second/dep/Token.sol', 'contract Token { function fromSecond() external {} }')),
+		)
+
+		const before = await open({ libs: [first, second] })(writer)
+		expect(before.contract.humanReadableAbi).toEqual(['function fromFirst()'])
+
+		// Unlike remapping keys, the order of libs is significant.
+		const after = await open({ libs: [second, first] })(reader)
+		expect(after.contract.humanReadableAbi).toEqual(['function fromSecond()'])
+	})
+
+	it('returns exactly the requested outputs when the cache was warmed with different ones', async () => {
+		write('Entry.sol', 'contract Entry { function id() external pure returns (uint32) { return 0x11223344; } }')
+		const resolve = open()
+
+		const abiOnly = await resolve(writer)
+		expect(abiOnly.contract).not.toHaveProperty('bytecode')
+		expect(abiOnly.asts).toBeUndefined()
+
+		const full = await resolve(reader, { ast: true, bytecode: true })
+		expect(full.contract.deployedBytecode).toContain('11223344')
+		expect(full.asts?.[entry]?.nodeType).toBe('SourceUnit')
+
+		// Narrowing the request must not leak the AST and bytecode of the richer entry.
+		const narrowed = await resolve(writer)
+		expect(narrowed.contract).toEqual(abiOnly.contract)
+		expect(narrowed.asts).toBeUndefined()
+		expect(Object.keys(narrowed.solcOutput?.contracts?.[entry]?.['Entry'] ?? {}).sort()).toEqual(['abi', 'userdoc'])
+	})
+
+	it('recompiles unchanged sources when the compiler version changes', async () => {
+		write('Entry.sol', 'contract Entry { function id() external {} }')
+
+		expect((await open({}, '0.8.24+commit.e11b9ed9')(writer)).compiled).toBe(1)
+		const upgraded = open({}, '0.8.25+commit.b61c2a91')
+		expect((await upgraded(reader)).compiled).toBe(1)
+		expect((await upgraded(writer)).compiled).toBe(0)
+	})
+})
