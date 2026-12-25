@@ -72,7 +72,7 @@ Loads `tevm.config.json`, `tsconfig.json` compiler options, and Foundry `remappi
 
 - `@tevm/unplugin` wraps `@tevm/base-bundler` with `enforce: 'pre'` so Solidity imports compile before downstream JS/TS transforms.
 - `loadInclude(id)` accepts `.sol` files unless a runtime sidecar (`.ts`, `.js`, `.mjs`, `.cjs`) exists alongside the contract (`.sol.d.ts` declarations never suppress compilation).
-- `resolveId` redirects `@tevm/contract` imports emitted by virtual modules to the workspace's installed `@tevm/contract` package while returning `null` for unrelated specifiers.
+- `resolveId` redirects `@tevm/contract` imports emitted by virtual modules to the workspace's installed `@tevm/contract` package while returning `null` for unrelated specifiers. It also redirects a `.sol` import that has a runtime sidecar to that sidecar (relative and absolute imports only on webpack and Rspack); esbuild does this in a native `onResolve` hook because unplugin moves `resolveId` results out of the `file` namespace.
 - Thin adapters re-export `unplugin` for Vite (`@tevm/vite-plugin`), Rollup (`@tevm/rollup-plugin`), esbuild (`@tevm/esbuild-plugin`), webpack (`@tevm/webpack-plugin`), and Rspack (`@tevm/rspack-plugin`), while `@tevm/bun-plugin` and `@tevm/requirejs-plugin` integrate with Bun's plugin API and Node's CJS loader.
 
 ### 6. Editor & TypeScript Integration (`@tevm/ts-plugin`, `@tevm/lsp`, `packages/vscode`)

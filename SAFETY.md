@@ -8,14 +8,14 @@ This document is the CI-enforced safety audit of the TEVM bundler workspace. It 
 | --- | ---: |
 | Production source files scanned | **203** |
 | Audited files (registry entries) | **46** |
-| Tracked safety-relevant operations | **167** |
+| Tracked safety-relevant operations | **168** |
 | Entries backed by `[FV]` formal verification | **8** |
 | Entries backed by `[FUZZ]` property or differential fuzzing | **25** |
 | Entries backed by `[TEST]` deterministic tests | **46** |
 | Entries with an `[ARG]` safety argument | **46** |
 | Defects found and fixed during this audit | **2** |
 
-Operations by category: `fs-probe` 42, `fs-read` 35, `fs-write` 21, `cwd-read` 20, `dynamic-load` 12, `panic-site` 11, `json-parse` 9, `napi-export` 8, `fs` (Rust) 2, `loader-patch` 2, `process-exit` 2, `process-spawn` 2, `unsafe` 1.
+Operations by category: `fs-probe` 43, `fs-read` 35, `fs-write` 21, `cwd-read` 20, `dynamic-load` 12, `panic-site` 11, `json-parse` 9, `napi-export` 8, `fs` (Rust) 2, `loader-patch` 2, `process-exit` 2, `process-spawn` 2, `unsafe` 1.
 
 The scanner found no `eval`, no `new Function`, no `process.env` read, and no network call in production source.
 
@@ -118,5 +118,5 @@ One row per production file with at least one safety-relevant operation. The ope
 | `packages/ts-plugin/src/utils/resolveJsonAsConst.ts` | `fs-read:1` | [TEST] `packages/ts-plugin/src/utils/resolveJsonAsConst.spec.ts`, `packages/ts-plugin/src/utils/resolveJsonAsConst-enhanced.spec.ts` | [ARG] Reads a JSON file through the injected file access object only when its path matches a `jsonAsConst` glob from the project config, and returns it as an `as const` TypeScript snapshot for type checking only. |
 | `packages/ts-plugin/src/utils/solidityModuleResolver.ts` | `dynamic-load:1` | [TEST] `packages/ts-plugin/src/utils/solidityModuleResolver.spec.ts` | [ARG] `createRequire(...).resolve` computes the file name of a bare Solidity import for the type checker. It resolves a path and never loads the module. |
 | `packages/unplugin/src/fao.js` | `fs-probe:1` | [TEST] `packages/unplugin/src/fao.spec.ts` | [ARG] A pass-through adapter from the `FileAccessObject` interface to `node:fs`. The single direct call probes existence with `access` and maps failure to `false`. |
-| `packages/unplugin/src/tevmUnplugin.js` | `cwd-read:5, dynamic-load:1, fs-probe:1` | [FV] `verify/lean/TevmBundlerVerify/VirtualModule.lean`, `verify/smt/proofs/sidecar_dts_probe_disjoint.smt2`, `verify/smt/proofs/sidecar_dts_file_not_loaded.smt2` [FUZZ] `packages/unplugin/src/virtualModule.fuzz.spec.ts` [TEST] `packages/unplugin/src/tevmUnplugin.spec.ts`, `packages/unplugin/src/e2e.spec.ts` | [ARG] `loadInclude` probes exactly the four runtime sidecar paths. Lean theorem `loadInclude_dts_irrelevant` proves a `.sol.d.ts` file never changes the decision, and `loadInclude_sidecar_suppresses` proves any runtime sidecar suppresses compilation. `createRequire(cwd).resolve` maps `@tevm/contract` to the installed file without loading it. |
+| `packages/unplugin/src/tevmUnplugin.js` | `cwd-read:5, dynamic-load:1, fs-probe:2` | [FV] `verify/lean/TevmBundlerVerify/VirtualModule.lean`, `verify/smt/proofs/sidecar_dts_probe_disjoint.smt2`, `verify/smt/proofs/sidecar_dts_file_not_loaded.smt2` [FUZZ] `packages/unplugin/src/virtualModule.fuzz.spec.ts` [TEST] `packages/unplugin/src/tevmUnplugin.spec.ts`, `packages/unplugin/src/e2e.spec.ts` | [ARG] `loadInclude` probes exactly the four runtime sidecar paths. Lean theorem `loadInclude_dts_irrelevant` proves a `.sol.d.ts` file never changes the decision, and `loadInclude_sidecar_suppresses` proves any runtime sidecar suppresses compilation. `findRuntimeSidecar` probes the same four paths, and only for a path ending in `.sol`, to redirect a suppressed import to the sidecar the bundler then loads. `createRequire(cwd).resolve` maps `@tevm/contract` to the installed file without loading it. |
 <!-- SAFETY_AUDIT_REGISTRY_END -->
