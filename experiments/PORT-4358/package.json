@@ -1,0 +1,19 @@
+{
+	"name": "@tevm-experiments/port-4358",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Solidity import resolution for Intel Macs without a native binary",
+	"license": "MIT",
+	"type": "commonjs",
+	"main": "src/index.cjs",
+	"files": [
+		"src"
+	],
+	"scripts": {
+		"check:mac": "node tools/mac-check.mjs",
+		"test": "node --test test/*.test.cjs"
+	},
+	"engines": {
+		"node": ">= 14.18"
+	}
+}

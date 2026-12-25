@@ -1,0 +1,22 @@
+{
+	"name": "@tevm/experiment-port-4153",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Side-by-side experiment: evidence-based Solidity project linking without forge or a config file",
+	"type": "module",
+	"scripts": {
+		"bench": "node bench/compare.js",
+		"demo": "node demo.js",
+		"test": "node --test test/*.test.js"
+	},
+	"dependencies": {
+		"jsonc-parser": "^3.3.1",
+		"smol-toml": "^1.4.2"
+	},
+	"devDependencies": {
+		"@foundry-rs/forge-linux-amd64": "1.7.1",
+		"oz4": "npm:@openzeppelin/contracts@4.9.6",
+		"oz5": "npm:@openzeppelin/contracts@5.1.0",
+		"solc": "0.8.28"
+	}
+}

@@ -1,0 +1,12 @@
+{
+	"name": "port-4200-sealed-graph",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"description": "Side-by-side experiment: machine-independent, untouched Solidity sources for @tevm/resolutions",
+	"scripts": {
+		"bench": "node src/bench.js",
+		"demo": "node src/demo.js",
+		"test": "node --test test/sealedGraph.test.js"
+	}
+}

@@ -1,0 +1,34 @@
+{
+	"name": "@tevm-experiments/port-4361-solgraph",
+	"version": "0.0.0",
+	"private": true,
+	"description": "PORT-4361: one self-contained package for the Solidity import graph on glibc arm64 Linux",
+	"license": "MIT",
+	"type": "commonjs",
+	"main": "index.js",
+	"files": [
+		"index.js",
+		"graph.js",
+		"solgraph.linux-arm64.node",
+		"solgraph.linux-x64.node"
+	],
+	"scripts": {
+		"build": "node build.mjs",
+		"test": "node --test test/*.test.mjs"
+	},
+	"dependencies": {
+		"resolve": "^1.22.14"
+	},
+	"devDependencies": {
+		"@openzeppelin/contracts": "5.6.1",
+		"effect": "3.22.6",
+		"oz2": "npm:@openzeppelin/contracts@2.5.1",
+		"oz4": "npm:@openzeppelin/contracts@4.9.6",
+		"solady": "0.1.26",
+		"solc": "0.8.39",
+		"uniswap-periphery": "npm:@uniswap/v3-periphery@1.4.4"
+	},
+	"engines": {
+		"node": ">=22"
+	}
+}
