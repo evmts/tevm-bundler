@@ -1,6 +1,7 @@
 import { cacheHash } from './cacheHash.js'
 import { getArtifactsPath } from './getArtifactsPath.js'
 import { getMetadataPath } from './getMetadataPath.js'
+import { isEntryTracked } from './isEntryTracked.js'
 import { version } from './version.js'
 
 /**
@@ -88,12 +89,14 @@ export const readArtifactsSync = (cacheDir, fs, cwd, entryModuleId, compileFinge
 
 	// Check if cache is still valid by:
 	// 1. Comparing cache version
-	// 2. Checking if any source files have been modified
+	// 2. Checking that the metadata was written for this entry module
+	// 3. Checking if any source files have been modified
 	const didContentChange =
 		metadata.version !== version ||
 		(compileFingerprint !== undefined && compileFingerprint !== metadata.compileFingerprint) ||
 		!metadata.files ||
 		typeof metadata.files !== 'object' ||
+		!isEntryTracked(entryModuleId, metadata.files) ||
 		Object.entries(metadata.files).some(([sourcePath, fileMetadata]) => {
 			return didSourceChange(sourcePath, fileMetadata, fs)
 		})
