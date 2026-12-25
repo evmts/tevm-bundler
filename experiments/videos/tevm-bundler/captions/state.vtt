@@ -1,0 +1,77 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.200
+TEVM Bundler lets JavaScript import a Solidity contract as a ready-to-use object.
+
+2
+00:00:05.200 --> 00:00:09.000
+This is where the project stands on 25 December 2026.
+
+3
+00:00:09.000 --> 00:00:13.800
+Seven build tools have an adapter, and all of them share one compile pipeline.
+
+4
+00:00:13.800 --> 00:00:18.500
+The same pipeline feeds a TypeScript plugin, a language server and VS Code.
+
+5
+00:00:18.500 --> 00:00:23.400
+The Vite adapter first reached npm in December 2023, from an older TEVM repository.
+
+6
+00:00:23.400 --> 00:00:28.100
+That code now has its own repository, where packages are marked 1.0.0.
+
+7
+00:00:28.100 --> 00:00:32.700
+On npm, the newest version is still a release candidate from May 2026.
+
+8
+00:00:32.700 --> 00:00:36.500
+A plain npm install gives you the October 2025 prerelease.
+
+9
+00:00:36.500 --> 00:00:42.000
+npm counted 14,127 downloads of the Vite adapter last month, and 673 last week.
+
+10
+00:00:42.000 --> 00:00:46.700
+Downloads include automated installs, so this is not a number of users.
+
+11
+00:00:46.700 --> 00:00:52.000
+Stars, contributors and named users could not be confirmed, so we leave them out.
+
+12
+00:00:52.000 --> 00:00:57.000
+Teams have other ways to get typed contracts, and those had far more downloads.
+
+13
+00:00:57.000 --> 00:01:02.000
+TypeChain leads with 1.7 million, although its last release was in October 2023.
+
+14
+00:01:02.000 --> 00:01:06.500
+TEVM Bundler is different: it compiles the Solidity when you import it.
+
+15
+00:01:06.500 --> 00:01:11.400
+The maintainers report 1,672 passing specs and 90 machine-checked theorems.
+
+16
+00:01:11.400 --> 00:01:15.900
+We re-ran the end-to-end tests from source, and all five passed.
+
+17
+00:01:15.900 --> 00:01:20.500
+The companion tevm package did not import after a fresh install.
+
+18
+00:01:20.500 --> 00:01:24.900
+The published adapter worked in our test project, so you can try it now.
+
+19
+00:01:24.900 --> 00:01:29.500
+Watch npm for version 1.0, and test the tevm package before you add it.

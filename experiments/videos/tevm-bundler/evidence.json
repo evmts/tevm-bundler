@@ -1,0 +1,80 @@
+{
+	"project": "evmts/tevm-bundler",
+	"commit": "d967a8fc2cb4131ea44c42ede222133ba9324f7b",
+	"commit_time_utc": "2026-12-19T01:43Z",
+	"accessed_utc": "2026-12-25",
+	"npm_downloads": {
+		"source": "https://registry.npmjs.org/-/v1/search?text=<package>&size=20",
+		"note": "Rolling windows reported by npm search. Automated installs are included. Not a user count.",
+		"packages": {
+			"typechain": { "monthly": 1737649, "weekly": 357560, "latest": "8.3.2", "released": "2023-10-15" },
+			"@wagmi/cli": { "monthly": 501515, "weekly": 105640, "latest": "2.10.1", "released": "2026-11-02" },
+			"@nomicfoundation/hardhat-viem": {
+				"monthly": 174971,
+				"weekly": 45242,
+				"latest": "3.1.1",
+				"released": "2026-12-09"
+			},
+			"@tevm/vite-plugin": {
+				"monthly": 14127,
+				"weekly": 673,
+				"latest": "1.0.0-next.148",
+				"released": "2025-10-04",
+				"dependents": 2
+			}
+		}
+	},
+	"vite_plugin_releases": {
+		"source": "https://registry.npmjs.org/@tevm%2fvite-plugin",
+		"first": "2023-12-06",
+		"latest_tag": { "version": "1.0.0-next.148", "date": "2025-10-04" },
+		"rc_tag": { "version": "1.0.0-rc.151", "date": "2026-05-22" },
+		"version_1_0_0_published": false,
+		"npm_repository_field": "git+https://github.com/evmts/tevm-monorepo.git"
+	},
+	"repository": {
+		"source": "https://codeload.github.com/evmts/tevm-bundler/tar.gz/d967a8fc2cb4131ea44c42ede222133ba9324f7b",
+		"package_version_in_source": "1.0.0",
+		"pull_1_head": { "sha": "59c0a3d71d7dd9b44d5daf289c6dfcdc6640077e", "date": "2026-07-30" },
+		"changeset_release_branch": { "sha": "4e4f2338c2ee8027bae8a7967fda873d6475af41", "version": "1.0.1" },
+		"maintainer_reported": {
+			"source": "README.md at the commit above; not re-run here except where listed under local_runs",
+			"specs_passed": 1672,
+			"lean_theorems": 90,
+			"smt_unsat": 16
+		}
+	},
+	"benchmark": {
+		"source": "bench/results/latest.json at the commit above",
+		"generated": "2026-12-06",
+		"name": "resolveEsmModule (solc, 3 files)",
+		"rounds": 30,
+		"median_ms": { "cold cache (async)": 14.86, "warm cache (async)": 0.95, "warm cache (sync)": 0.37 }
+	},
+	"local_runs": {
+		"date": "2026-12-25",
+		"environment": "Linux x64, Node 26.15.1, pnpm 12.30.1, packages built from source at the commit above",
+		"e2e_spec": "packages/unplugin/src/e2e.spec.ts: 5 passed, 0 failed",
+		"vite_demo": { "vite": "8.4.4", "solc": "0.8.39", "cold_build_ms": 248, "warm_build_ms": 44, "bundle_kb": 3.52 },
+		"published_adapter_demo": "@tevm/vite-plugin 1.0.0-next.148 with @tevm/contract 1.0.1 printed the same output",
+		"benchmark_rerun": {
+			"command": "node bench/run.mjs",
+			"median_ms": { "cold cache (async)": 17.34, "warm cache (async)": 0.82, "warm cache (sync)": 0.31 },
+			"parity_failures": 0,
+			"note": "Shared machine, so timings are noisy."
+		},
+		"evm": { "library": "@ethereumjs/evm 10.2.0", "count_before": 0, "increment_returned": 2, "count_after": 2 },
+		"library_edit": {
+			"note": "Hashes depend on the absolute project path, so yours will differ.",
+			"artifacts_sha256_before": "9224010282f1",
+			"artifacts_sha256_after": "a4246b46804d"
+		},
+		"broken_contract": "ParserError: Expected type name, Broken.sol:2:29, vite exit code 1",
+		"tevm_latest_import": "tevm 1.0.0-next.149, fresh install with viem 2.58.15: import fails, viem/chains has no export named ekta. With viem 2.37.13 it fails on a missing EOFContainer export from @ethereumjs/evm."
+	},
+	"unavailable": [
+		"GitHub stars, forks, contributors, issue counts and pull request states: API and web pages not reachable for this repository",
+		"npm daily download history: api.npmjs.org not reachable",
+		"Named production users: none found in the repository"
+	]
+}

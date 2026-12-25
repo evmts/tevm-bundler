@@ -1,0 +1,23 @@
+# The best improvement on the current native stack: the original generator behind a streaming file API.
+# Build it from the repository root with `cargo build --release --manifest-path experiments/PORT-4377/improved-native/Cargo.toml`.
+[package]
+name = "port-4377-improved-native"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+foundry-compilers-artifacts-solc = "0.21.0"
+napi = { version = "3.16.3", default-features = false, features = ["napi8"] }
+napi-derive = "3.7.2"
+serde = "1.0.229"
+serde_json = "1.0.154"
+tevm_runtime_rs = { path = "../../../packages/runtime-rs" }
+
+[build-dependencies]
+napi-build = "2.7.0"
+
+[workspace]

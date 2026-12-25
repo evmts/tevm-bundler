@@ -1,0 +1,73 @@
+{
+	"Vault": {
+		"abi": [
+			{ "type": "receive", "stateMutability": "payable" },
+			{
+				"type": "function",
+				"name": "withdraw",
+				"inputs": [{ "name": "shares", "type": "uint256", "internalType": "uint256" }],
+				"outputs": [],
+				"stateMutability": "nonpayable"
+			},
+			{
+				"type": "function",
+				"name": "quote",
+				"inputs": [
+					{
+						"name": "path",
+						"type": "tuple[2][]",
+						"internalType": "struct Vault.Hop[2][]",
+						"components": [{ "name": "pool", "type": "address" }, { "name": "fee", "type": "uint24" }]
+					}
+				],
+				"outputs": [{ "name": "", "type": "uint256" }, { "name": "ok", "type": "bool" }],
+				"stateMutability": "view"
+			},
+			{ "type": "constructor", "inputs": [{ "name": "asset", "type": "address" }], "stateMutability": "payable" },
+			{ "type": "error", "name": "Paused", "inputs": [] },
+			{
+				"type": "event",
+				"name": "Deposit",
+				"anonymous": false,
+				"inputs": [
+					{ "name": "from", "type": "address", "indexed": true },
+					{ "name": "amount", "type": "uint256", "indexed": false }
+				]
+			}
+		],
+		"devdoc": {
+			"kind": "dev",
+			"methods": { "quote((address,uint24)[2][])": { "details": "quotes \"\\ }]" } },
+			"version": 1
+		},
+		"evm": {
+			"bytecode": {
+				"linkReferences": {},
+				"object": "0x60806040ABCDEF",
+				"opcodes": "PUSH1 0x80 \"\\",
+				"sourceMap": "0:1:2"
+			},
+			"deployedBytecode": { "immutableReferences": {}, "object": "6080" }
+		}
+	},
+	"class": {
+		"abi": [],
+		"evm": {
+			"bytecode": { "object": "60__$0123456789abcdef0123456789abcdef01$__" },
+			"deployedBytecode": { "object": "" }
+		}
+	},
+	"Contract": {
+		"abi": [
+			{
+				"type": "event",
+				"name": "Raw",
+				"anonymous": true,
+				"inputs": [{ "name": "who", "type": "address", "indexed": true, "internalType": "contract IERC20" }]
+			},
+			{ "type": "function", "name": "\u0061dd", "constant": true, "inputs": [], "outputs": [] }
+		],
+		"evm": { "bytecode": { "object": "\u0036000" } }
+	},
+	"λ": {}
+}
