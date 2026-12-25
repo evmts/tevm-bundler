@@ -1,0 +1,12 @@
+{
+	"name": "@tevm-experiments/current-stack",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Control for PORT-4362: today's unmodified napi-rs binaries in one package",
+	"license": "MIT",
+	"main": "index.js",
+	"files": [
+		"index.js",
+		"*.node"
+	]
+}
