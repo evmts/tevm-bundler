@@ -1,5 +1,6 @@
-import { runSync } from 'effect/Effect'
+import { flip, runSync } from 'effect/Effect'
 import { describe, expect, it } from 'vitest'
+import { InvalidConfigError } from '../config/index.js'
 import { getTevmConfigFromTsConfig, NoPluginInTsConfigFoundError } from './getTevmConfigFromTsConfig.js'
 
 describe(getTevmConfigFromTsConfig, () => {
@@ -175,6 +176,26 @@ describe(getTevmConfigFromTsConfig, () => {
 			remappings: { 'existing/': '/path/to/existing/' },
 			libs: ['/path/to/config/src'],
 		})
+	})
+	it('should ignore plugin entry keys that are not tevm options', () => {
+		const config = {
+			compilerOptions: {
+				plugins: [{ name: '@tevm/ts-plugin', project: '../', libs: ['lib1'] }],
+			},
+		}
+		expect(runSync(getTevmConfigFromTsConfig(config, '/path/to/config'))).toEqual({
+			name: '@tevm/ts-plugin',
+			libs: ['lib1'],
+			remappings: {},
+		})
+	})
+	it('should reject a tevm option with an invalid value', () => {
+		const config = {
+			compilerOptions: {
+				plugins: [{ name: '@tevm/ts-plugin', project: '../', libs: 'lib1' }],
+			},
+		}
+		expect(runSync(flip(getTevmConfigFromTsConfig(config, '/path/to/config')))).toBeInstanceOf(InvalidConfigError)
 	})
 	it(`should throw a ${NoPluginInTsConfigFoundError} if there is no plugins`, async () => {
 		const config = {

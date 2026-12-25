@@ -77,6 +77,22 @@ describe(loadConfig.name, () => {
 		`)
 	})
 
+	it('should load the options of the @tevm/ts-plugin entry in tsconfig.json', () => {
+		const fixture = join(__dirname, 'fixtures/tsconfigOptions')
+		expect(runSync(loadConfig(fixture))).toEqual({
+			cacheDir: '.custom-cache',
+			debug: true,
+			foundryProject: true,
+			jsonAsConst: [],
+			libs: ['mylib', 'lib'],
+			remappings: {
+				'dep/': 'vendor/dep/',
+				'@/': `${fixture}/`,
+				'@solmate-utils/': join(fixture, 'lib/solmate/src/utils/'),
+			},
+		})
+	})
+
 	it('should throw an error if tsconfig.json does not exist', () => {
 		expect(() => runSync(loadConfig('nonexistentpath'))).toThrowErrorMatchingSnapshot()
 	})

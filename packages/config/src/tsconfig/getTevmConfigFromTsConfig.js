@@ -44,7 +44,8 @@ export const getTevmConfigFromTsConfig = (tsConfig, configPath) => {
 			value?.[0] ? `${path.resolve(baseDir, value[0].replace(/\/\*$/, '')).replace(/\\/g, '/')}/` : '',
 		]),
 	)
-	return validateUserConfig(() => plugin).pipe(
+	// The entry may have keys that are not tevm options, such as `project` in the ts-plugin README. Drop them instead of failing.
+	return validateUserConfig(() => plugin, 'ignore').pipe(
 		catchTag('ConfigFnThrowError', (e) => die(e)),
 		map((config) => ({
 			...config,

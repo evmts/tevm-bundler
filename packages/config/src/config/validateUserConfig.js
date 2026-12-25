@@ -67,12 +67,13 @@ const SCompilerConfig = Struct({
 /**
  * Validates a config factory is a valid config else throws
  * @param {() => import("../types.js").CompilerConfig} untrustedConfigFactory
+ * @param {'error' | 'ignore'} [onExcessProperty] whether a key that is not a config option is an error or is dropped
  * @returns {import('effect/Effect').Effect<import("../types.js").CompilerConfig, ValidateUserConfigError, never>}
  * @throws {ConfigFnThrowError} when the user provided config factory throws
  * @throws {InvalidConfigError} when the user provided config factory is incorrectly typed
  * @internal
  */
-export const validateUserConfig = (untrustedConfigFactory) => {
+export const validateUserConfig = (untrustedConfigFactory, onExcessProperty = 'error') => {
 	return pipe(
 		effectTry({
 			try: untrustedConfigFactory,
@@ -84,7 +85,7 @@ export const validateUserConfig = (untrustedConfigFactory) => {
 		flatMap((unvalidatedConfig) => {
 			const res = decodeUnknownEither(SCompilerConfig)(unvalidatedConfig, {
 				errors: 'all',
-				onExcessProperty: 'error',
+				onExcessProperty,
 			})
 			return match(res, {
 				onLeft: (left) => fail(new InvalidConfigError(formatErrorSync(left), { cause: left })),
