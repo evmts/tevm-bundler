@@ -772,9 +772,18 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
+      '@ethereumjs/evm':
+        specifier: 10.1.2
+        version: 10.1.2(supports-color@8.1.1)
+      '@ethereumjs/util':
+        specifier: 10.1.2
+        version: 10.1.2
       '@tevm/contract':
         specifier: ^1.0.1
         version: 1.0.1(supports-color@8.1.1)(typescript@6.0.3)(viem@2.58.6(typescript@6.0.3)(zod@4.6.7))(zod@4.6.7)
+      '@tevm/contract-next-142':
+        specifier: npm:@tevm/contract@1.0.0-next.142
+        version: '@tevm/contract@1.0.0-next.142(supports-color@8.1.1)(typescript@6.0.3)(viem@2.58.6(typescript@6.0.3)(zod@4.6.7))(zod@4.6.7)'
       '@tevm/tsconfig':
         specifier: ^1.0.0-next.142
         version: 1.0.0-next.142
@@ -784,6 +793,9 @@ importers:
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
+      viem:
+        specifier: 2.58.6
+        version: 2.58.6(typescript@6.0.3)(zod@4.6.7)
 
   packages/vite:
     dependencies:
@@ -2872,6 +2884,9 @@ packages:
     resolution: {integrity: sha512-lOfSPvgPdlaH6Qy+CyIc3XpycitaSQ9GECndGpTuDiu+uDA1am+90yWXwzDSd/20ZM196ggWJLS+Qb6WjVd/OA==}
     peerDependencies:
       vue: ^2.7.0 || ^3.0.0
+
+  '@tevm/contract@1.0.0-next.142':
+    resolution: {integrity: sha512-wlFqmY3xks2ksyWCu8f7fsbbkcoQzlSA/KVmgNwbjY1gj8GBnmx2IfXmv0Gz3w2RB485+bPjWTSjVgtJ6pPz9g==}
 
   '@tevm/contract@1.0.1':
     resolution: {integrity: sha512-L97Tjx8/j4qT2hRByqrQJQQUpoaTwAxdECeiOTCtfirrLSpJRn4nPJG+2VTYmWqr5zgVz1G4PmgUuPgQKqYfSw==}
@@ -8907,6 +8922,16 @@ snapshots:
     dependencies:
       '@tanstack/virtual-core': 3.17.7
       vue: 3.5.40(typescript@6.0.3)
+
+  '@tevm/contract@1.0.0-next.142(supports-color@8.1.1)(typescript@6.0.3)(viem@2.58.6(typescript@6.0.3)(zod@4.6.7))(zod@4.6.7)':
+    dependencies:
+      '@tevm/errors': 1.0.0-next.148(supports-color@8.1.1)(viem@2.58.6(typescript@6.0.3)(zod@4.6.7))
+      '@tevm/utils': 1.0.0-next.148(supports-color@8.1.1)(typescript@6.0.3)(viem@2.58.6(typescript@6.0.3)(zod@4.6.7))(zod@4.6.7)
+    transitivePeerDependencies:
+      - supports-color
+      - typescript
+      - viem
+      - zod
 
   '@tevm/contract@1.0.1(supports-color@8.1.1)(typescript@6.0.3)(viem@2.58.6(typescript@6.0.3)(zod@4.6.7))(zod@4.6.7)':
     dependencies:
