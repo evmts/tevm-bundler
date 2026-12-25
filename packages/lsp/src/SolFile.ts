@@ -3,11 +3,17 @@ import { mkdir, readFile, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { bundler, type FileAccessObject } from '@tevm/base-bundler'
 import { createCache } from '@tevm/bundler-cache'
-import { loadConfig } from '@tevm/config'
 import type { IScriptSnapshot, VirtualCode } from '@volar/language-core'
 import { runSync } from 'effect/Effect'
 import solc from 'solc'
 import { hashText } from './hashText.js'
+import { loadProjectConfig } from './loadProjectConfig.js'
+
+const createSnapshot = (text: string): IScriptSnapshot => ({
+	getText: (start, end) => text.substring(start, end),
+	getLength: () => text.length,
+	getChangeRange: () => undefined,
+})
 
 export class SolFile implements VirtualCode {
 	readonly id = 'tevm-solidity'
@@ -20,13 +26,24 @@ export class SolFile implements VirtualCode {
 		public readonly fileName: string,
 		sourceSnapshot: IScriptSnapshot,
 	) {
-		this.snapshot = sourceSnapshot
+		this.snapshot = createSnapshot('')
 		this.update(sourceSnapshot)
 	}
 
+	/**
+	 * Recompiles the open document. An exception here ends the server process, and a document is often
+	 * invalid while it is being edited, so a failure is logged and the last view is kept.
+	 */
 	public update(sourceSnapshot: IScriptSnapshot) {
-		const projectRoot = path.dirname(this.fileName)
-		const c = runSync(loadConfig(projectRoot))
+		try {
+			this.snapshot = this.compile(sourceSnapshot)
+		} catch (error) {
+			console.error(`Unable to compile ${this.fileName}. Keeping the last view that compiled.`, error)
+		}
+	}
+
+	private compile(sourceSnapshot: IScriptSnapshot): IScriptSnapshot {
+		const { projectRoot, config: c } = runSync(loadProjectConfig(this.fileName))
 		const snapshotText = sourceSnapshot.getText(0, sourceSnapshot.getLength())
 		const snapshotMtimeMs = hashText(snapshotText)
 		const activeFilePath = path.resolve(this.fileName)
@@ -75,16 +92,6 @@ export class SolFile implements VirtualCode {
 		const cache = createCache(c.cacheDir, fao, projectRoot)
 		const b = bundler(c, console, fao, solc, cache)
 		const tsFile = b.resolveTsModuleSync(this.fileName, projectRoot, false, false)
-		this.snapshot = {
-			getText(start, end) {
-				return tsFile.code.substring(start, end)
-			},
-			getLength() {
-				return tsFile.code.length
-			},
-			getChangeRange() {
-				return undefined
-			},
-		}
+		return createSnapshot(tsFile.code)
 	}
 }

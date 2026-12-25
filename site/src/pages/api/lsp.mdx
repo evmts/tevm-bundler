@@ -127,3 +127,11 @@ Most projects install both.
 Both the server and the extension read the same
 [`tevm.config.json`](/guides/configuration) and the same `.tevm` cache as the
 bundlers. There is no LSP-specific configuration to set.
+
+For each contract, the server uses the nearest config in the contract's directory
+or a parent directory. Relative `libs`, `remappings` and `cacheDir` values are
+resolved from the directory that holds the config. Without a config, the defaults
+apply.
+
+While a contract does not compile, the server logs the error and keeps the last
+view that compiled.
