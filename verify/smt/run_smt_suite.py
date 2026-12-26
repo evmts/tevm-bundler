@@ -116,6 +116,8 @@ IS_WITHIN = (
     f"(and (not {IS_DIR}) (str.prefixof root target)))"
 )
 IS_SOLIDITY_EXPR = '(and (str.suffixof ".sol" f) (not (str.suffixof "/.sol" f)) (not (= f ".sol")))'
+PARENT_PREFIX = '(= (str.substr rel 0 3) "../")'
+PARENT_SLASH = f'(=> {PARENT_PREFIX} (= (str.indexof rel "/" 0) 2))'
 FIRST_SEGMENT = '(ite (str.contains rel "/") (str.substr rel 0 (str.indexof rel "/" 0)) rel)'
 
 THEOREMS: Tuple[Theorem, ...] = (
@@ -278,14 +280,26 @@ THEOREMS: Tuple[Theorem, ...] = (
         hyps=(),
         claim='(= (str.prefixof "../" rel) (= (str.substr rel 0 3) "../"))',
     ),
+    # Isolate the index calculation from the segment equality. Z3 4.13.3
+    # can otherwise time out even with the substring rewrite above. Prove
+    # the exact premise used below for every rel, including short strings.
+    Theorem(
+        name="cache_outside_predicate_parent_slash",
+        logic="QF_SLIA",
+        summary="When the first three characters are ../, the first slash is at index two.",
+        pins=(f"{CACHE_DIR}::getCacheEntryDir",),
+        decls=("(declare-const rel String)",),
+        hyps=(),
+        claim=PARENT_SLASH,
+    ),
     Theorem(
         name="cache_outside_predicate_is_first_segment",
         logic="QF_SLIA",
         summary="`rel === '..' || rel.startsWith('../')` holds exactly when the first segment of `rel` is `..`.",
         pins=(f"{CACHE_DIR}::getCacheEntryDir",),
         decls=("(declare-const rel String)",),
-        hyps=(),
-        claim=f'(= (or (= rel "..") (= (str.substr rel 0 3) "../")) (= {FIRST_SEGMENT} ".."))',
+        hyps=(PARENT_SLASH,),
+        claim=f'(= (or (= rel "..") {PARENT_PREFIX}) (= {FIRST_SEGMENT} ".."))',
     ),
     Theorem(
         name="module_graph_skip_step_decreases_measure",
