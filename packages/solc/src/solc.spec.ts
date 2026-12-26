@@ -151,3 +151,20 @@ describe('solc release ids', () => {
 		await expect(createSolc('9.9.9' as any)).rejects.toThrow('Unknown solc release 9.9.9')
 	})
 })
+
+it('should preserve an already parsed compiler result containing only diagnostics', () => {
+	const input: SolcInputDescription = {
+		language: 'Solidity',
+		sources: {
+			'test.sol': { content: 'contract Test {' },
+		},
+		settings: {
+			outputSelection: { '*': { '*': ['abi'] } },
+		},
+	}
+	const output = {
+		errors: [{ severity: 'error', type: 'ParserError', message: 'Expected closing brace' }],
+	}
+
+	expect(solcCompile({ compile: () => output }, input)).toBe(output)
+})

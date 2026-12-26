@@ -91,4 +91,11 @@ describe('SolFile', () => {
 		file.update(snapshot(text))
 		expect(textOf(file)).toContain('configured')
 	})
+
+	it('compiles an unsaved document from its in-memory snapshot', () => {
+		const text = contract('Unsaved', 'unsaved')
+		const file = new SolFile(path.join(root, 'src/Unsaved.sol'), snapshot(text))
+
+		expect(textOf(file)).toContain('unsaved')
+	})
 })

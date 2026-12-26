@@ -108,3 +108,17 @@ describe('bunFileAccessObject', () => {
 		})
 	})
 })
+
+describe('bunFileAccessObject missing files', () => {
+	it('resolves exists to false without reading the file contents', async () => {
+		const missingPath = join(__dirname, 'does', 'not', 'Exist.sol')
+		const text = vi.fn()
+		mockFile.mockReturnValueOnce({ exists: async () => false, text })
+
+		const result = await bunFileAccesObject.exists(missingPath)
+
+		expect(result).toBe(false)
+		expect(mockFile).toHaveBeenLastCalledWith(missingPath)
+		expect(text).not.toHaveBeenCalled()
+	})
+})

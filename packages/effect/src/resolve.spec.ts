@@ -31,6 +31,14 @@ describe('resolve', () => {
 			expect(e._tag).toBe('CouldNotResolveImportError')
 			expect(e.name).toBe('CouldNotResolveImportError')
 		})
+
+		it('includes the configured basedir when synchronous resolution fails', () => {
+			resolveSyncMock.mockImplementationOnce(() => {
+				throw new Error('Cannot find module')
+			})
+			const error = runSync(flip(resolveSync('missing-module', { basedir: '/workspace/app' })))
+			expect(error.message).toContain('/workspace/app')
+		})
 	})
 
 	describe('resolveAsync', () => {

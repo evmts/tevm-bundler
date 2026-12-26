@@ -31,4 +31,13 @@ describe('WebpackPluginTevm', () => {
 		})
 		expect(plugin.apply).toBeTypeOf('function')
 	})
+
+	it('returns the webpack adapter when constructed without options', () => {
+		const plugin = new WebpackPluginTevm()
+
+		expect(mocks.webpack).toHaveBeenCalledOnce()
+		expect(mocks.webpack).toHaveBeenCalledWith(undefined)
+		expect(plugin.apply).toBeTypeOf('function')
+		expect(plugin).toBe(mocks.webpack.mock.results[0]?.value)
+	})
 })

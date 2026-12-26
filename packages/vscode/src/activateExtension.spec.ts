@@ -44,4 +44,33 @@ describe('VS Code extension activation', () => {
 		await result.client.stop()
 		expect(stop).toHaveBeenCalledOnce()
 	})
+
+	it('does not register integrations when the language client fails to start', async () => {
+		const start = vi.fn(async () => {
+			throw new Error('start failed')
+		})
+		const stop = vi.fn(async () => undefined)
+		const createClient = vi.fn(() => ({ start, stop }))
+		const activateAutoInsertion = vi.fn()
+		const addLanguageClient = vi.fn()
+		const createLabsInfo = vi.fn(() => ({ extensionExports: {}, addLanguageClient }))
+
+		await expect(
+			activateExtension(
+				{ fsPath: '/extension' },
+				{
+					joinPath: (base, ...segments) => ({ fsPath: [base.fsPath, ...segments].join('/') }),
+					createClient,
+					activateAutoInsertion,
+					createLabsInfo,
+					transportKindIpc: 'ipc',
+					languageServerProtocol: { protocol: true },
+				},
+			),
+		).rejects.toThrow('start failed')
+
+		expect(activateAutoInsertion).not.toHaveBeenCalled()
+		expect(createLabsInfo).not.toHaveBeenCalled()
+		expect(addLanguageClient).not.toHaveBeenCalled()
+	})
 })

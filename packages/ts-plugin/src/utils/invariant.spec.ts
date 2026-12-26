@@ -23,22 +23,18 @@ describe(invariant.name, () => {
 	})
 
 	it('should narrow union types when condition is truthy', () => {
-		// Test with string | null
-		const maybeString = Math.random() > 0.5 ? 'hello' : null
-
-		if (maybeString !== null) {
-			invariant(maybeString, 'String is null')
-			// After invariant, TypeScript should know maybeString is a string
-			expectTypeOf(maybeString).toBeString()
+		const requireString = (value: string | null) => {
+			invariant(value, 'String is null')
+			expectTypeOf(value).toBeString()
+			return value
+		}
+		const requireNumber = (value: number | undefined) => {
+			invariant(value, 'Number is undefined')
+			expectTypeOf(value).toBeNumber()
+			return value
 		}
 
-		// Test with number | undefined
-		const maybeNumber = Math.random() > 0.5 ? 42 : undefined
-
-		if (maybeNumber !== undefined) {
-			invariant(maybeNumber, 'Number is undefined')
-			// After invariant, TypeScript should know maybeNumber is a number
-			expectTypeOf(maybeNumber).toBeNumber()
-		}
+		expect(requireString('hello')).toBe('hello')
+		expect(requireNumber(42)).toBe(42)
 	})
 })

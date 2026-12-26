@@ -76,3 +76,21 @@ describe('testing-utils', () => {
 		})
 	})
 })
+
+describe('createMockFileAccessObject empty files', () => {
+	it('should distinguish an existing empty file from a missing file', async () => {
+		const fao = createMockFileAccessObject({ '/empty.sol': '' })
+
+		// Both paths read as an empty string
+		expect(await fao.readFile('/empty.sol')).toBe('')
+		expect(fao.readFileSync('/empty.sol')).toBe('')
+		expect(await fao.readFile('/missing.sol')).toBe('')
+		expect(fao.readFileSync('/missing.sol')).toBe('')
+
+		// Only the mapped path exists
+		expect(await fao.exists('/empty.sol')).toBe(true)
+		expect(fao.existsSync('/empty.sol')).toBe(true)
+		expect(await fao.exists('/missing.sol')).toBe(false)
+		expect(fao.existsSync('/missing.sol')).toBe(false)
+	})
+})
