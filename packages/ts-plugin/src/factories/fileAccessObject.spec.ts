@@ -193,3 +193,24 @@ describe('createRealFileAccessObject', () => {
 		}
 	})
 })
+
+describe('language service host file contents', () => {
+	it.each(['sync', 'async'])('reads a buffer after the user clears it (%s)', async (mode) => {
+		const host = mockLsHost('contract A {}')
+		const files = createFileAccessObject(host)
+		const read = () => (mode === 'sync' ? files.readFileSync('A.sol', 'utf8') : files.readFile('A.sol', 'utf8'))
+		expect(await read()).toBe('contract A {}')
+		vi.mocked(host.readFile).mockReturnValue('')
+		expect(await read()).toBe('')
+		vi.mocked(host.readFile).mockReturnValue('contract B {}')
+		expect(await read()).toBe('contract B {}')
+	})
+
+	it('preserves both missing-file errors when readFile returns undefined', async () => {
+		const host = mockLsHost('')
+		vi.mocked(host.readFile).mockReturnValue(undefined)
+		const files = createFileAccessObject(host)
+		expect(() => files.readFileSync('A.sol', 'utf8')).toThrow('unable to read file A.sol')
+		await expect(files.readFile('A.sol', 'utf8')).rejects.toThrow('unable to read file A.sol')
+	})
+})

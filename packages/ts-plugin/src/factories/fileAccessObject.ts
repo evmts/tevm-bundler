@@ -80,7 +80,7 @@ export const createFileAccessObject = (lsHost: typescript.LanguageServiceHost): 
 		existsSync: (fileName) => lsHost.fileExists(fileName),
 		readFileSync: (fileName, encoding) => {
 			const file = lsHost.readFile(fileName, encoding)
-			if (!file) {
+			if (file === undefined || file === null) {
 				throw new Error(`@tevm/ts-plugin: unable to read file ${fileName}`)
 			}
 			return file
@@ -98,7 +98,7 @@ export const createFileAccessObject = (lsHost: typescript.LanguageServiceHost): 
 		},
 		readFile: async (fileName, encoding) => {
 			const file = lsHost.readFile(fileName, encoding)
-			if (!file) {
+			if (file === undefined || file === null) {
 				throw new Error(`@tevm/ts-plugin: unable to read file ${fileName}`)
 			}
 			return file
