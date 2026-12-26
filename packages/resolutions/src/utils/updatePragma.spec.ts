@@ -37,6 +37,12 @@ contract Foo {}
 		'<0.8.0',
 		'<=0.8.0',
 		'~0.8.0',
+		'=0.8.20',
+		'>=0.8.20 <=0.8.99',
+		'> 0.8.19 <= 0.9.0',
+		'<=0.8.99 >=0.8.20',
+		'>=0.8.20<=0.8.99',
+		'>=0.7.0 <0.8.0 || ^0.8.20',
 		'>=0.8.0 <0.8.9',
 		' >=0.8.0  <0.8.9 ',
 		'^0.8.0 ',
@@ -53,6 +59,13 @@ contract Foo {}
 		const result = runSync(updatePragma(file))
 		expect(result).toBe(file)
 	})
+
+	it.each(['>=0.8.20 <=', '|| ^0.8.20', '>=0.8.20 ||', '>=0.8.20 <oops', '0.8.20.1'])(
+		'rejects an incomplete or malformed version expression %s',
+		(style) => {
+			expect(runSync(flip(updatePragma(`pragma solidity ${style};`)))._tag).toBe('NoPragmaFoundError')
+		},
+	)
 
 	it('should ignore legacy custom version override', () => {
 		const file = `

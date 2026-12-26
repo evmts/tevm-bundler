@@ -194,6 +194,25 @@ describe.each([
 		expect(await open()(writer, outputs)).toMatchObject({ compiled: 0, code: rebuilt.code })
 	})
 
+	it('preserves bounded and alternative pragmas through imported code and the cache', async () => {
+		const sources = {
+			'Entry.sol': 'pragma solidity >=0.8.20 <=0.8.99;\nimport "./Base.sol";\ncontract Entry is Base {}',
+			'Base.sol': 'pragma solidity >=0.7.0 <0.8.0 || ^0.8.20;\ncontract Base { function id() external {} }',
+		}
+		for (const [file, source] of Object.entries(sources)) {
+			writeFileSync(join(workspace, file), `// SPDX-License-Identifier: MIT\n${source}\n`)
+		}
+		const resolve = open()
+		const cold = await resolve(writer)
+		expect(cold.contract.humanReadableAbi).toEqual(['function id()'])
+		for (const [file, source] of Object.entries(sources)) {
+			expect(cold.solcInput?.sources[join(workspace, file)]).toMatchObject({
+				content: expect.stringContaining(source.slice(0, source.indexOf(';') + 1)),
+			})
+		}
+		expect(await resolve(reader)).toMatchObject({ compiled: 0, code: cold.code })
+	})
+
 	it('keeps sibling projects apart when both import the same bare package path', async () => {
 		const createProject = (name: string) => {
 			write(`${name}/node_modules/dep/Token.sol`, `contract Entry { function from${name}() external {} }`)

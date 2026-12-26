@@ -12,8 +12,10 @@ export class NoPragmaFoundError extends Error {
 	name = 'NoPragmaFoundError'
 }
 
-const pragmaPattern = /pragma\s+solidity\s+((\^|~|>|>=|<|<=)?\s*(\d+\.\d+\.\d+)\s*);/
-const pragmaPatternWithBounds = /pragma\s+solidity\s+(>=?\d+\.\d+\.\d+)\s*<\s*(\d+\.\d+\.\d+)\s*;/
+// Check the shape of each alternative. Only solc decides whether its
+// version satisfies the constraints, so preserve all operators and whitespace.
+const pragmaPattern = /\bpragma\s+solidity\s+([^;]+);/g
+const comparatorSet = /^(?:[=~^]|[<>]=?)?\s*\d+\.\d+\.\d+(?:\s*[<>]=?\s*\d+\.\d+\.\d+)*$/
 
 /**
  * Validates that a Solidity file has a pragma without changing its version constraints.
@@ -23,13 +25,8 @@ const pragmaPatternWithBounds = /pragma\s+solidity\s+(>=?\d+\.\d+\.\d+)\s*<\s*(\
  */
 export const updatePragma = (solidityCode, version) => {
 	void version
-	let match = solidityCode.match(pragmaPattern)
-	if (match?.[3]) {
-		return succeed(solidityCode)
-	}
-	match = solidityCode.match(pragmaPatternWithBounds)
-	if (match?.[1]) {
-		return succeed(solidityCode)
+	for (const [, constraints] of solidityCode.matchAll(pragmaPattern)) {
+		if (constraints?.split('||').every((part) => comparatorSet.test(part.trim()))) return succeed(solidityCode)
 	}
 	return fail(new NoPragmaFoundError('No valid pragma statement found.'))
 }
