@@ -35,6 +35,10 @@ try {
   fingerprint. A missing entry, changed source or mismatched fingerprint
   yields `undefined`. Recompile on a miss. Filesystem errors or malformed
   metadata can throw.
+- A bare package entry such as `pkg/Token.sol` records its project root.
+  Copying the project and its cache to a different directory causes a miss,
+  even if the original sources still exist. Older bare entries without a
+  recorded root also miss until you recompile and write fresh artifacts.
 - `readDts` and `readMjs` read generated text directly. Check artifact freshness
   before reusing that text. All read and write methods also have `Sync` forms.
 - A relative cache directory resolves against the project root. An absolute

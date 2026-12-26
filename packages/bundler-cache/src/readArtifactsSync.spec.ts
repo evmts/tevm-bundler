@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { cacheHash } from './cacheHash.js'
 import { readArtifactsSync } from './readArtifactsSync.js'
@@ -52,6 +53,7 @@ describe('readArtifactsSync', () => {
 
 	const mockMetadata = {
 		version: '1.x.x',
+		projectRoot: resolve(mockCwd),
 		artifactsHash: cacheHash(JSON.stringify(mockArtifacts)),
 		files: {
 			'/mock/cwd/contracts/MyContract.sol': {

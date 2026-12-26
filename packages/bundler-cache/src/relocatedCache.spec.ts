@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createCache } from './createCache.js'
+import { getMetadataPath } from './getMetadataPath.js'
 import type { FileAccessObject } from './types.js'
 
 const fs = {
@@ -69,5 +70,35 @@ describe('a cache copied together with its project', () => {
 		const entry = join(copy, 'Token.sol')
 		expect(cache.readArtifactsSync(entry, 'fingerprint')).toBeUndefined()
 		expect(await cache.readArtifacts(entry, 'fingerprint')).toBeUndefined()
+	})
+
+	it.each(['sync', 'async'])('binds bare package artifacts to the original project (%s write)', async (mode) => {
+		const id = 'pkg/Token.sol'
+		const pkg = join(original, 'node_modules', 'pkg')
+		const entry = join(pkg, 'Token.sol')
+		mkdirSync(pkg, { recursive: true })
+		writeFileSync(entry, source)
+		const cache = createCache('.tevm', fs, original)
+		const artifacts = artifactsFor(entry)
+		if (mode === 'sync') cache.writeArtifactsSync(id, artifacts, 'fingerprint')
+		else await cache.writeArtifacts(id, artifacts, 'fingerprint')
+
+		// Bare package entries need to stay warm for both readers in the writing project.
+		expect(cache.readArtifactsSync(id, 'fingerprint')).toEqual(artifacts)
+		expect(await cache.readArtifacts(id, 'fingerprint')).toEqual(artifacts)
+
+		cpSync(original, copy, { recursive: true, preserveTimestamps: true })
+		writeFileSync(join(copy, 'node_modules', id), 'contract Token { uint256 public edited; }')
+		const relocated = createCache('.tevm', fs, copy)
+		expect(relocated.readArtifactsSync(id, 'fingerprint')).toBeUndefined()
+		expect(await relocated.readArtifacts(id, 'fingerprint')).toBeUndefined()
+
+		// Before the project was recorded this metadata could validate the original files.
+		const metadataPath = getMetadataPath(id, original, '.tevm').path
+		const metadata = JSON.parse(readFileSync(metadataPath, 'utf8'))
+		delete metadata.projectRoot
+		writeFileSync(metadataPath, JSON.stringify(metadata))
+		expect(cache.readArtifactsSync(id, 'fingerprint')).toBeUndefined()
+		expect(await cache.readArtifacts(id, 'fingerprint')).toBeUndefined()
 	})
 })

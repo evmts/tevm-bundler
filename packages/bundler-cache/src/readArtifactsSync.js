@@ -96,7 +96,7 @@ export const readArtifactsSync = (cacheDir, fs, cwd, entryModuleId, compileFinge
 		(compileFingerprint !== undefined && compileFingerprint !== metadata.compileFingerprint) ||
 		!metadata.files ||
 		typeof metadata.files !== 'object' ||
-		!isEntryTracked(entryModuleId, metadata.files) ||
+		!isEntryTracked(entryModuleId, metadata.files, cwd, metadata.projectRoot) ||
 		Object.entries(metadata.files).some(([sourcePath, fileMetadata]) => {
 			return didSourceChange(sourcePath, fileMetadata, fs)
 		})

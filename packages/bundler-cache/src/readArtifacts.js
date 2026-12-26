@@ -97,7 +97,7 @@ export const readArtifacts = async (cacheDir, fs, cwd, entryModuleId, compileFin
 		(compileFingerprint !== undefined && compileFingerprint !== metadata.compileFingerprint) ||
 		!metadata.files ||
 		typeof metadata.files !== 'object' ||
-		!isEntryTracked(entryModuleId, metadata.files) ||
+		!isEntryTracked(entryModuleId, metadata.files, cwd, metadata.projectRoot) ||
 		(
 			await Promise.all(
 				Object.entries(metadata.files).map(async ([sourcePath, fileMetadata]) => {

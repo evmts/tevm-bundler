@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import type { ResolvedArtifacts } from '@tevm/compiler'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { cacheHash } from './cacheHash.js'
@@ -105,6 +106,7 @@ describe('writeArtifacts', () => {
 
 		const expectedMetadata = {
 			version: '1.x.x',
+			projectRoot: resolve(mockCwd),
 			artifactsHash: cacheHash(JSON.stringify(mockArtifacts, null, 2)),
 			files: {
 				'/mock/cwd/contracts/MyContract.sol': {

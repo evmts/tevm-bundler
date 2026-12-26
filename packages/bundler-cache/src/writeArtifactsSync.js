@@ -1,6 +1,7 @@
 import { cacheHash } from './cacheHash.js'
 import { getArtifactsPath } from './getArtifactsPath.js'
 import { getMetadataPath } from './getMetadataPath.js'
+import { getEntryProjectRoot } from './isEntryTracked.js'
 import { version } from './version.js'
 
 /**
@@ -103,6 +104,7 @@ export const writeArtifactsSync = (cwd, cacheDir, entryModuleId, resolvedArtifac
 		{
 			// Current cache version for compatibility checks
 			version,
+			projectRoot: getEntryProjectRoot(entryModuleId, cwd),
 			compileFingerprint,
 			artifactsHash: cacheHash(artifactsContent),
 
