@@ -7,7 +7,7 @@ import { createCache } from '@tevm/bundler-cache'
 import { loadConfig } from '@tevm/config'
 import { runSync } from 'effect/Effect'
 import { glob } from 'glob'
-import * as solc from 'solc'
+import solc from 'solc'
 
 const fao: FileAccessObject = {
 	existsSync: existsSync,
@@ -37,7 +37,8 @@ const showHelp = () => {
 	console.log(`
 Usage: tevm-gen [cwd] [include]
 Description:
-  Generates TypeScript type definitions for Solidity contracts.
+  Writes .sol.ts runtime bindings alongside Solidity contracts.
+  Generated files import @tevm/contract. Existing bindings are overwritten.
 
 Arguments:
   cwd             Working directory (defaults to current directory)
@@ -49,13 +50,13 @@ Options:
 }
 
 /**
- * Generates TypeScript type definitions for Solidity contracts.
+ * Generates TypeScript runtime bindings for Solidity contracts.
  *
  * This function:
  * 1. Finds all Solidity files matching the include patterns
  * 2. Loads the Tevm configuration from the working directory
  * 3. Creates a bundler cache to speed up compilation
- * 4. For each Solidity file, generates TypeScript type definitions
+ * 4. For each Solidity file, generates TypeScript runtime bindings
  * 5. Writes the generated TypeScript files alongside the Solidity files
  *
  * @param {string} cwd - The working directory to use as the base for file resolution
@@ -63,7 +64,7 @@ Options:
  * @throws {Error} If no matching files are found
  */
 const generate = async (cwd = process.cwd(), include = ['src/**/*.sol']) => {
-	console.log('Generating types from contracts...', { dir: cwd, include })
+	console.log('Generating bindings from contracts...', { dir: cwd, include })
 	const files = glob.sync(include, {
 		cwd,
 	})

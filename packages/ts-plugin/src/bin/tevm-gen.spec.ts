@@ -1,34 +1,59 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { expect, it } from 'vitest'
 
-describe('tevm-gen CLI', () => {
-	beforeEach(() => {
-		// Mock console.log to avoid cluttering test output
-		vi.spyOn(console, 'log').mockImplementation(() => {})
+const manifest = JSON.parse(readFileSync(resolve(__dirname, '../../package.json'), 'utf8'))
+const bin = resolve(__dirname, '../..', manifest.bin['tevm-gen'])
+const run = (cwd: string, ...args: string[]) =>
+	execFileSync(process.execPath, [bin, ...args], {
+		cwd,
+		encoding: 'utf8',
+		timeout: 60000,
+		stdio: 'pipe',
+	})
 
-		// Mock process.exit to prevent tests from exiting
-		vi.spyOn(process, 'exit').mockImplementation(() => {
-			throw new Error('process.exit was called')
+it('describes the runtime .sol.ts output for both help flags', () => {
+	const help = run(__dirname, '--help')
+	expect(help).toContain('.sol.ts')
+	expect(help).toContain('@tevm/contract')
+	expect(run(__dirname, '-h')).toBe(help)
+}, 130000)
+
+it('compiles the selected contracts with the packaged binary in a different working directory', () => {
+	const root = mkdtempSync(join(tmpdir(), 'tevm-gen-'))
+	try {
+		mkdirSync(join(root, 'src'))
+		writeFileSync(join(root, 'tevm.config.json'), '{}')
+		for (const name of ['Box', 'Skip', 'Asset']) {
+			writeFileSync(
+				join(root, 'src', `${name}.sol`),
+				`// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20; contract ${name} {function value() public pure returns(uint256){return 42;}}`,
+			)
+		}
+		run(__dirname, root, 'src/Box.sol,src/Asset.sol')
+		for (const name of ['Box', 'Asset']) {
+			const content = readFileSync(join(root, 'src', `${name}.sol.ts`), 'utf8')
+			expect(content).toContain('@tevm/contract')
+			expect(content).toContain(name)
+			expect(content).toContain('value')
+		}
+		expect(existsSync(join(root, 'src/Skip.sol.ts'))).toBe(false)
+	} finally {
+		rmSync(root, { recursive: true, force: true })
+	}
+}, 70000)
+
+it.each(['esm', 'cjs'])(
+	'loads solc through the %s plugin entry point',
+	(mode) => {
+		const output = execFileSync(process.execPath, [resolve(__dirname, 'fixtures/plugin-consumer.mjs'), mode], {
+			encoding: 'utf8',
+			timeout: 60000,
+			stdio: 'pipe',
 		})
-	})
-
-	afterEach(() => {
-		vi.restoreAllMocks()
-	})
-
-	it('exposes a CLI', async () => {
-		// This test just ensures that we can import tevm-gen.ts without errors
-		// Just importing it to make coverage pass
-		const fs = await import('node:fs')
-		expect(typeof fs.existsSync).toBe('function')
-	})
-
-	it.skip('should show help when --help flag is provided', () => {
-		// This test is skipped because it tries to import a file that doesn't exist in the test environment
-		console.log('Test skipped: should show help when --help flag is provided')
-	})
-
-	it.skip('should parse custom working directory and include patterns', () => {
-		// This test is skipped because it tries to import a file that doesn't exist in the test environment
-		console.log('Test skipped: should parse custom working directory and include patterns')
-	})
-})
+		expect(output).toContain('function value()')
+	},
+	70000,
+)
