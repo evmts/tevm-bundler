@@ -21,7 +21,7 @@ Sources are consulted in this order, and the results are merged:
    `@tevm/ts-plugin` plugin entry, and `compilerOptions.paths` are additionally
    converted into Solidity remappings.
 3. **`remappings.txt`** in your project root, if present, in the standard
-   Foundry format.
+   Foundry format. A nonempty file works on its own, including in a project with no Tevm TypeScript plugin. Invalid entries produce an error even when this is the only configuration.
 4. **`foundry.toml`**, when `foundryProject` is enabled — see
    [Foundry projects](/guides/foundry).
 

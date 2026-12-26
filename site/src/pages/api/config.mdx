@@ -38,7 +38,7 @@ underlying cause:
 
 | `_tag` | Meaning |
 | --- | --- |
-| `FailedToReadConfigError` | No `tevm.config.json` and no Tevm plugin entry in `tsconfig.json` |
+| `FailedToReadConfigError` | No Tevm JSON settings, plugin entry or nonempty `remappings.txt`, or a config file could not be read |
 | `InvalidJsonConfigError` | `tevm.config.json` is not valid JSON |
 | `InvalidConfigError` | The config parsed but failed validation |
 | `FoundryNotFoundError` | `foundryProject` set but `forge config --json` could not run |

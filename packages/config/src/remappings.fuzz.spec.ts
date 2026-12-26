@@ -21,7 +21,7 @@ vi.mock('node:fs', () => ({
 	readFileSync: (file: string) => {
 		const content = vfs.files.get(file)
 		if (content === undefined) {
-			throw new Error(`ENOENT: no such file or directory, open '${file}'`)
+			throw Object.assign(new Error(`ENOENT: no such file or directory, open '${file}'`), { code: 'ENOENT' })
 		}
 		return content
 	},

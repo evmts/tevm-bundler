@@ -4,6 +4,10 @@ import { parseJson } from '@tevm/effect'
 import { catchTag, die, fail, flatMap, logDebug, tap, try as tryEffect } from 'effect/Effect'
 import { InvalidConfigError, validateUserConfig } from '../config/validateUserConfig.js'
 
+/** @param {unknown} cause */
+export const isMissingFile = (cause) =>
+	typeof cause === 'object' && cause !== null && 'code' in cause && cause.code === 'ENOENT'
+
 export class FailedToReadConfigError extends Error {
 	/**
 	 * @type {'FailedToReadConfigError'}
@@ -65,9 +69,9 @@ export const loadJsonConfig = (configFilePath) => {
 			catch: (cause) => new FailedToReadConfigError(configFilePath, { cause }),
 		})
 	return readConfig(tevmConfigPath0).pipe(
-		catchTag('FailedToReadConfigError', () => {
-			return readConfig(tevmConfigPath1)
-		}),
+		catchTag('FailedToReadConfigError', (error) =>
+			isMissingFile(error.cause) ? readConfig(tevmConfigPath1) : fail(error),
+		),
 		flatMap(parseJson),
 		catchTag('ParseJsonError', (cause) => fail(new InvalidJsonConfigError({ cause }))),
 		flatMap((cfg) => validateUserConfig(() => /** @type {import('../types.js').CompilerConfig}*/ (cfg))),

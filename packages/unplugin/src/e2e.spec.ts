@@ -92,6 +92,39 @@ describe('bundler pipeline e2e', { timeout: 120_000 }, () => {
 		rmSync(project, { recursive: true, force: true })
 	})
 
+	const inProject = async (sources: Record<string, string>, run: (root: string) => Promise<void>) => {
+		const root = mkdtempSync(join(project, 'remappings-only-'))
+		for (const [file, content] of Object.entries(sources)) {
+			mkdirSync(dirname(join(root, file)), { recursive: true })
+			writeFileSync(join(root, file), content)
+		}
+		const cwd = vi.mocked(process.cwd).mockReturnValue(root)
+		try {
+			await run(root)
+		} finally {
+			cwd.mockReturnValue(project)
+		}
+	}
+
+	it('compiles remapped imports when remappings.txt is the only config', async () => {
+		const sources = Object.fromEntries(Object.entries(files).filter(([name]) => name !== 'tsconfig.json'))
+		await inProject(sources, async (root) => {
+			const { context, load } = await startPlugin()
+			const code = await load(join(root, 'contracts/Counter.s.sol'))
+			const { Counter } = await importGenerated('RemappingsOnly.mjs', code)
+
+			expect(Counter.write.increment(2n)).toMatchObject({ functionName: 'increment', args: [2n] })
+			expect(Counter.bytecode).toMatch(/^0x[0-9a-f]+$/)
+			expect(context.addWatchFile).toHaveBeenCalledWith(join(root, 'vendor/utils/Math.sol'))
+		})
+	})
+
+	it('fails the build when the only config is a malformed remappings.txt', async () => {
+		await inProject({ 'remappings.txt': 'not-a-remapping\n' }, async () => {
+			await expect(startPlugin()).rejects.toThrow('InvalidRemappingsError')
+		})
+	})
+
 	it('compiles a script with relative and remapped imports into a runnable contract module', async () => {
 		const { plugin, context, load } = await startPlugin()
 		const id = join(project, 'contracts/Counter.s.sol')

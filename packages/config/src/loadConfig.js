@@ -1,8 +1,8 @@
 import { logAllErrors } from '@tevm/effect'
-import { all, catchTag, catchTags, fail, flatMap, logDebug, tap, tapError } from 'effect/Effect'
+import { catchTag, catchTags, either, fail, flatMap, gen, logDebug, tap, tapError } from 'effect/Effect'
 import { mergeConfigs, withDefaults } from './config/index.js'
 import { loadFoundryConfig } from './foundry/index.js'
-import { InvalidJsonConfigError, loadJsonConfig } from './json/loadJsonConfig.js'
+import { InvalidJsonConfigError, isMissingFile, loadJsonConfig } from './json/loadJsonConfig.js'
 import { loadRemappings } from './json/loadRemappingstxt.js'
 import { getTevmConfigFromTsConfig, loadTsConfig } from './tsconfig/index.js'
 
@@ -55,20 +55,29 @@ ${underlyingError.message}`,
 export const loadConfig = (configFilePath) => {
 	const userConfig = logDebug(`loadConfig: loading userConfig at ${JSON.stringify(configFilePath)}`).pipe(
 		flatMap(() => loadJsonConfig(configFilePath)),
-		catchTag('FailedToReadConfigError', (e) =>
-			logDebug(`loadConfig: loading tsConfig at ${JSON.stringify(configFilePath)}`)
-				.pipe(flatMap(() => loadTsConfig(configFilePath)))
-				.pipe(
-					flatMap((tsConfig) => getTevmConfigFromTsConfig(tsConfig, configFilePath)),
-					catchTag('NoPluginInTsConfigFoundError', () => fail(e)),
-					catchTag('FailedToReadConfigError', () => fail(e)),
-				),
-		),
+		catchTag('FailedToReadConfigError', (missing) => {
+			if (!isMissingFile(missing.cause)) return fail(missing)
+			return loadTsConfig(configFilePath).pipe(
+				flatMap((tsConfig) => getTevmConfigFromTsConfig(tsConfig, configFilePath)),
+				catchTag('FailedToReadConfigError', (error) => fail(isMissingFile(error.cause) ? missing : error)),
+				catchTag('NoPluginInTsConfigFoundError', () => fail(missing)),
+			)
+		}),
 	)
-	const foundryConfig = flatMap(userConfig, (userConfig) => {
-		return loadFoundryConfig(userConfig.foundryProject, configFilePath)
+	const sources = gen(function* () {
+		// A nonempty remappings.txt can be the only Tevm configuration. Preserve
+		// parse and read errors, and read each source only once per load.
+		const user = yield* either(userConfig)
+		if (user._tag === 'Left' && (user.left._tag !== 'FailedToReadConfigError' || !isMissingFile(user.left.cause))) {
+			return yield* fail(user.left)
+		}
+		const mappings = yield* loadRemappings(configFilePath)
+		if (user._tag === 'Left' && !mappings.remappings) return yield* fail(user.left)
+		/** @type {import('./types.js').CompilerConfig} */
+		const config = user._tag === 'Right' ? user.right : {}
+		const foundry = yield* loadFoundryConfig(config.foundryProject, configFilePath)
+		return [config, foundry, mappings]
 	})
-	const remappingsConfig = loadRemappings(configFilePath)
 	/**
 	 * @param {LoadConfigErrorType} error
 	 * @returns {import("effect/Effect").Effect<never, LoadConfigError, never>}
@@ -76,7 +85,7 @@ export const loadConfig = (configFilePath) => {
 	const handleError = (error) => {
 		return fail(new LoadConfigError(configFilePath, error))
 	}
-	return all([userConfig, foundryConfig, remappingsConfig]).pipe(
+	return sources.pipe(
 		tap(([userConfig, foundryConfig, remappingsConfig]) =>
 			logDebug(
 				`loadConfig: Config read CompilerConfigs ${JSON.stringify({

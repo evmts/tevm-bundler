@@ -1,6 +1,8 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { flip, runSync } from 'effect/Effect'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { loadConfig } from './index.js'
 import { LoadConfigError } from './loadConfig.js'
 
@@ -117,5 +119,54 @@ describe(loadConfig.name, () => {
 		const configEffect = loadConfig(join(__dirname, 'fixtures/withRemappingsTxt'))
 		const config = runSync(configEffect)
 		expect(config.remappings['@solmate-utils/']?.includes('lib/solmate/src/utils/')).toBe(true)
+	})
+})
+
+describe('loadConfig with remappings.txt', () => {
+	const roots: string[] = []
+	const createProject = (files: Record<string, string>) => {
+		const root = mkdtempSync(join(tmpdir(), 'tevm-config-'))
+		roots.push(root)
+		for (const [file, content] of Object.entries(files)) writeFileSync(join(root, file), content)
+		return root
+	}
+	afterEach(() => {
+		for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true })
+	})
+
+	it.each(['tevm.config.json', 'tevm.json', 'tsconfig.json'])(
+		'does not replace an unreadable %s with mappings',
+		(file) => {
+			const project = createProject({ 'remappings.txt': '@utils/=vendor/utils/\n' })
+			mkdirSync(join(project, file))
+			expect(runSync(flip(loadConfig(project)))._tag).toBe('FailedToReadConfigError')
+		},
+	)
+
+	const valid = '@utils/=vendor/utils/\n'
+	const noPlugin = JSON.stringify({ compilerOptions: {} })
+	const badShape = JSON.stringify({ compilerOptions: { plugins: 'nope' } })
+
+	it.each(['none', 'tsconfig.json', 'jsconfig.json'])('loads standalone remappings with %s', (name) => {
+		const project = createProject(
+			name === 'none' ? { 'remappings.txt': valid } : { 'remappings.txt': valid, [name]: noPlugin },
+		)
+		const config = runSync(loadConfig(project))
+		expect(config.remappings['@utils/']).toContain('vendor/utils/')
+		expect(config.cacheDir).toBe('.tevm')
+	})
+
+	it.each([
+		['no plugin and no mappings', { 'tsconfig.json': noPlugin }, 'FailedToReadConfigError'],
+		['empty remappings', { 'remappings.txt': '' }, 'FailedToReadConfigError'],
+		['malformed remappings', { 'remappings.txt': 'not-a-remapping' }, 'InvalidRemappingsError'],
+
+		['invalid tsconfig shape', { 'remappings.txt': valid, 'tsconfig.json': badShape }, 'InvalidConfigError'],
+		['malformed tsconfig JSON', { 'remappings.txt': valid, 'tsconfig.json': '{' }, 'InvalidConfigError'],
+		['malformed tevm.config.json', { 'remappings.txt': valid, 'tevm.config.json': '{' }, 'InvalidJsonConfigError'],
+	] as [string, Record<string, string>, string][])('preserves the error for %s', (_name, files, tag) => {
+		const error = runSync(flip(loadConfig(createProject(files))))
+		expect(error).toBeInstanceOf(LoadConfigError)
+		expect(error._tag).toBe(tag)
 	})
 })
