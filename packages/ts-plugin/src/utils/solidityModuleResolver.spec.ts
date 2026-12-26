@@ -1,3 +1,5 @@
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 import typescript from 'typescript/lib/tsserverlibrary.js'
 import { describe, expect, it, vi } from 'vitest'
@@ -142,5 +144,35 @@ describe('solidityModuleResolver', () => {
 		expect(result).toBeUndefined()
 
 		consoleSpy.mockRestore()
+	})
+})
+
+describe('bare Solidity packages in nested projects', () => {
+	it.each(['dep', '@scope/dep'])('uses the nearest installed copy of %s', (name) => {
+		const root = realpathSync(mkdtempSync(path.join(tmpdir(), 'tevm-workspaces-')))
+		try {
+			const project = path.join(root, 'app')
+			const install = (base: string) => {
+				const directory = path.join(base, 'node_modules', name)
+				mkdirSync(directory, { recursive: true })
+				const file = path.join(directory, 'Token.sol')
+				writeFileSync(file, 'contract Token {}')
+				return file
+			}
+			const ancestor = install(root)
+			const local = install(project)
+			const resolve = (base: string) =>
+				solidityModuleResolver(
+					`${name}/Token.sol`,
+					typescript,
+					{} as typescript.server.PluginCreateInfo,
+					path.join(base, 'index.ts'),
+				)?.resolvedFileName
+			expect(resolve(project)).toBe(local)
+			expect(resolve(path.join(project, 'src'))).toBe(local)
+			expect(resolve(path.join(root, 'sibling'))).toBe(ancestor)
+		} finally {
+			rmSync(root, { recursive: true, force: true })
+		}
 	})
 })

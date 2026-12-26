@@ -55,7 +55,7 @@ export const solidityModuleResolver = (
 						options.projectRoot ?? createInfo.project.getCurrentDirectory?.() ?? path.dirname(containingFile),
 						moduleName,
 					)
-				: createRequire(path.dirname(containingFile)).resolve(moduleName),
+				: createRequire(path.resolve(containingFile)).resolve(moduleName),
 		}
 	}
 
