@@ -281,8 +281,7 @@ describe('compileContract', () => {
 		expect(mockSolc.compile).toHaveBeenCalled()
 	})
 
-	// SKIP: This test is not working properly in the test environment
-	it.skip('should handle explicit solc compilation errors correctly', async () => {
+	it('should handle explicit solc compilation errors correctly', async () => {
 		const config: ResolvedCompilerConfig = {
 			jsonAsConst: [],
 			cacheDir: '.tevm',

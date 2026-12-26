@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { ResolvedCompilerConfig } from '@tevm/config'
+import { defaultConfig, type ResolvedCompilerConfig } from '@tevm/config'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { FileAccessObject } from '../types.js'
 import { compileContractSync } from './compileContractsSync.js'
@@ -263,8 +263,15 @@ describe('compileContractSync', () => {
 		expect(result.artifacts).toBeDefined()
 	})
 
-	// SKIP: This test is not working properly in the test environment
-	it.skip('should handle solc compilation errors correctly', () => {
-		expect(true).toBe(true)
+	it('should reject malformed Solidity with the real compiler', () => {
+		const broken = {
+			...fao,
+			existsSync: (path: string) => path.endsWith('Broken.sol'),
+			readFileSync: () => 'pragma solidity ^0.8.20; contract Broken { function f( }',
+		}
+		expect(() =>
+			compileContractSync('./Broken.sol', __dirname, defaultConfig, false, false, broken, mockLogger, require('solc')),
+		).toThrow('Compilation failed')
+		expect(mockLogger.error).toHaveBeenCalled()
 	})
 })

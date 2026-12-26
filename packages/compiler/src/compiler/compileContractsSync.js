@@ -91,16 +91,16 @@ export function compileContractSync(filePath, basedir, config, includeAst, inclu
 	 */
 	const solcOutput = solcCompile(solc, solcInput)
 
-	const warnings = solcOutput?.errors?.filter(({ type }) => type === 'Warning')
-	const isErrors = (solcOutput?.errors?.length ?? 0) > (warnings?.length ?? 0)
+	const diagnostics = solcOutput?.errors ?? []
+	const warnings = diagnostics.filter(({ severity }) => severity === 'warning')
+	const isErrors = diagnostics.some(({ severity }) => severity !== 'warning' && severity !== 'info')
 
 	if (isErrors) {
 		logger.error('Compilation errors:', /** @type {any}*/ (solcOutput?.errors))
-		console.log(solcOutput.errors)
 		throw new Error('Compilation failed')
 	}
-	if (warnings?.length) {
-		logger.warn('Compilation warnings:', /** @type {any}*/ (solcOutput?.errors))
+	if (warnings.length) {
+		logger.warn('Compilation warnings:', /** @type {any}*/ (warnings))
 	}
 
 	if (includeAst) {

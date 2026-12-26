@@ -94,15 +94,16 @@ export const compileContract = async (filePath, basedir, config, includeAst, inc
 	 */
 	const output = solcCompile(solc, input)
 
-	const warnings = output?.errors?.filter(({ type }) => type === 'Warning')
-	const isErrors = (output?.errors?.length ?? 0) > (warnings?.length ?? 0)
+	const diagnostics = output?.errors ?? []
+	const warnings = diagnostics.filter(({ severity }) => severity === 'warning')
+	const isErrors = diagnostics.some(({ severity }) => severity !== 'warning' && severity !== 'info')
 
 	if (isErrors) {
 		logger.error('Compilation errors:')
 		logger.error(/** @type {any} */ (output?.errors))
 		throw new Error('Compilation failed')
 	}
-	if (warnings?.length) {
+	if (warnings.length) {
 		logger.warn(/** @type {any} */ (warnings))
 		logger.warn('Compilation warnings:')
 	}
