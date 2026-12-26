@@ -226,7 +226,7 @@ describe('mergeOptions', () => {
 		})
 
 		describe('remappings', () => {
-			it('should not include remappings when not in overrides', () => {
+			it('should omit remappings when unset', () => {
 				const result = mergeOptions({}, {})
 				expect('remappings' in result).toBe(false)
 			})
@@ -239,12 +239,12 @@ describe('mergeOptions', () => {
 				expect(result.remappings).toEqual(['@openzeppelin/=lib/openzeppelin/'])
 			})
 
-			it('should not include remappings from options', () => {
+			it('should inherit remappings from constructor options', () => {
 				const options = {
 					remappings: ['@openzeppelin/=lib/openzeppelin/'],
 				} as const satisfies CompileBaseOptions
 				const result = mergeOptions(options, {})
-				expect('remappings' in result).toBe(false)
+				expect(result.remappings).toEqual(options.remappings)
 			})
 
 			it('should override remappings completely', () => {
@@ -260,7 +260,7 @@ describe('mergeOptions', () => {
 		})
 
 		describe('libraries', () => {
-			it('should not include libraries when not in overrides', () => {
+			it('should omit libraries when unset', () => {
 				const result = mergeOptions({}, {})
 				expect('libraries' in result).toBe(false)
 			})
@@ -281,7 +281,7 @@ describe('mergeOptions', () => {
 				})
 			})
 
-			it('should not include libraries from options', () => {
+			it('should inherit libraries from constructor options', () => {
 				const options = {
 					libraries: {
 						'contracts/Math.sol': {
@@ -290,7 +290,7 @@ describe('mergeOptions', () => {
 					},
 				} as const satisfies CompileBaseOptions
 				const result = mergeOptions(options, {})
-				expect('libraries' in result).toBe(false)
+				expect(result.libraries).toEqual(options.libraries)
 			})
 
 			it('should override libraries completely', () => {
@@ -978,9 +978,9 @@ describe('mergeOptions', () => {
 			expect(result.debug?.revertStrings).toBe('default')
 			expect(result.metadata?.useLiteralContent).toBe(true)
 			expect(result.modelChecker?.engine).toBe('chc')
-			// Note: remappings and libraries are not included unless in overrides
-			expect('remappings' in result).toBe(false)
-			expect('libraries' in result).toBe(false)
+			// Per-call values replace these collections as a whole.
+			expect(result.remappings).toEqual(fullOptions.remappings)
+			expect(result.libraries).toEqual(fullOptions.libraries)
 		})
 	})
 
@@ -1111,4 +1111,14 @@ describe('mergeOptions', () => {
 			expect(typeof result.optimizer?.details?.yulDetails).toBe('object')
 		})
 	})
+})
+
+it('distinguishes omitted or undefined link settings from empty replacements', () => {
+	const defaults: CompileBaseOptions = {
+		remappings: ['a/=b/'],
+		libraries: { 'A.sol': { A: '0x1111111111111111111111111111111111111111' } },
+	}
+	expect(mergeOptions(defaults, { remappings: undefined, libraries: undefined })).toMatchObject(defaults)
+	expect(mergeOptions(defaults, { remappings: [], libraries: {} })).toMatchObject({ remappings: [], libraries: {} })
+	expect(mergeOptions(defaults)).toMatchObject(defaults)
 })

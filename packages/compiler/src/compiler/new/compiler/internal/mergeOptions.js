@@ -5,6 +5,8 @@
  * @returns {import('../CompileBaseOptions.js').CompileBaseOptions} The merged compilation options
  */
 export const mergeOptions = (options = {}, overrides = {}) => {
+	const remappings = overrides.remappings ?? options.remappings
+	const libraries = overrides.libraries ?? options.libraries
 	return Object.assign(
 		{
 			// Compiler-specific options (not as per SolcSettings)
@@ -51,8 +53,8 @@ export const mergeOptions = (options = {}, overrides = {}) => {
 		(overrides.metadata || options.metadata) && {
 			metadata: Object.assign({}, options.metadata, overrides.metadata),
 		},
-		overrides.remappings && { remappings: overrides.remappings },
-		overrides.libraries && { libraries: overrides.libraries },
+		remappings && { remappings },
+		libraries && { libraries },
 		(overrides.modelChecker || options.modelChecker) && {
 			modelChecker: Object.assign({}, options.modelChecker, overrides.modelChecker),
 		},
