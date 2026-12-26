@@ -20,6 +20,9 @@ node --test test/usage.test.js
 `./Base.sol`. Look for that path in the direct imports and a module count of
 two (the entry file and its dependency). The directory is removed on exit.
 
+Run `node test/index.js` to check a remapped import and a shared dependency.
+It verifies the same three modules on five runs and reports the average time.
+
 ## Load a project
 
 Pass an absolute path for the entry file and its source text. The entry
