@@ -1,13 +1,20 @@
 import { createHostDecorator } from '../factories/index.js'
 import { isRelativeSolidity, isSolidity } from '../utils/index.js'
+import { matchesJsonAsConst } from '../utils/resolveJsonAsConst.js'
 
 /**
  * Decorate `LangaugeServerHost.getScriptKind` to return TS type for `.sol` files
  * This lets the ts-server expect `.sol` files to resolve to `.d.ts` files in `resolveModuleNameLiterals`
  */
-export const getScriptKindDecorator = createHostDecorator((createInfo, ts, _logger, _config) => {
+export const getScriptKindDecorator = createHostDecorator((createInfo, ts, _logger, config) => {
 	return {
 		getScriptKind: (fileName) => {
+			if (
+				fileName.endsWith('.json') &&
+				matchesJsonAsConst(config.jsonAsConst, fileName, createInfo.languageServiceHost.getCurrentDirectory?.())
+			) {
+				return ts.ScriptKind.TS
+			}
 			// TODO we should check if it is using ts baseUrl or paths in future
 			if (isRelativeSolidity(fileName)) {
 				return ts.ScriptKind.TS

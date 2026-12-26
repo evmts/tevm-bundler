@@ -91,7 +91,7 @@ Remappings from `remappings.txt`, from `foundry.toml`, and from
 
 Glob patterns for JSON files whose contents should be emitted with an `as const`
 assertion, so that ABIs stored as JSON keep their literal types instead of
-widening to `string[]`.
+widening to `string[]`. The TypeScript plugin matches patterns against paths relative to the project directory and also accepts absolute paths. This affects editor snapshots only. Other JSON imports keep their normal types.
 
 ```json
 { "jsonAsConst": ["**/*.abi.json", "abis/**/*.json"] }

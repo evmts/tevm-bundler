@@ -1,5 +1,6 @@
+import { join, resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
-import { resolveJsonAsConst } from './resolveJsonAsConst.js'
+import { matchesJsonAsConst, resolveJsonAsConst } from './resolveJsonAsConst.js'
 
 describe('resolveJsonAsConst', () => {
 	it('should convert JSON to const export when it matches config pattern', () => {
@@ -121,5 +122,25 @@ describe('resolveJsonAsConst', () => {
 		expect(ts.ScriptSnapshot.fromString).toHaveBeenCalledWith('export default {"name": "test-project"} as const')
 		expect(result).toBe('package snapshot')
 		expect(languageServiceHost.getScriptSnapshot).not.toHaveBeenCalled()
+	})
+})
+
+describe('jsonAsConst paths', () => {
+	const root = resolve('editor-project')
+	const abi = join(root, 'abis', 'Token.json')
+	it('matches a glob relative to the project root', () => {
+		expect(matchesJsonAsConst(['abis/*.json'], abi, root)).toBe(true)
+	})
+	it('preserves absolute glob patterns', () => {
+		expect(matchesJsonAsConst([`${root.replaceAll('\\', '/')}/**/*.json`], abi, root)).toBe(true)
+	})
+	it('does not treat a nested directory as the project root', () => {
+		expect(matchesJsonAsConst(['abis/*.json'], join(root, 'nested', 'abis', 'Token.json'), root)).toBe(false)
+	})
+	it('accepts paths with Windows separators', () => {
+		expect(matchesJsonAsConst(['abis/*.json'], 'abis\\Token.json')).toBe(true)
+	})
+	it('does not change the parser for other extensions', () => {
+		expect(matchesJsonAsConst(['**/*'], 'abis/Token.sol')).toBe(false)
 	})
 })

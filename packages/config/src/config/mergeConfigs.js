@@ -21,6 +21,7 @@ export const mergeConfigs = (configs) => {
 		remappings: Object.fromEntries(configs.flatMap((config) => Object.entries(config.remappings ?? {}))),
 		foundryProject: configsByPrecedence.find((config) => config.foundryProject !== undefined)?.foundryProject,
 		libs: [...new Set(configs.flatMap((config) => config.libs ?? []))],
+		jsonAsConst: configsByPrecedence.find((config) => config.jsonAsConst !== undefined)?.jsonAsConst,
 		debug: configsByPrecedence.find((config) => config.debug !== undefined)?.debug,
 		cacheDir: configsByPrecedence.find((config) => config.cacheDir !== undefined)?.cacheDir,
 	})
