@@ -1,4 +1,4 @@
-import { resolveArtifactsSync } from '@tevm/compiler'
+import { resolveArtifactsSync, resolveEntryPathSync } from '@tevm/compiler'
 import { generateRuntime } from '@tevm/runtime'
 import { runSync } from 'effect/Effect'
 import { createCompileFingerprint } from './createCompileFingerprint.js'
@@ -88,7 +88,7 @@ export const resolveModuleSync = (
 	cache,
 	contractPackage,
 ) => {
-	const cacheModulePath = resolveCacheKey(modulePath, basedir)
+	const cacheModulePath = resolveCacheKey(modulePath, basedir) ?? resolveEntryPathSync(modulePath, basedir, fao)
 	const compileFingerprint = createCompileFingerprint(config, solc, includeAst, includeBytecode)
 	const cachedResult = readCacheSync(logger, cache, cacheModulePath, includeAst, includeBytecode, compileFingerprint)
 	try {

@@ -6,6 +6,8 @@ import { bundler } from './bundler.js'
 
 // Mock @tevm/compiler
 vi.mock('@tevm/compiler', () => ({
+	resolveEntryPath: async (path: string) => `/node_modules/${path}`,
+	resolveEntryPathSync: (path: string) => `/node_modules/${path}`,
 	resolveArtifacts: vi.fn(),
 	resolveArtifactsSync: vi.fn(),
 }))
@@ -135,7 +137,7 @@ contract TestContract {}`,
 
 		// Verify correct module names were passed to the compiler
 		expect(mockResolveArtifacts).toHaveBeenCalledWith(
-			'module1.sol',
+			'/node_modules/module1.sol',
 			'basedir',
 			expect.anything(),
 			expect.anything(),
@@ -145,7 +147,7 @@ contract TestContract {}`,
 			expect.anything(),
 		)
 		expect(mockResolveArtifacts).toHaveBeenCalledWith(
-			'module2.sol',
+			'/node_modules/module2.sol',
 			'basedir',
 			expect.anything(),
 			expect.anything(),

@@ -6,6 +6,21 @@ import { formatPath } from '../utils/formatPath.js'
 import { invariant } from '../utils/invariant.js'
 
 /**
+ * Resolve a Solidity entry through the same file adapter used by compilation.
+ * @param {string} filePath
+ * @param {string} basedir
+ * @param {import('../types.js').FileAccessObject} fao
+ */
+export const resolveEntryPathSync = (filePath, basedir, fao) =>
+	formatPath(
+		resolve.sync(filePath, {
+			basedir,
+			readFileSync: (file) => fao.readFileSync(file, 'utf8'),
+			isFile: fao.existsSync,
+		}),
+	)
+
+/**
  * Compile the Solidity contract and return its ABI.
  *
  * @template TIncludeAsts
@@ -30,13 +45,7 @@ import { invariant } from '../utils/invariant.js'
  *  )
  */
 export function compileContractSync(filePath, basedir, config, includeAst, includeBytecode, fao, logger, solc) {
-	const resolvedFilePath = formatPath(
-		resolve.sync(filePath, {
-			basedir,
-			readFileSync: (file) => fao.readFileSync(file, 'utf8'),
-			isFile: fao.existsSync,
-		}),
-	)
+	const resolvedFilePath = resolveEntryPathSync(filePath, basedir, fao)
 	const moduleMap = runSync(
 		moduleFactory(
 			resolvedFilePath,

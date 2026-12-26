@@ -10,6 +10,11 @@ and every keystroke in your editor would be unusable. [`@tevm/bundler-cache`](/a
 stores artifacts on disk so that solc runs only when something that affects the
 output has changed.
 
+For a bare package import such as `dep/Token.sol`, the bundler resolves the
+installed file from the importing directory before it looks in the cache.
+Two projects that install different copies get separate artifacts, even if
+they share a cache and use the same import string.
+
 ## What is stored
 
 The cache directory — `.tevm` by default, configurable via

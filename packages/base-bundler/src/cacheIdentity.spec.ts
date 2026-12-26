@@ -74,12 +74,17 @@ const open = (config: Partial<ResolvedCompilerConfig> = {}, solcVersion = solc.v
 		},
 		'@tevm/contract',
 	)
-	return async (mode: Mode, { ast = false, bytecode = false }: Outputs = {}) => {
+	return async (
+		mode: Mode,
+		{ ast = false, bytecode = false }: Outputs = {},
+		modulePath = entry,
+		basedir = workspace,
+	) => {
 		const compilesBefore = compiles
 		const result =
 			mode === 'async'
-				? await resolved.resolveCjsModule(entry, workspace, ast, bytecode)
-				: resolved.resolveCjsModuleSync(entry, workspace, ast, bytecode)
+				? await resolved.resolveCjsModule(modulePath, basedir, ast, bytecode)
+				: resolved.resolveCjsModuleSync(modulePath, basedir, ast, bytecode)
 		await Promise.all(writes)
 		// readCache reports a broken cache through the logger and then recompiles
 		expect(errors).toEqual([])
@@ -103,6 +108,47 @@ describe.each([
 	['async', 'sync'],
 	['sync', 'async'],
 ] as const)('cache identity, %s write then %s read', (writer, reader) => {
+	it('keeps sibling projects apart when both import the same bare package path', async () => {
+		const createProject = (name: string) => {
+			write(`${name}/node_modules/dep/Token.sol`, `contract Entry { function from${name}() external {} }`)
+			return { basedir: join(workspace, name), humanReadableAbi: [`function from${name}()`] }
+		}
+		const a = createProject('A')
+		const b = createProject('B')
+		const resolve = open()
+		const load = (mode: Mode, basedir: string) => resolve(mode, {}, 'dep/Token.sol', basedir)
+
+		// Cold: B must compile its own dependency even though A already cached the same import string.
+		expect(await load(writer, a.basedir)).toMatchObject({
+			compiled: 1,
+			contract: { humanReadableAbi: a.humanReadableAbi },
+		})
+		expect(await load(reader, b.basedir)).toMatchObject({
+			compiled: 1,
+			contract: { humanReadableAbi: b.humanReadableAbi },
+		})
+
+		// Warm: both entries coexist and are readable through either code path without compiling.
+		for (const mode of [reader, writer]) {
+			for (const { basedir, humanReadableAbi } of [a, b]) {
+				expect(await load(mode, basedir)).toMatchObject({ compiled: 0, contract: { humanReadableAbi } })
+			}
+		}
+	})
+
+	it('resolves a newly installed nearer dependency even when the outer copy still exists', async () => {
+		write('node_modules/dep/Token.sol', 'contract Entry { function outer() external {} }')
+		const basedir = join(workspace, 'app')
+		mkdirSync(basedir)
+		const resolve = open()
+		const before = await resolve(writer, {}, 'dep/Token.sol', basedir)
+		expect(before.contract.humanReadableAbi).toEqual(['function outer()'])
+		write('app/node_modules/dep/Token.sol', 'contract Entry { function inner() external {} }')
+		const after = await resolve(reader, {}, 'dep/Token.sol', basedir)
+		expect(after.contract.humanReadableAbi).toEqual(['function inner()'])
+		expect(after.compiled).toBe(1)
+		expect(await resolve(writer, {}, 'dep/Token.sol', basedir)).toMatchObject({ compiled: 0, code: after.code })
+	})
 	it('recompiles an unchanged entry when only a transitive import changes', async () => {
 		write('Entry.sol', 'import "./Middle.sol";\ncontract Entry is Middle {}')
 		write('Middle.sol', 'import "./lib/Leaf.sol";\ncontract Middle is Leaf {}')

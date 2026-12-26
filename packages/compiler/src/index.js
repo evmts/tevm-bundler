@@ -8,6 +8,8 @@
  * @typedef {import('./types.js').ResolvedArtifacts} ResolvedArtifacts
  */
 
+export { resolveEntryPath } from './compiler/compileContracts.js'
+export { resolveEntryPathSync } from './compiler/compileContractsSync.js'
 export {
 	compileFiles,
 	compileFilesWithShadow,

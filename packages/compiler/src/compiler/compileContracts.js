@@ -5,6 +5,16 @@ import { runPromise } from 'effect/Effect'
 import { formatPath, invariant, resolveEffect } from '../utils/index.js'
 
 /**
+ * Resolve a Solidity entry through the same file adapter used by compilation.
+ * @param {string} filePath
+ * @param {string} basedir
+ * @param {import('../types.js').FileAccessObject} fao
+ * @param {import('../types.js').Logger} logger
+ */
+export const resolveEntryPath = async (filePath, basedir, fao, logger) =>
+	formatPath(await Effect.runPromise(resolveEffect(filePath, basedir, fao, logger)))
+
+/**
  * Compile the Solidity contract and return its ABI.
  *
  * @template TIncludeAsts
@@ -29,7 +39,7 @@ import { formatPath, invariant, resolveEffect } from '../utils/index.js'
  * )
  */
 export const compileContract = async (filePath, basedir, config, includeAst, includeBytecode, fao, logger, solc) => {
-	const resolvedFilePath = formatPath(await Effect.runPromise(resolveEffect(filePath, basedir, fao, logger)))
+	const resolvedFilePath = await resolveEntryPath(filePath, basedir, fao, logger)
 	const moduleMap = await runPromise(
 		moduleFactory(
 			resolvedFilePath,

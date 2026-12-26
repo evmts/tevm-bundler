@@ -106,6 +106,8 @@ describe('module resolvers input validation', () => {
 	}))
 
 	vi.mock('@tevm/compiler', () => ({
+		resolveEntryPath: vi.fn().mockResolvedValue('/basedir/node_modules/contract.sol'),
+		resolveEntryPathSync: vi.fn().mockReturnValue('/basedir/node_modules/contract.sol'),
 		resolveArtifacts: vi.fn().mockResolvedValue({
 			solcInput: { sources: {} },
 			solcOutput: { contracts: {} },

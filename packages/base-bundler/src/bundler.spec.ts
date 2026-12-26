@@ -10,6 +10,8 @@ import type { Bundler, FileAccessObject, Logger } from './types.js'
 // Mock @tevm/compiler at the module level
 vi.mock('@tevm/compiler', () => {
 	return {
+		resolveEntryPath: async (path: string) => `/node_modules/${path}`,
+		resolveEntryPathSync: (path: string) => `/node_modules/${path}`,
 		resolveArtifacts: vi.fn(),
 		resolveArtifactsSync: vi.fn(),
 	}
