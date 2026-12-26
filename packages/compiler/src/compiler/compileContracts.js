@@ -3,6 +3,7 @@ import { solcCompile } from '@tevm/solc'
 import { Effect } from 'effect'
 import { runPromise } from 'effect/Effect'
 import { formatPath, invariant, resolveEffect } from '../utils/index.js'
+import { createSolcInput } from './createSolcInput.js'
 
 /**
  * Resolve a Solidity entry through the same file adapter used by compilation.
@@ -17,8 +18,8 @@ export const resolveEntryPath = async (filePath, basedir, fao, logger) =>
 /**
  * Compile the Solidity contract and return its ABI.
  *
- * @template TIncludeAsts
- * @template TIncludeBytecode
+ * @template {boolean} TIncludeAsts
+ * @template {boolean} TIncludeBytecode
  * @param {string} filePath
  * @param {string} basedir
  * @param {import('@tevm/config').ResolvedCompilerConfig} config
@@ -87,27 +88,7 @@ export const compileContract = async (filePath, basedir, config, includeAst, inc
 		}),
 	)
 
-	const emptyString = ''
-	/**
-	 * @type {['evm.bytecode.object', 'evm.deployedBytecode.object']}
-	 */
-	const evmBytecode = ['evm.bytecode.object', 'evm.deployedBytecode.object']
-	/**
-	 * @type {import('@tevm/solc').SolcInputDescription}
-	 */
-	const input = {
-		language: 'Solidity',
-		sources,
-		settings: {
-			outputSelection: {
-				'*': {
-					'*': ['abi', 'userdoc', ...(includeBytecode ? evmBytecode : [])],
-					...(includeAst ? { [emptyString]: ['ast'] } : {}),
-				},
-			},
-		},
-	}
-
+	const input = createSolcInput(sources, includeAst, includeBytecode)
 	/**
 	 * @type {import('@tevm/solc').SolcOutput}
 	 */

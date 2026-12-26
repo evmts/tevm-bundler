@@ -15,6 +15,8 @@ import solc from 'solc'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { bundler } from './bundler.js'
 
+import { createCompileFingerprint } from './createCompileFingerprint.js'
+
 const fao = {
 	existsSync,
 	readFileSync,
@@ -94,6 +96,31 @@ const open = (config: Partial<ResolvedCompilerConfig> = {}, solcVersion = solc.v
 	}
 }
 
+const ID_CONTRACT = 'contract Entry { function id() external pure returns (uint32) { return 0x11223344; } }'
+
+const astOutputs = [
+	['AST and bytecode', { ast: true, bytecode: true }],
+	['AST alone', { ast: true, bytecode: false }],
+] as const
+
+/** Checks public solc output against the fixture, not against another bundler run. */
+const expectAstOutputs = (result: { solcInput?: any; solcOutput?: any; asts?: any }, bytecode: boolean) => {
+	const { evm, metadata } = result.solcOutput.contracts[entry].Entry
+	const source: string = result.solcInput.sources[entry].content
+	expect(metadata).toEqual(expect.any(String))
+	for (const code of [evm.bytecode, evm.deployedBytecode]) {
+		// The first instruction maps to the whole contract definition.
+		const [start, length] = code.sourceMap.split(';')[0].split(':').map(Number)
+		expect(source.slice(start, start + length)).toBe(ID_CONTRACT)
+		if (bytecode) expect(code.object).toContain('11223344')
+		else expect(code).not.toHaveProperty('object')
+	}
+	const parsed = JSON.parse(metadata)
+	expect(parsed.settings.compilationTarget).toEqual({ [entry]: 'Entry' })
+	expect(parsed.output.abi).toMatchObject([{ name: 'id' }])
+	expect(result.asts?.[entry]?.nodeType).toBe('SourceUnit')
+}
+
 beforeEach(() => {
 	workspace = mkdtempSync(join(tmpdir(), 'tevm-cache-identity-'))
 	entry = join(workspace, 'Entry.sol')
@@ -108,6 +135,65 @@ describe.each([
 	['async', 'sync'],
 	['sync', 'async'],
 ] as const)('cache identity, %s write then %s read', (writer, reader) => {
+	it.each(astOutputs)('returns source maps and metadata cold and warm with %s', async (_name, outputs) => {
+		write('Entry.sol', ID_CONTRACT)
+
+		const cold = await open()(writer, outputs)
+		expect(cold.compiled).toBe(1)
+		expectAstOutputs(cold, outputs.bytecode)
+
+		for (const mode of [reader, writer]) {
+			const warm = await open()(mode, outputs)
+			expect(warm.compiled).toBe(0)
+			expectAstOutputs(warm, outputs.bytecode)
+			expect(warm.solcOutput).toEqual(cold.solcOutput)
+			expect(warm.asts).toEqual(cold.asts)
+			expect(warm.code).toBe(cold.code)
+		}
+	})
+
+	it.each(astOutputs)('rejects a pre-v2 async entry with %s', async (_name, outputs) => {
+		write('Entry.sol', ID_CONTRACT)
+		const seed = await open()(writer, outputs)
+		const cache = createCache('.tevm', fao, workspace)
+
+		// Recreate the old async entry: real solc output for the old selection.
+		const solcInput = {
+			...seed.solcInput,
+			settings: {
+				outputSelection: {
+					'*': {
+						'*': [
+							'abi',
+							'userdoc',
+							...(outputs.bytecode ? ['evm.bytecode.object', 'evm.deployedBytecode.object'] : []),
+						],
+						'': ['ast'],
+					},
+				},
+			},
+		}
+		const legacy = {
+			...cache.readArtifactsSync(entry),
+			solcInput,
+			solcOutput: JSON.parse(solc.compile(JSON.stringify(solcInput))),
+		}
+		expect(legacy.solcOutput.contracts[entry].Entry).not.toHaveProperty('metadata')
+
+		const fingerprint = JSON.parse(createCompileFingerprint(defaultConfig, solc as any, true, outputs.bytecode))
+		delete fingerprint.outputSelection.version
+		const legacyFingerprint = JSON.stringify(fingerprint)
+		cache.writeArtifactsSync(entry, legacy as any, legacyFingerprint)
+		// The entry is otherwise valid, so only the fingerprint can reject it.
+		expect(cache.readArtifactsSync(entry, legacyFingerprint)).toBeDefined()
+
+		const rebuilt = await open()(reader, outputs)
+		expect(rebuilt.compiled).toBe(1)
+		expectAstOutputs(rebuilt, outputs.bytecode)
+
+		expect(await open()(writer, outputs)).toMatchObject({ compiled: 0, code: rebuilt.code })
+	})
+
 	it('keeps sibling projects apart when both import the same bare package path', async () => {
 		const createProject = (name: string) => {
 			write(`${name}/node_modules/dep/Token.sol`, `contract Entry { function from${name}() external {} }`)

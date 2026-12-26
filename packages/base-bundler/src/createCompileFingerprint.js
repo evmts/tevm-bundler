@@ -41,6 +41,8 @@ export const createCompileFingerprint = (config, solc, includeAst, includeByteco
 			outputSelection: {
 				includeAst,
 				includeBytecode,
+				// Older async AST entries omitted source maps and metadata.
+				...(includeAst ? { version: 2 } : {}),
 			},
 			solcVersion,
 		}),

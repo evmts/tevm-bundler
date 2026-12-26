@@ -6,7 +6,7 @@ This document is the CI-enforced safety audit of the TEVM bundler workspace. It 
 
 | Metric | Audited and enforced count |
 | --- | ---: |
-| Production source files scanned | **205** |
+| Production source files scanned | **206** |
 | Audited files (registry entries) | **46** |
 | Tracked safety-relevant operations | **168** |
 | Entries backed by `[FV]` formal verification | **8** |
