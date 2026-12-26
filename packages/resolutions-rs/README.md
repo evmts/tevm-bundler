@@ -1,155 +1,50 @@
 # @tevm/resolutions-rs
 
-A high-performance Rust implementation of Solidity import resolution for Tevm, with JavaScript bindings using NAPI-RS.
+Resolve the imports in one Solidity source or load its entire dependency graph
+from Node.js. The Rust addon exposes two asynchronous functions through
+[the CommonJS loader](index.js). The [JavaScript resolver](../resolutions/README.md)
+has a separate API.
 
-## Features
+## Try a local import
 
-- Fast Solidity import resolution powered by Rust
-- Support for import remappings
-- Support for library paths
-- Cross-platform binaries
-- Fully compatible with the JavaScript `@tevm/resolutions` API
+Install the [workspace dependencies](../../README.md#development) and the
+[Rust toolchain](../../rust-toolchain.toml). From `packages/resolutions-rs`, run
 
-## Installation
-
-```bash
-npm install @tevm/resolutions-rs
-# or
-yarn add @tevm/resolutions-rs
-# or
-pnpm add @tevm/resolutions-rs
+```sh
+pnpm run build:napi
+pnpm run example
+node --test test/usage.test.js
 ```
 
-## Usage
+[The example](examples/usage.js) creates a temporary contract importing
+`./Base.sol`. Look for that path in the direct imports and a module count of
+two (the entry file and its dependency). The directory is removed on exit.
+
+## Load a project
+
+Pass an absolute path for the entry file and its source text. The entry
+source can include unsaved edits. Imported files must exist on disk.
 
 ```js
-import { resolveImports, processModule } from '@tevm/resolutions-rs';
+const { readFile } = require('node:fs/promises')
+const { join } = require('node:path')
+const { moduleFactoryJs, resolveImportsJs } = require('./index.js')
 
-// Resolve imports in a Solidity file
-const code = `
-// SPDX-License-Identifier: MIT
-pragma solidity ^0.8.0;
-
-import "./Dependency.sol";
-import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-
-contract Test {
-    // Contract code
-}
-`;
-
-const filePath = '/path/to/Contract.sol';
-
-// Define remappings (similar to Solidity remappings)
-const remappings = {
-  '@openzeppelin/': '/path/to/node_modules/@openzeppelin/',
-};
-
-// Define library paths
-const libs = [
-  '/path/to/lib',
-];
-
-// Resolve imports
-const imports = await resolveImports(filePath, code, remappings, libs);
-console.log(imports);
-/*
-[
-  {
-    original: './Dependency.sol',
-    absolute: '/path/to/Dependency.sol',
-    updated: '/path/to/Dependency.sol'
-  },
-  {
-    original: '@openzeppelin/contracts/token/ERC20/IERC20.sol',
-    absolute: '/path/to/node_modules/@openzeppelin/contracts/token/ERC20/IERC20.sol',
-    updated: '/path/to/node_modules/@openzeppelin/contracts/token/ERC20/IERC20.sol'
-  }
-]
-*/
-
-// Process a module (resolve imports and transform code)
-const moduleInfo = await processModule(filePath, code, remappings, libs);
-console.log(moduleInfo);
-/*
-{
-  code: '// SPDX-License-Identifier: MIT\npragma solidity ^0.8.0;\n...',
-  imported_ids: [
-    '/path/to/Dependency.sol',
-    '/path/to/node_modules/@openzeppelin/contracts/token/ERC20/IERC20.sol'
-  ]
-}
-*/
-```
-
-## API
-
-### resolveImports(filePath, code, remappings?, libs?)
-
-Resolves all import paths found in the given Solidity code.
-
-- **filePath** `string` - The absolute path of the file containing the imports
-- **code** `string` - The source code to scan for imports
-- **remappings** `Record<string, string>` (optional) - Map of import path prefixes to replacement values
-- **libs** `string[]` (optional) - Additional library paths to search for imports
-- **Returns** `Promise<ResolvedImport[]>` - A promise that resolves to an array of resolved imports
-
-### processModule(filePath, code, remappings?, libs?)
-
-Process a module to extract its imports and transform the code as needed.
-
-- **filePath** `string` - The absolute path of the file
-- **code** `string` - The source code to process
-- **remappings** `Record<string, string>` (optional) - Map of import path prefixes to replacement values
-- **libs** `string[]` (optional) - Additional library paths to search for imports
-- **Returns** `Promise<ModuleInfo>` - A promise that resolves to a ModuleInfo object
-
-## Types
-
-### ResolvedImport
-
-```typescript
-interface ResolvedImport {
-  // The original import path as it appears in the source code
-  original: string
-  // The absolute file system path to the imported module
-  absolute: string
-  // The updated import path (may be different from original if remappings were applied)
-  updated: string
+async function inspect(file, libraryRoot) {
+	const code = await readFile(file, 'utf8')
+	const remappings = [['@lib/', join(libraryRoot, 'contracts') + '/']]
+	const direct = await resolveImportsJs(file, code, remappings, [libraryRoot])
+	const graph = await moduleFactoryJs(file, code, remappings, [libraryRoot])
+	return { direct, dependencies: graph[file].importedIds }
 }
 ```
 
-### ModuleInfo
+`resolveImportsJs` returns each import's original, absolute and rewritten
+paths. `moduleFactoryJs` returns a record keyed by file path. Each module
+contains `id`, `code`, `rawCode` and `importedIds`. See [the declarations](index.d.ts).
 
-```typescript
-interface ModuleInfo {
-  // The code content after transforming to correctly resolve remappings
-  code: string
-  // List of absolute file paths to modules that are statically imported by this module
-  imported_ids: string[]
-}
-```
+If the loader cannot find a native binding, build it for the Node.js process's
+OS and architecture. A plain Cargo build produces a shared library. The
+`build:napi` script creates the platform-specific `.node` file the loader needs.
 
-## Building from Source
-
-If you want to build the package from source, you'll need:
-
-1. Rust toolchain (install with [rustup](https://rustup.rs/))
-2. Node.js (v14 or later)
-3. [NAPI-RS CLI](https://napi.rs/docs/introduction/getting-started)
-
-```bash
-# Install NAPI-RS CLI
-npm install -g @napi-rs/cli
-
-# Clone the repository
-git clone https://github.com/evmts/tevm-monorepo.git
-cd tevm-monorepo/bundler-packages/resolutions-rs
-
-# Build the package
-npm run build
-```
-
-## License
-
-MIT
+[MIT license](../../LICENSE)

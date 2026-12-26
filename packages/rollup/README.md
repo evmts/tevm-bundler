@@ -1,19 +1,61 @@
-# @tevm/plugin
+# @tevm/rollup-plugin
 
-A rollup plugin for importing solidity files.
+Compile Solidity imports as part of a Rollup build. A contract named
+`Counter` becomes a named JavaScript export with an ABI and helpers for
+constructing contract calls.
 
-Currently @tevm/plugin only works in forge projects but work to make it support [all wagmi plugins](https://wagmi.sh/cli/api/plugins#plugins) is underway
+## Build a Node.js entry point
 
-## Installation
+[Build this workspace](../../README.md#development) in `../tevm-bundler`
+next to your project. From the project root, link the local adapter and
+install Rollup and the contract runtime.
 
-```bash
-pnpm i @tevm/rollup-plugin
+```sh
+pnpm add -D rollup '@tevm/rollup-plugin@link:../tevm-bundler/packages/rollup'
+pnpm add @tevm/contract
 ```
 
-## Usage
+Leave the runtime external so Node can load it from the installed dependencies.
 
-See [docs](./docs/functions/rollupPluginTevm.md)
+```js
+// rollup.config.mjs
+import { rollupPluginTevm } from '@tevm/rollup-plugin'
 
-## License 📄
+export default {
+	input: 'src/main.js',
+	output: { file: 'dist/main.mjs', format: 'es' },
+	external: ['@tevm/contract', 'tevm/contract'],
+	plugins: [rollupPluginTevm()],
+}
+```
 
-<a href="./LICENSE"><img src="https://user-images.githubusercontent.com/35039927/231030761-66f5ce58-a4e9-4695-b1fe-255b1bceac92.png" width="200" /></a>
+Create `src/Counter.sol`.
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Counter {
+    uint256 public count;
+}
+```
+
+```js
+// src/main.js
+import { Counter } from './Counter.sol'
+
+console.log(Counter.read.count().functionName)
+```
+
+```sh
+pnpm exec rollup -c rollup.config.mjs
+node dist/main.mjs
+```
+
+Expect `count`. The helper builds a call description without contacting a node.
+
+If Rollup leaves a Solidity import in the output, check your `external` rules.
+Rollup must pass the `.sol` file to the plugin. To include deployment bytecode,
+rename both the file and its import to `Counter.s.sol`.
+
+[Plugin options](./docs/variables/rollupPluginTevm.md) · [MIT license](./LICENSE)

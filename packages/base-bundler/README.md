@@ -1,46 +1,50 @@
-<p align="center">
-  <a href="https://tevm.sh/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://user-images.githubusercontent.com/35039927/218812217-92f0f784-cb85-43b9-9ca6-e2b9effd9eb2.png">
-      <img alt="wagmi logo" src="https://user-images.githubusercontent.com/35039927/218812217-92f0f784-cb85-43b9-9ca6-e2b9effd9eb2.png" width="auto" height="300">
-    </picture>
-  </a>
-</p>
-
-<p align="center">
-  Execute solidity scripts in browser
-</p>
-
-[![CI](https://github.com/evmts/tevm-monorepo/actions/workflows/e2e.yml/badge.svg)](https://github.com/evmts/tevm-monorepo/actions/workflows/e2e.yml)
-[![CI](https://github.com/evmts/tevm-monorepo/actions/workflows/unit.yml/badge.svg)](https://github.com/evmts/tevm-monorepo/actions/workflows/unit.yml)
-<a href="https://www.npmjs.com/package/@tevm/base-bundler" target="\_parent">
-<img alt="" src="https://img.shields.io/npm/dm/@tevm/base-bundler.svg" />
-</a>
-<a href="https://bundlephobia.com/package/@tevm/base-bundler@latest" target="\_parent">
-<img alt="" src="https://badgen.net/bundlephobia/minzip/@tevm/base-bundler" />
-</a>
-
 # @tevm/base-bundler
 
-Internal base bundler for Tevm
+Use `bundler` to implement a build-tool adapter or editor integration. It
+resolves Solidity imports, compiles the source graph, caches artifacts and
+generates a module for the requested format. Applications can start with a
+[build-tool plugin](../../README.md#install).
 
-Used in the LSP
+## Resolve a contract to JavaScript
 
-- @tevm/ts-plugin
+After [building the workspace](../../README.md#development), run this ES module
+in `packages/base-bundler`. It compiles the
+[SimpleStorage fixture](../resolutions/src/fixtures/noimports/Contract.sol)
+and checks the generated export without executing the generated code.
 
-And all bundlers
+```js
+import fs from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { bundler } from '@tevm/base-bundler'
+import { createCache } from '@tevm/bundler-cache'
+import { defaultConfig } from '@tevm/config'
+import solc from 'solc'
 
-- @tevm/bun-plugin
-- @tevm/esbuild-plugin
-- @tevm/rollup-plugin
-- @tevm/rspack-plugin
-- @tevm/vite-plugin
-- @tevm/webpack-plugin
+const root = resolve('../resolutions/src/fixtures/noimports')
+const files = { ...fs, ...fs.promises, exists: async path => fs.existsSync(path) }
+const cacheDir = fs.mkdtempSync(join(tmpdir(), 'tevm-example-'))
+try {
+	const cache = createCache(cacheDir, files, root)
+	const config = { ...defaultConfig, cacheDir }
+	const adapter = bundler(config, console, files, solc, cache, '@tevm/contract')
+	const { code } = adapter.resolveEsmModuleSync('./Contract.sol', root, false, false)
+	console.log(code.includes('export const SimpleStorage =')) // true
+} finally {
+	fs.rmSync(cacheDir, { recursive: true })
+}
+```
 
-## Usage
+## Integrate with a loader
 
-See [docs](./docs/bundler/functions/bundler.md)
+Use `resolveEsmModule`, `resolveCjsModule`, `resolveTsModule` or `resolveDts`.
+Each takes a module path, base directory, `includeAst` and `includeBytecode`.
+Append `Sync` to run synchronously. Asynchronous resolution can finish before
+the [cache](../bundler-cache/README.md) finishes writing.
 
-## License 📄
+Use `getContractPath(absoluteProjectRoot)` to choose the generated import.
+It checks `tevm/contract` before `@tevm/contract`. If neither resolves, it
+warns and returns `tevm/contract`. Ensure the consuming project can load
+the selected package before executing generated JavaScript.
 
-<a href="./LICENSE"><img src="https://user-images.githubusercontent.com/35039927/231030761-66f5ce58-a4e9-4695-b1fe-255b1bceac92.png" width="200" /></a>
+[MIT license](./LICENSE)

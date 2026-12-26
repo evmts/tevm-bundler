@@ -1,17 +1,64 @@
-# @tevm/plugin
+# @tevm/esbuild-plugin
 
-A webpack plugin for importing solidity files.
+Use esbuild's asynchronous JavaScript API to bundle Solidity imports.
+The plugin compiles each imported `.sol` file into a module with named
+contract exports.
 
-## Installation
+## Build and run a script
 
-```bash
-pnpm i @tevm/webpack-plugin
+[Build this workspace](../../README.md#development) at `../tevm-bundler`.
+Run the following in your project directory.
+
+```sh
+pnpm add -D esbuild '@tevm/esbuild-plugin@link:../tevm-bundler/packages/esbuild'
+pnpm add @tevm/contract
 ```
 
-## Usage
+Save this contract as `src/Counter.sol`.
 
-See [docs](./docs/functions/tevmPluginEsbuild.md)
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
 
-## License 📄
+contract Counter {
+    uint256 public count;
+}
+```
 
-<a href="./LICENSE"><img src="https://user-images.githubusercontent.com/35039927/231030761-66f5ce58-a4e9-4695-b1fe-255b1bceac92.png" width="200" /></a>
+```js
+// src/main.js
+import { Counter } from './Counter.sol'
+
+console.log(Counter.read.count().functionName)
+```
+
+Enable bundling so esbuild follows the Solidity import. This example lets
+Node load the installed contract runtime.
+
+```js
+// build.mjs
+import { esbuildPluginTevm } from '@tevm/esbuild-plugin'
+import { build } from 'esbuild'
+
+await build({
+	entryPoints: ['src/main.js'],
+	bundle: true,
+	platform: 'node',
+	format: 'esm',
+	external: ['@tevm/contract', 'tevm/contract'],
+	outfile: 'dist/main.mjs',
+	plugins: [esbuildPluginTevm()],
+})
+```
+
+```sh
+node build.mjs
+node dist/main.mjs
+```
+
+Expect `count`. If esbuild rejects plugins in a synchronous call, switch from
+`buildSync` to `await build(...)`. If Node sees an unresolved `.sol` import,
+check that bundling is on and that the contract file is outside the
+`external` list.
+
+[Plugin options](./docs/variables/esbuildPluginTevm.md) · [MIT license](./LICENSE)

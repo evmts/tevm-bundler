@@ -1,110 +1,64 @@
 # @tevm/requirejs-plugin
 
-A RequireJS loader plugin for importing Solidity files directly in JavaScript and TypeScript.
+Load Solidity files as AMD modules with RequireJS in Node.js. The loader
+uses the local filesystem and the project's working directory, so run it
+in Node during development or a build.
 
-## Installation
+## Register a named loader
 
-```bash
-pnpm i @tevm/requirejs-plugin
+[Build this workspace](../../README.md#development) in `../tevm-bundler`
+next to your project. In the project root, install RequireJS and the
+contract runtime and link the loader.
+
+```sh
+pnpm add requirejs @tevm/contract
+pnpm add -D '@tevm/requirejs-plugin@link:../tevm-bundler/packages/requirejs'
 ```
 
-## Usage
+Create `contracts/Counter.sol`.
 
-### Basic Setup
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
 
-Configure RequireJS to use the Tevm plugin:
-
-```javascript
-// Configure RequireJS paths
-requirejs.config({
-  paths: {
-    'tevm-sol': 'node_modules/@tevm/requirejs-plugin/dist/requirejsPluginTevm'
-  }
-});
-
-// Load a Solidity contract
-define(['tevm-sol!./contracts/Counter.sol'], function(Counter) {
-  console.log('ABI:', Counter.abi);
-  console.log('Bytecode:', Counter.bytecode);
-});
-```
-
-### Using with Tevm Client
-
-```javascript
-require([
-  'tevm-sol!@openzeppelin/contracts/token/ERC20/ERC20.sol',
-  'tevm'
-], function(ERC20, tevm) {
-  const client = tevm.createMemoryClient();
-
-  // Deploy the contract
-  client.deployContract(ERC20, ["My Token", "MTK"])
-    .then(deployed => deployed.read.name())
-    .then(name => console.log('Token name:', name));
-});
-```
-
-### TypeScript Support
-
-For full TypeScript support including editor integration, add the Tevm TypeScript plugin to your `tsconfig.json`:
-
-```json
-{
-  "compilerOptions": {
-    "plugins": [{ "name": "tevm/ts-plugin" }]
-  }
+contract Counter {
+    uint256 public count;
 }
 ```
 
-### Custom Configuration
+Use the package's public entry point to construct the plugin. Register
+the runtime under the AMD name the generated module requests.
 
-For custom Tevm compiler configuration, add a `tevm.config.json` file to your project root:
+```js
+// main.cjs
+const requirejs = require('requirejs')
+const { requirejsPluginTevm } = require('@tevm/requirejs-plugin')
+const contractRuntime = require('@tevm/contract')
 
-```json
-{
-  "foundryProject": true,
-  "libs": ["lib"],
-  "remappings": {
-    "foo": "vendored/foo"
-  },
-  "debug": true,
-  "cacheDir": ".tevm"
-}
+requirejs.config({ baseUrl: __dirname })
+requirejs.define('@tevm/contract', [], () => contractRuntime)
+requirejs.define('tevm-sol', [], () => requirejsPluginTevm())
+
+requirejs(['tevm-sol!contracts/Counter.sol'], ({ Counter }) => {
+	console.log(Counter.name, Counter.read.count().functionName)
+}, (error) => {
+	console.error(error)
+	process.exitCode = 1
+})
 ```
 
-## How It Works
+Run `node main.cjs` in the project root. It should print `Counter count`.
+The callback receives a module containing each contract by name. Destructure
+`Counter` before accessing its ABI or read helpers.
 
-The plugin transforms Solidity imports into JavaScript modules. For example, loading `ERC20.sol` generates code like:
+## Troubleshooting
 
-```javascript
-define(['@tevm/contract'], function(tevmContract) {
-  return tevmContract.createContract({
-    name: 'ERC20',
-    humanReadableAbi: [
-      'function name() view returns (string)',
-      'function symbol() view returns (string)',
-      // ... other functions
-    ],
-    bytecode: '0x...',
-    deployedBytecode: '0x...',
-  });
-});
-```
+- If RequireJS tries to load `tevm-sol.js`, make sure the named loader is
+  defined before the first `tevm-sol!` request.
+- If the source appears to be ignored, check for a neighboring `.sol.ts`,
+  `.sol.js`, `.sol.mjs`, or `.sol.cjs` file. The first match goes directly to
+  `onload.fromText`, so it must already be executable by the AMD loader.
+- The plugin requests bytecode only for `.s.sol` files. Rename the file and
+  update the resource ID together if you need deployment bytecode.
 
-## Features
-
-- ✅ Direct Solidity imports in JavaScript/TypeScript
-- ✅ Full type safety with TypeScript plugin
-- ✅ Automatic compilation and caching
-- ✅ Support for Foundry projects
-- ✅ Works with npm packages like OpenZeppelin
-
-## See Also
-
-- [Documentation](./docs/)
-- [Tevm Documentation](https://tevm.sh)
-
-## License 📄
-
-<a href="./LICENSE"><img src="https://user-images.githubusercontent.com/35039927/231030761-66f5ce58-a4e9-4695-b1fe-255b1bceac92.png" width="200" /></a>
+[Loader implementation](./src/requirejsPluginTevm.js) · [MIT license](./LICENSE)

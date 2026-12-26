@@ -1,35 +1,40 @@
-<p align="center">
-  <a href="https://tevm.sh/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://user-images.githubusercontent.com/35039927/218812217-92f0f784-cb85-43b9-9ca6-e2b9effd9eb2.png">
-      <img alt="wagmi logo" src="https://user-images.githubusercontent.com/35039927/218812217-92f0f784-cb85-43b9-9ca6-e2b9effd9eb2.png" width="auto" height="300">
-    </picture>
-  </a>
-</p>
-
-<p align="center">
-  Execute solidity scripts in browser
-</p>
-
-[![CI](https://github.com/evmts/tevm-monorepo/actions/workflows/e2e.yml/badge.svg)](https://github.com/evmts/tevm-monorepo/actions/workflows/e2e.yml)
-[![CI](https://github.com/evmts/tevm-monorepo/actions/workflows/unit.yml/badge.svg)](https://github.com/evmts/tevm-monorepo/actions/workflows/unit.yml)
-<a href="https://www.npmjs.com/package/@tevm/contract" target="\_parent">
-<img alt="" src="https://img.shields.io/npm/dm/@tevm/contract.svg" />
-</a>
-<a href="https://bundlephobia.com/package/@tevm/contract@latest" target="\_parent">
-<img alt="" src="https://badgen.net/bundlephobia/minzip/@tevm/contract" />
-</a>
-
 # @tevm/effect
 
-Low level tools around [effect.ts](https://www.effect.website/docs/why-effect)
+These are the Node.js Effect helpers used by the TEVM bundler's configuration
+loader. Use the workspace package for this API. The separate
+[tevm-effect project](https://github.com/evmts/tevm-effect) also publishes
+under the name `@tevm/effect`.
 
-## Visit [Docs](https://tevm.sh/) for docs, guides, API and more!
+## Parse configuration with comments
 
-## See [Tevm Beta project board](https://github.com/orgs/tevm/projects/1) for progress on the upcoming beta release
+After [building the workspace](../../README.md#development), run this ES module
+in `packages/effect`. The first parse accepts the comment and trailing comma.
+The second reports a typed failure.
 
-## See [Contributing docs](https://github.com/evmts/tevm-monorepo/blob/main/effect/CONTRIBUTING.md) for detailed contributing docs
+```js
+import { parseJson } from '@tevm/effect'
+import { either, runSync } from 'effect/Effect'
 
-## License 📄
+const config = runSync(parseJson('{ /* local */ "debug": true, }'))
+console.log(config.debug) // true
 
-<a href="./LICENSE"><img src="https://user-images.githubusercontent.com/35039927/231030761-66f5ce58-a4e9-4695-b1fe-255b1bceac92.png" width="200" /></a>
+const result = runSync(either(parseJson('{')))
+if (result._tag === 'Left') console.log(result.left._tag) // ParseJsonError
+```
+
+`parseJson` returns an unknown value. Validate its shape before using it as
+configuration. For project-specific validation, use [@tevm/config](../config/README.md).
+
+## Other helpers
+
+- `fileExists(path)` yields `false` when the filesystem access check fails.
+- `resolveSync(id, { basedir })` and `resolveAsync(id, { basedir })` return
+  Effects. For `CouldNotResolveImportError`, check the base directory and
+  whether the dependency is installed there.
+- `createRequireEffect(import.meta.url)` yields a loader whose calls also
+  return Effects. `CreateRequireError` identifies a bad base URL and
+  `RequireError` a failed load.
+- Use `tapError(logAllErrors)` to log an error and its cause chain while
+  preserving the failure.
+
+[MIT license](./LICENSE)

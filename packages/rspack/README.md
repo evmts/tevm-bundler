@@ -1,17 +1,57 @@
 # @tevm/rspack-plugin
 
-A rspack plugin for importing solidity files.
+Add `rspackPluginTevm()` to Rspack to compile imported Solidity files.
+Call the factory directly and pass the returned plugin to Rspack.
 
-## Installation
+## Check an Rspack build
 
-```bash
-pnpm i @tevm/rspack-plugin
+Use a [built checkout](../../README.md#development) at `../tevm-bundler`
+and run these commands from your project root.
+
+```sh
+pnpm add -D @rspack/core @rspack/cli '@tevm/rspack-plugin@link:../tevm-bundler/packages/rspack'
+pnpm add @tevm/contract
 ```
 
-## Usage
+```js
+// rspack.config.mjs
+import { rspackPluginTevm } from '@tevm/rspack-plugin'
 
-See [docs](./docs/functions/tevmPluginRspack.md)
+export default {
+	mode: 'development',
+	target: 'node',
+	entry: './src/main.mjs',
+	output: { filename: 'bundle.cjs' },
+	plugins: [rspackPluginTevm()],
+}
+```
 
-## License 📄
+Create `src/Counter.sol` and import the contract by its Solidity name.
 
-<a href="./LICENSE"><img src="https://user-images.githubusercontent.com/35039927/231030761-66f5ce58-a4e9-4695-b1fe-255b1bceac92.png" width="200" /></a>
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Counter {
+    uint256 public count;
+}
+```
+
+```js
+// src/main.mjs
+import { Counter } from './Counter.sol'
+
+console.log(Counter.read.count().functionName)
+```
+
+```sh
+pnpm exec rspack build --config rspack.config.mjs
+node dist/bundle.cjs
+```
+
+Expect `count`, the name of the getter for the public variable.
+If you use a generated `Counter.sol.ts` file and an alias fails to pick it
+up, use a relative path such as `./Counter.sol`. The Rspack adapter looks
+for these companion files using relative or absolute paths.
+
+[Plugin options](./docs/variables/rspackPluginTevm.md) · [MIT license](./LICENSE)

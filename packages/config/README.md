@@ -1,37 +1,39 @@
-<p align="center">
-  <a href="https://tevm.sh/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://user-images.githubusercontent.com/35039927/218812217-92f0f784-cb85-43b9-9ca6-e2b9effd9eb2.png">
-      <img alt="wagmi logo" src="https://user-images.githubusercontent.com/35039927/218812217-92f0f784-cb85-43b9-9ca6-e2b9effd9eb2.png" width="auto" height="300">
-    </picture>
-  </a>
-</p>
-
-<p align="center">
-  Execute solidity scripts in browser
-</p>
-
-[![CI](https://github.com/evmts/tevm-monorepo/actions/workflows/e2e.yml/badge.svg)](https://github.com/evmts/tevm-monorepo/actions/workflows/e2e.yml)
-[![CI](https://github.com/evmts/tevm-monorepo/actions/workflows/unit.yml/badge.svg)](https://github.com/evmts/tevm-monorepo/actions/workflows/unit.yml)
-<a href="https://www.npmjs.com/package/@tevm/contract" target="\_parent">
-<img alt="" src="https://img.shields.io/npm/dm/@tevm/contract.svg" />
-</a>
-<a href="https://bundlephobia.com/package/@tevm/contract@latest" target="\_parent">
-<img alt="" src="https://badgen.net/bundlephobia/minzip/@tevm/contract" />
-</a>
-
 # @tevm/config
 
-Tools for configuring `tevm.config.ts` file.
+Load the Solidity compiler settings used by TEVM's bundlers and editor tools.
+Pass a **project directory** to `loadConfig`. It returns an Effect that resolves
+the configuration when you run it.
 
-**Note: tevm.config.ts is a WIP.  Currently configuration is done through ts-config plugin**
+## Read a project
 
-## Visit [Docs](https://tevm.sh/) for docs, guides, API and more!
+After [building the workspace](../../README.md#development), run this ES module
+in `packages/config` against the [sample project](./src/fixtures/basic/tevm.json).
 
-## See [Tevm Beta project board](https://github.com/orgs/tevm/projects/1) for progress on the upcoming beta release
+```js
+import { resolve } from 'node:path'
+import { loadConfig } from '@tevm/config'
+import { runPromise } from 'effect/Effect'
 
-## See [Contributing docs](https://github.com/evmts/tevm-monorepo/blob/main/config/CONTRIBUTING.md) for detailed contributing docs
+const config = await runPromise(loadConfig(resolve('src/fixtures/basic')))
+console.log(config.cacheDir, config.libs[0]) // .cache mylib
+```
 
-## License 📄
+For your project, replace the fixture path with its root directory. Put options
+such as `"cacheDir": ".tevm"` and `"libs": ["lib"]` in `tevm.config.json`.
 
-<a href="./LICENSE"><img src="https://user-images.githubusercontent.com/35039927/231030761-66f5ce58-a4e9-4695-b1fe-255b1bceac92.png" width="200" /></a>
+## Where settings come from
+
+1. The loader tries `tevm.config.json`, then `tevm.json` if the first file
+   cannot be read. A malformed configuration fails validation.
+2. If neither file can be read, the loader looks for an `@tevm/ts-plugin` entry
+   in `compilerOptions.plugins`. It reads `jsconfig.json` when present, otherwise
+   `tsconfig.json`.
+3. Foundry settings apply when `foundryProject` is enabled. Entries in
+   `remappings.txt` override matching keys from either source.
+
+If loading fails, check that you passed the directory and that it contains one
+of these configurations. To bypass file discovery, use `defaultConfig` for the
+built-in settings or run `defineConfig(() => ({ libs: ['lib'] })).configFn(root)`
+with `runPromise` to resolve programmatic options.
+
+[MIT license](./LICENSE)

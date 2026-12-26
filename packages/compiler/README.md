@@ -1,29 +1,43 @@
-<p align="center">
-  <a href="https://tevm.sh/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://user-images.githubusercontent.com/35039927/218812217-92f0f784-cb85-43b9-9ca6-e2b9effd9eb2.png">
-      <img alt="wagmi logo" src="https://user-images.githubusercontent.com/35039927/218812217-92f0f784-cb85-43b9-9ca6-e2b9effd9eb2.png" width="auto" height="300">
-    </picture>
-  </a>
-</p>
-
-<p align="center">
-  Execute solidity scripts in browser
-</p>
-
-[![CI](https://github.com/evmts/tevm-monorepo/actions/workflows/e2e.yml/badge.svg)](https://github.com/evmts/tevm-monorepo/actions/workflows/e2e.yml)
-[![CI](https://github.com/evmts/tevm-monorepo/actions/workflows/unit.yml/badge.svg)](https://github.com/evmts/tevm-monorepo/actions/workflows/unit.yml)
-<a href="https://www.npmjs.com/package/@tevm/compiler" target="\_parent">
-<img alt="" src="https://img.shields.io/npm/dm/@tevm/compiler.svg" />
-</a>
-<a href="https://bundlephobia.com/package/@tevm/compiler@latest" target="\_parent">
-<img alt="" src="https://badgen.net/bundlephobia/minzip/@tevm/compiler" />
-</a>
-
 # @tevm/compiler
 
-The tevm compiler for compiling Solidity files into ABI bytecode source maps and more. It wraps @tevm/solc to resolve artifacts
+Compile Solidity source into contract ABIs, bytecode and syntax trees. Use
+`compileSource` for a snippet or `resolveArtifacts` for a bundler that needs to
+follow imports from an entry file.
 
-## License 📄
+## Compile a getter
 
-<a href="./LICENSE"><img src="https://user-images.githubusercontent.com/35039927/231030761-66f5ce58-a4e9-4695-b1fe-255b1bceac92.png" width="200" /></a>
+After [building the workspace](../../README.md#development), run this as an
+ES module in `packages/compiler`. The public variable creates a getter, so
+the example prints `count`.
+
+```js
+import { compileSource } from '@tevm/compiler'
+
+const source = `// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+contract Counter { uint256 public count; }`
+
+const { compilationResult } = await compileSource(source, {
+	compilationOutput: ['abi'],
+	throwOnCompilationError: true,
+})
+console.log(compilationResult.contract.Counter.abi[0].name)
+```
+
+## Choose the input
+
+- `compileSources` accepts a map of filenames to sources. `compileFiles` reads
+  files from disk. Both key `compilationResult` by source path before the
+  `contract` lookup. Supply every source needed by the compilation.
+- `createCompiler()` shares settings across calls. Await `compiler.loadSolc()`
+  before calling the instance's synchronous `compileSource` unless you supplied
+  a compiler instance.
+- `resolveArtifacts` and `resolveArtifactsSync` use the project's remappings and
+  return the module graph and artifacts for [code generation](../runtime/README.md).
+
+By default, compilation errors can leave the contract map empty. Inspect
+`result.errors` for entries with severity `error` or enable the option above.
+If the pragma requires another compiler, check the [available releases and
+network requirements](../solc/README.md).
+
+[MIT license](./LICENSE)

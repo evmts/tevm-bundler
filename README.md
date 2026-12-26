@@ -15,10 +15,11 @@ release without forcing a release of the core node.
 
 ## Install
 
-Choose the adapter for your build tool:
+For a Vite app, add the adapter and the runtime used by generated modules.
 
 ```sh
 pnpm add -D @tevm/vite-plugin
+pnpm add @tevm/contract
 ```
 
 ```ts
@@ -31,11 +32,19 @@ export default defineConfig({
 })
 ```
 
-Other adapters include `@tevm/bun-plugin`, `@tevm/esbuild-plugin`,
-`@tevm/requirejs-plugin`, `@tevm/rollup-plugin`, `@tevm/rspack-plugin`, and
-`@tevm/webpack-plugin`. Lower-level integrations can use `@tevm/unplugin`,
-`@tevm/base-bundler`, `@tevm/compiler`, `@tevm/resolutions`, `@tevm/solc`, and
-`@tevm/runtime` directly.
+See the [Vite example](packages/vite/README.md) for a complete Solidity
+import. For changes ahead of the published packages, follow the workspace
+instructions in the individual guides.
+
+## Package guides
+
+| Task | Guides |
+| --- | --- |
+| Load a Solidity import | [Bun](packages/bun/README.md), [esbuild](packages/esbuild/README.md), [RequireJS](packages/requirejs/README.md), [Rollup](packages/rollup/README.md), [Rspack](packages/rspack/README.md), [Vite](packages/vite/README.md), [webpack](packages/webpack/README.md) |
+| Build an integration | [Unplugin](packages/unplugin/README.md), [base bundler](packages/base-bundler/README.md), [artifact cache](packages/bundler-cache/README.md) |
+| Compile and emit code | [Configuration](packages/config/README.md), [resolution](packages/resolutions/README.md), [compiler](packages/compiler/README.md), [solc](packages/solc/README.md), [runtime](packages/runtime/README.md), [Effect helpers](packages/effect/README.md) |
+| Build native tools | [Rust resolver](packages/resolutions-rs/README.md), [Rust runtime generator](packages/runtime-rs/README.md), [Rust solc wrapper](packages/solc-rs/README.md) |
+| Work in an editor | [TypeScript plugin](packages/ts-plugin/README.md), [language server](packages/lsp/README.md), [VS Code](packages/vscode/README.md) |
 
 For the full compilation, bundler-plugin, LSP, TypeScript-plugin, and security
 confinement architecture, see [`docs/architecture.md`](./docs/architecture.md).
@@ -43,7 +52,8 @@ Contributor and agent conventions live in [`AGENTS.md`](./AGENTS.md).
 
 ## Development
 
-The workspace requires Node.js 26 and pnpm 12.
+Use the versions in [`.nvmrc`](.nvmrc) and [`package.json`](package.json).
+The native packages also require the [pinned Rust toolchain](rust-toolchain.toml).
 
 ```sh
 npm install --global pnpm@12.30.1

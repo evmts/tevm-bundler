@@ -1,38 +1,44 @@
-<p align="center">
-  <a href="https://tevm.sh/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://user-images.githubusercontent.com/35039927/218812217-92f0f784-cb85-43b9-9ca6-e2b9effd9eb2.png">
-      <img alt="wagmi logo" src="https://user-images.githubusercontent.com/35039927/218812217-92f0f784-cb85-43b9-9ca6-e2b9effd9eb2.png" width="auto" height="300">
-    </picture>
-  </a>
-</p>
-
-<p align="center">
-  Execute solidity scripts in browser
-</p>
-
-[![CI](https://github.com/evmts/tevm-monorepo/actions/workflows/e2e.yml/badge.svg)](https://github.com/evmts/tevm-monorepo/actions/workflows/e2e.yml)
-[![CI](https://github.com/evmts/tevm-monorepo/actions/workflows/unit.yml/badge.svg)](https://github.com/evmts/tevm-monorepo/actions/workflows/unit.yml)
-<a href="https://www.npmjs.com/package/@tevm/bundler-cache" target="\_parent">
-<img alt="" src="https://img.shields.io/npm/dm/@tevm/bundler-cache.svg" />
-</a>
-<a href="https://bundlephobia.com/package/@tevm/bundler-cache@latest" target="\_parent">
-<img alt="" src="https://badgen.net/bundlephobia/minzip/@tevm/bundler-cache" />
-</a>
-
 # @tevm/bundler-cache
 
-Internal cache implementation for Tevm bundler.
-This package may break on minor releases and is meant to only be used within the context of Tevm
+The [base bundler](../base-bundler/README.md) uses `createCache` to store
+compilation artifacts, generated ES modules and TypeScript declarations.
+This is an internal API. Keep the cache and bundler on matching workspace
+revisions when upgrading.
 
-## API
+## Round-trip a declaration
 
-#### bundler
+After [building the workspace](../../README.md#development), run this ES module
+in `packages/bundler-cache`. It uses a temporary project and removes it after
+the check.
 
-## Visit [Docs](https://tevm.sh/) for docs, guides, API and more!
+```js
+import fs from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createCache } from '@tevm/bundler-cache'
 
-## See [Tevm Beta project board](https://github.com/orgs/tevm/projects/1) for progress on the upcoming beta release
+const root = fs.mkdtempSync(join(tmpdir(), 'tevm-cache-'))
+const files = { ...fs, ...fs.promises, exists: async path => fs.existsSync(path) }
+try {
+	const cache = createCache('.tevm', files, root)
+	const entry = 'contracts/Counter.sol'
+	await cache.writeDts(entry, 'export declare const count: bigint')
+	console.log(await cache.readDts(entry)) // export declare const count: bigint
+} finally {
+	fs.rmSync(root, { recursive: true })
+}
+```
 
-## License 📄
+## Decide when to recompile
 
-<a href="./LICENSE"><img src="https://user-images.githubusercontent.com/35039927/231030761-66f5ce58-a4e9-4695-b1fe-255b1bceac92.png" width="200" /></a>
+- Pair `writeArtifacts` and `readArtifacts` with the same entry ID and compiler
+  fingerprint. A missing entry, changed source or mismatched fingerprint
+  yields `undefined`. Recompile on a miss. Filesystem errors or malformed
+  metadata can throw.
+- `readDts` and `readMjs` read generated text directly. Check artifact freshness
+  before reusing that text. All read and write methods also have `Sync` forms.
+- A relative cache directory resolves against the project root. An absolute
+  cache directory gets a separate namespace per project. Let the cache map
+  entry IDs to paths, including dependencies outside the project.
+
+[MIT license](./LICENSE)

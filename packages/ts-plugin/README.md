@@ -1,33 +1,45 @@
-## @tevm/ts-plugin
+# @tevm/ts-plugin
 
-A typescript plugin for adding typescript support and autocomplete to your `.sol` file imports.
+Provide TypeScript editor support for imports from Solidity files. The
+language-service plugin handles resolution and definitions in the editor.
+A [bundler plugin](../unplugin/README.md) or generated source handles the
+runtime import.
 
-![image](https://user-images.githubusercontent.com/35039927/235395618-21bfd0c2-d5db-43f1-8264-2d425616fb59.png)
+## Enable the plugin
 
-#### Installation
-
-```bash [npm]
-npm i @tevm/rollup-plugin @tevm/ts-plugin
-```
-
-### Configuration
-
-- Add @tevm/ts-plugin to your `plugins` array in `compilerOptions`
-- if `foundry.toml` config is not in the same directory as the ts-config pass in a relative path to the the project root as `project` config option
+Use TypeScript 5 or later. After [building the workspace](../../README.md#development),
+link this package into the consuming project or add it as a workspace dependency.
+Add this entry to the project's `tsconfig.json`.
 
 ```json
 {
   "compilerOptions": {
-    "plugins": [
-      {
-        "name": "@tevm/ts-plugin",
-        "project": "../"
-      }
-    ]
+    "plugins": [{ "name": "@tevm/ts-plugin" }]
   }
 }
 ```
 
-## License 📄
+Select the workspace version of TypeScript in your editor and restart its
+TypeScript server. In a project with a contract named `Counter`, try
+`import { Counter } from './Counter.sol'` next to the Solidity file. Check
+that the editor offers a definition for the import. The plugin loads Tevm
+configuration from the TypeScript project's working directory.
 
-<a href="./LICENSE"><img src="https://user-images.githubusercontent.com/35039927/231030761-66f5ce58-a4e9-4695-b1fe-255b1bceac92.png" width="200" /></a>
+## Generate TypeScript files
+
+The package also supplies `tevm-gen`. Its generated bindings import
+`@tevm/contract`, so add that dependency to the consuming project.
+From the project root with Tevm configured, run
+
+```sh
+pnpm exec tevm-gen --help
+pnpm exec tevm-gen . 'src/**/*.sol'
+```
+
+The second command writes a file next to each contract. For example,
+`src/Counter.sol` produces `src/Counter.sol.ts`. Existing generated files
+are overwritten. If you see `No files found`, check the first argument
+(the working directory) and quote the glob so the shell passes it intact.
+Separate multiple patterns with commas.
+
+[Generator source](src/bin/tevm-gen.ts) · [MIT license](../../LICENSE)
