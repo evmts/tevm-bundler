@@ -237,3 +237,32 @@ describe('convertSolcAstToTsDefinitionInfo', () => {
 		})
 	})
 })
+
+it('keeps byte ranges aligned across rewritten imports and mixed Unicode text', async () => {
+	const { readFileSync } = await import('node:fs')
+	const alphabet = ['A', 'é', '🖋️', '行', '\r\n', 'e\u0301']
+	for (const before of alphabet) {
+		for (const within of alphabet) {
+			const header = 'import "./A.sol";\n'
+			const rewritten = 'import "/longer/path/A.sol";\n'
+			const prefix = `// ${before}\n`
+			const body = `function f() public { /* ${within} */ }`
+			const original = header + prefix + body
+			const content = rewritten + prefix + body
+			vi.mocked(readFileSync).mockReturnValueOnce(original)
+			const node = {
+				nodeType: 'FunctionDefinition',
+				name: 'f',
+				src: `${Buffer.byteLength(rewritten + prefix)}:${Buffer.byteLength(body)}:0`,
+			} as Node
+			const { textSpan } = convertSolcAstToTsDefinitionInfo(
+				node,
+				'A.sol',
+				'A',
+				{ sources: { 'A.sol': { content } } },
+				ts,
+			)
+			expect(textSpan).toEqual({ start: header.length + prefix.length, length: body.length })
+		}
+	}
+})
