@@ -92,7 +92,11 @@ describe('validateBaseOptions', () => {
 
 			validateBaseOptions(source, options, mockLogger)
 
-			expect(mockValidateSolcVersion).toHaveBeenCalledWith(source, options, mockLogger)
+			expect(mockValidateSolcVersion).toHaveBeenCalledWith(
+				source,
+				{ throwOnVersionMismatch: true, ...options },
+				mockLogger,
+			)
 		})
 
 		it('should return solcVersion from validateSolcVersion', () => {
@@ -182,7 +186,11 @@ describe('validateBaseOptions', () => {
 
 			validateBaseOptions(source, options, mockLogger)
 
-			expect(mockValidateSolcVersion).toHaveBeenCalledWith(source, options, mockLogger)
+			expect(mockValidateSolcVersion).toHaveBeenCalledWith(
+				source,
+				{ throwOnVersionMismatch: true, ...options },
+				mockLogger,
+			)
 		})
 
 		it('should preserve all provided options in result', () => {
@@ -477,7 +485,11 @@ describe('validateBaseOptions', () => {
 			const result = validateBaseOptions(source, options, mockLogger)
 
 			expect(result).toBeDefined()
-			expect(mockValidateSolcVersion).toHaveBeenCalledWith(source, options, mockLogger)
+			expect(mockValidateSolcVersion).toHaveBeenCalledWith(
+				source,
+				{ throwOnVersionMismatch: true, ...options },
+				mockLogger,
+			)
 		})
 
 		it('should accept array of string sources', () => {
@@ -487,7 +499,11 @@ describe('validateBaseOptions', () => {
 			const result = validateBaseOptions(source, options, mockLogger)
 
 			expect(result).toBeDefined()
-			expect(mockValidateSolcVersion).toHaveBeenCalledWith(source, options, mockLogger)
+			expect(mockValidateSolcVersion).toHaveBeenCalledWith(
+				source,
+				{ throwOnVersionMismatch: true, ...options },
+				mockLogger,
+			)
 		})
 
 		it('should accept AST object source', () => {
@@ -659,7 +675,11 @@ describe('validateBaseOptions', () => {
 
 			validateBaseOptions(source, options, mockLogger)
 
-			expect(mockValidateSolcVersion).toHaveBeenCalledWith(source, options, mockLogger)
+			expect(mockValidateSolcVersion).toHaveBeenCalledWith(
+				source,
+				{ throwOnVersionMismatch: true, ...options },
+				mockLogger,
+			)
 		})
 
 		it('should pass options to validateSolcVersion', () => {
@@ -668,7 +688,11 @@ describe('validateBaseOptions', () => {
 
 			validateBaseOptions(source, options, mockLogger)
 
-			expect(mockValidateSolcVersion).toHaveBeenCalledWith(source, options, mockLogger)
+			expect(mockValidateSolcVersion).toHaveBeenCalledWith(
+				source,
+				{ throwOnVersionMismatch: true, ...options },
+				mockLogger,
+			)
 		})
 
 		it('should pass logger to validateSolcVersion', () => {
@@ -677,7 +701,11 @@ describe('validateBaseOptions', () => {
 
 			validateBaseOptions(source, options, mockLogger)
 
-			expect(mockValidateSolcVersion).toHaveBeenCalledWith(source, options, mockLogger)
+			expect(mockValidateSolcVersion).toHaveBeenCalledWith(
+				source,
+				{ throwOnVersionMismatch: true, ...options },
+				mockLogger,
+			)
 		})
 
 		it('should use solcVersion returned by validateSolcVersion', () => {

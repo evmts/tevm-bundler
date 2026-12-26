@@ -65,14 +65,6 @@ export const validateSolcVersion = (source, options, logger) => {
 	}
 
 	const latestCompatibleVersion = /** @type {keyof import('@tevm/solc').Releases} */ (compatibleVersions[0])
-	const versions = Object.keys(releases)
-	if (options.solcVersion && versions.indexOf(options.solcVersion) > versions.indexOf(latestCompatibleVersion)) {
-		logger.debug(
-			`Provided solc version ${options.solcVersion} is not the latest compatible version: ${latestCompatibleVersion}`,
-		)
-		return options.solcVersion
-	}
-
 	if (options.solcVersion && !compatibleVersions.includes(options.solcVersion)) {
 		if (options.throwOnVersionMismatch) {
 			const err = new VersionResolutionError(
@@ -91,6 +83,14 @@ export const validateSolcVersion = (source, options, logger) => {
 
 		logger.warn(
 			`Provided solc version ${options.solcVersion} is not compatible with the source code; compatible versions: ${compatibleVersions.join(', ')}`,
+		)
+		return options.solcVersion
+	}
+
+	const versions = Object.keys(releases)
+	if (options.solcVersion && versions.indexOf(options.solcVersion) > versions.indexOf(latestCompatibleVersion)) {
+		logger.debug(
+			`Provided solc version ${options.solcVersion} is not the latest compatible version: ${latestCompatibleVersion}`,
 		)
 		return options.solcVersion
 	}

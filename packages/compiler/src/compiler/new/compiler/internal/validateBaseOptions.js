@@ -53,7 +53,12 @@ export const validateBaseOptions = (source, options = {}, logger) => {
 
 	// For Solidity source, we extract compatible versions either as a default or to compare against provided version
 	// For Yul and AST we use either the provided or the default (latest) version
-	const solcVersion = validateSolcVersion(/** @type {ValidatedSource<TLanguage>} */ (source), options, logger)
+	const throwOnVersionMismatch = options.throwOnVersionMismatch ?? defaults.throwOnVersionMismatch
+	const solcVersion = validateSolcVersion(
+		/** @type {ValidatedSource<TLanguage>} */ (source),
+		{ ...options, throwOnVersionMismatch },
+		logger,
+	)
 
 	logger.debug(`Validated source code with language: ${language}, hardfork: ${hardfork}, solc version: ${solcVersion}`)
 
@@ -63,7 +68,7 @@ export const validateBaseOptions = (source, options = {}, logger) => {
 		hardfork,
 		compilationOutput: /** @type {any} */ (compilationOutput),
 		solcVersion,
-		throwOnVersionMismatch: options.throwOnVersionMismatch ?? defaults.throwOnVersionMismatch,
+		throwOnVersionMismatch,
 		throwOnCompilationError: options.throwOnCompilationError ?? defaults.throwOnCompilationError,
 		loggingLevel: options.loggingLevel ?? defaults.loggingLevel,
 	}
