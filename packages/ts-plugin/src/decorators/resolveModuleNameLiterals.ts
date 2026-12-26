@@ -1,6 +1,5 @@
 import { createHostDecorator } from '../factories/index.js'
 import { solidityModuleResolver } from '../utils/index.js'
-import { invariant } from '../utils/invariant.js'
 
 const getMatchingRemapping = (
 	remappings: Readonly<Record<string, string>>,
@@ -11,40 +10,43 @@ const getMatchingRemapping = (
 		.sort(([a], [b]) => b.length - a.length)[0]
 }
 
-/**
- * Decorate `LangaugeServerHost.resolveModuleNameLiterals` to return config object to resolve `.sol` files
- * This tells the ts-server to resolve `.sol` files to `.d.ts` files with `getScriptSnapshot`
- */
+/** Resolve Solidity declarations without disabling the host's TypeScript resolver. */
 export const resolveModuleNameLiteralsDecorator = createHostDecorator((createInfo, ts, logger, config) => {
-	return {
-		resolveModuleNameLiterals: (moduleNames, containingFile, ...rest) => {
-			const resolvedModules = createInfo.languageServiceHost.resolveModuleNameLiterals?.(
-				moduleNames,
-				containingFile,
-				...rest,
-			)
+	const host = createInfo.languageServiceHost
+	const resolve = (moduleName: string, containingFile: string) => {
+		const remapping = getMatchingRemapping(config.remappings, moduleName)
+		const remappedName = remapping ? remapping[1] + moduleName.slice(remapping[0].length) : moduleName
+		try {
+			return solidityModuleResolver(remappedName, ts, createInfo, containingFile, {
+				isRemapped: remapping !== undefined,
+				projectRoot: createInfo.project.getCurrentDirectory?.(),
+			})
+		} catch (e) {
+			logger.error(e as string)
+			return undefined
+		}
+	}
 
-			return moduleNames.map(({ text: moduleName }, index) => {
-				let remappedName = moduleName
-				const remapping = getMatchingRemapping(config.remappings, moduleName)
-				if (remapping) {
-					const [from, to] = remapping
-					remappedName = moduleName.replace(from, to)
-				}
-				invariant(resolvedModules, 'Expected "resolvedModules" to be defined.')
-				try {
-					const resolvedModule = solidityModuleResolver(remappedName, ts, createInfo, containingFile, {
-						isRemapped: remapping !== undefined,
-						projectRoot: createInfo.project.getCurrentDirectory?.(),
-					})
-					if (resolvedModule) {
-						return { resolvedModule }
-					}
-					return resolvedModules[index]
-				} catch (e) {
-					logger.error(e as string)
-					return resolvedModules[index]
-				}
+	// Installing a literal resolver would hide this legacy hook from TypeScript.
+	if (!host.resolveModuleNameLiterals && host.resolveModuleNames) {
+		const legacy = host.resolveModuleNames.bind(host)
+		return {
+			resolveModuleNames: (names, from, ...rest) => {
+				const modules = legacy(names, from, ...rest)
+				return names.map((name, index) => resolve(name, from) ?? modules[index])
+			},
+		}
+	}
+	return {
+		resolveModuleNameLiterals: (names, from, ...rest) => {
+			const modules = host.resolveModuleNameLiterals?.(names, from, ...rest)
+			const [redirect, options, source] = rest
+			return names.map((literal, index) => {
+				const resolvedModule = resolve(literal.text, from)
+				if (resolvedModule) return { resolvedModule }
+				if (modules) return modules[index]
+				const mode = ts.getModeForUsageLocation(source, literal, redirect?.commandLine.options ?? options)
+				return ts.resolveModuleName(literal.text, from, options, host, undefined, redirect, mode)
 			})
 		},
 	}

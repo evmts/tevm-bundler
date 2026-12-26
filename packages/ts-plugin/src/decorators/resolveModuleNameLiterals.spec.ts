@@ -323,3 +323,34 @@ describe(resolveModuleNameLiteralsDecorator.name, () => {
 		})
 	})
 })
+
+it('preserves legacy module resolution and treats remapping targets literally', () => {
+	const legacy = vi.fn().mockReturnValue([undefined, { resolvedFileName: '/virtual.ts' }])
+	const info = {
+		languageServiceHost: { resolveModuleNames: legacy },
+		project: { getCurrentDirectory: () => '/project' },
+	} as unknown as typescript.server.PluginCreateInfo
+	const host = resolveModuleNameLiteralsDecorator(
+		info,
+		typescript,
+		console,
+		{ ...config, remappings: { '@lib/': './vendor/$&/' } },
+		fao,
+	)
+	const module = { resolvedFileName: '/project/vendor/$&/X.sol', extension: typescript.Extension.Dts }
+	mockSolidityModuleResolver.mockReturnValueOnce(module).mockReturnValueOnce(undefined)
+	const args: Parameters<NonNullable<typescript.LanguageServiceHost['resolveModuleNames']>> = [
+		['@lib/X.sol', 'virtual'],
+		'/project/index.ts',
+		['virtual'],
+		undefined,
+		{},
+	]
+	expect(host.resolveModuleNameLiterals).toBeUndefined()
+	expect(host.resolveModuleNames?.(...args)).toEqual([module, { resolvedFileName: '/virtual.ts' }])
+	expect(legacy).toHaveBeenCalledWith(...args)
+	expect(mockSolidityModuleResolver).toHaveBeenCalledWith('./vendor/$&/X.sol', typescript, info, '/project/index.ts', {
+		isRemapped: true,
+		projectRoot: '/project',
+	})
+})
