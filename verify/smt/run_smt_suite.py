@@ -267,6 +267,17 @@ THEOREMS: Tuple[Theorem, ...] = (
         hyps=(),
         claim=f"(not (= {escape_segment('s')} {EXTERNAL}))",
     ),
+    # Z3 4.15 can time out when prefixof and indexof occur together. Prove
+    # the rewrite for every string first, including strings shorter than "../".
+    Theorem(
+        name="cache_parent_prefix_is_three_characters",
+        logic="QF_SLIA",
+        summary="The ../ prefix test equals comparing the first three characters with ../.",
+        pins=(f"{CACHE_DIR}::getCacheEntryDir",),
+        decls=("(declare-const rel String)",),
+        hyps=(),
+        claim='(= (str.prefixof "../" rel) (= (str.substr rel 0 3) "../"))',
+    ),
     Theorem(
         name="cache_outside_predicate_is_first_segment",
         logic="QF_SLIA",
@@ -274,7 +285,7 @@ THEOREMS: Tuple[Theorem, ...] = (
         pins=(f"{CACHE_DIR}::getCacheEntryDir",),
         decls=("(declare-const rel String)",),
         hyps=(),
-        claim=f'(= (or (= rel "..") (str.prefixof "../" rel)) (= {FIRST_SEGMENT} ".."))',
+        claim=f'(= (or (= rel "..") (= (str.substr rel 0 3) "../")) (= {FIRST_SEGMENT} ".."))',
     ),
     Theorem(
         name="module_graph_skip_step_decreases_measure",

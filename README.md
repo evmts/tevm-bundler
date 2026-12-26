@@ -106,7 +106,7 @@ Every number below comes from one run of `scripts/quality-gates.sh` in a 4-vCPU 
 | Unit, end-to-end, and fuzz specs (Vitest) | 1672 passed, 21 skipped, 0 failed in 163 files | `pnpm test` |
 | Rust unit tests and `proptest` suites | 78 passed, 0 failed | `pnpm test` |
 | Lean 4.35.0 proofs | 90 theorems in 8 proof modules, 34 `#guard` checks, 38 axiom-audited theorems, 0 `sorry`, 0 warnings | `cd verify/lean && lake build --wfail` |
-| SMT-LIB2 proofs (Z3) | 16 of 16 theorems `unsat`, 10 of 10 vacuity checks `sat` | `python3 verify/smt/run_smt_suite.py` |
+| SMT-LIB2 proofs (Z3) | 17 of 17 theorems `unsat`, 10 of 10 vacuity checks `sat` | `python3 verify/smt/run_smt_suite.py` |
 | Source pins | 21 production declarations hashed, 0 drift | `python3 verify/smt/run_smt_suite.py --check` |
 | Lean-to-TypeScript differential fuzz | 120,000 vectors over 6 targets, 0 mismatches | `DIFF_RUNS=20000 pnpm verify:differential` |
 | Safety audit | 46 audited files, 167 operations, 203 files scanned, 0 drift | `python3 scripts/check-safety-audit.py` |
