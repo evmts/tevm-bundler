@@ -105,8 +105,19 @@ export const resolveModuleSync = (
 			logger.warn(message)
 		}
 
-		// Only persist to disk on cache misses; on warm cache hits artifacts and metadata are already valid on disk.
-		if (!cachedResult) {
+		// The compile fingerprint covers artifacts, not the requested output format.
+		// On warm hits only repair a missing or outdated generated file.
+		if (cachedResult) {
+			try {
+				if (moduleType === 'dts' && cache.readDtsSync(cacheModulePath) !== code) {
+					cache.writeDtsSync(cacheModulePath, code)
+				} else if (moduleType === 'mjs' && cache.readMjsSync(cacheModulePath) !== code) {
+					cache.writeMjsSync(cacheModulePath, code)
+				}
+			} catch (error) {
+				logger.error(`Unable to refresh generated code in the cache: ${String(error)}`)
+			}
+		} else {
 			writeCacheSync(
 				logger,
 				cache,

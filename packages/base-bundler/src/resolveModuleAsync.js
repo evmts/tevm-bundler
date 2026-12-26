@@ -105,8 +105,19 @@ export const resolveModuleAsync = async (
 			logger.warn(message)
 		}
 
-		// Only persist to disk on cache misses; on warm cache hits artifacts and metadata are already valid on disk.
-		if (!cachedResult) {
+		// The compile fingerprint covers artifacts, not the requested output format.
+		// On warm hits only repair a missing or outdated generated file.
+		if (cachedResult) {
+			try {
+				if (moduleType === 'dts' && (await cache.readDts(cacheModulePath)) !== code) {
+					await cache.writeDts(cacheModulePath, code)
+				} else if (moduleType === 'mjs' && (await cache.readMjs(cacheModulePath)) !== code) {
+					await cache.writeMjs(cacheModulePath, code)
+				}
+			} catch (error) {
+				logger.error(`Unable to refresh generated code in the cache: ${String(error)}`)
+			}
+		} else {
 			// The `writeCache` function is intentionally not awaited to allow non-blocking cache writes.
 			// This enables the rest of the module resolution to proceed without waiting for the cache operation to complete.
 			writeCache(

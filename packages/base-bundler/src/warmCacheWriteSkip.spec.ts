@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { createCache } from '@tevm/bundler-cache'
 import { defaultConfig } from '@tevm/config'
 import solc from 'solc'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { bundler } from './bundler.js'
 
 const realFao = {
@@ -119,5 +119,63 @@ describe('warm-cache write avoidance', () => {
 		const warmSync = resolved.resolveEsmModuleSync(syncSolPath, workspace, false, true)
 		expect(warmSync.code).toBe(coldSync.code)
 		expect(syncWrites).toBe(writesAfterColdSync)
+	})
+})
+
+describe.each(['dts', 'mjs'])('warm %s outputs', (format) => {
+	it.each(['sync', 'async'])('fills missing and stale code without rewriting artifacts (%s)', async (mode) => {
+		const workspace = mkdtempSync(join(tmpdir(), 'tevm-code-cache-'))
+		try {
+			const path = join(workspace, 'Counter.sol')
+			writeFileSync(path, 'pragma solidity ^0.8.0; contract Counter { uint256 public count; }')
+			const cache = createCache(join(workspace, '.tevm'), realFao, workspace)
+			const resolve = bundler(
+				{ ...defaultConfig, cacheDir: '.tevm' },
+				silentLogger,
+				realFao,
+				solc,
+				cache,
+				'@tevm/contract',
+			)
+			const dts = format === 'dts'
+			const args = [path, workspace, false, true] as const
+			// Populate the artifacts and only the other format.
+			if (dts) resolve.resolveEsmModuleSync(...args)
+			else resolve.resolveDtsSync(...args)
+			const read = () => (dts ? cache.readDtsSync(path) : cache.readMjsSync(path))
+			const request = () => {
+				if (mode === 'sync') return dts ? resolve.resolveDtsSync(...args) : resolve.resolveEsmModuleSync(...args)
+				return dts ? resolve.resolveDts(...args) : resolve.resolveEsmModule(...args)
+			}
+			const artifacts = vi.spyOn(cache, 'writeArtifacts')
+			const artifactsSync = vi.spyOn(cache, 'writeArtifactsSync')
+			const writes = vi.spyOn(cache, dts ? 'writeDts' : 'writeMjs')
+			const writesSync = vi.spyOn(cache, dts ? 'writeDtsSync' : 'writeMjsSync')
+			expect(read()).toBeUndefined()
+			const { code } = await request()
+			expect(code).toContain('Counter')
+			expect(read()).toBe(code)
+			await request()
+			expect(writes.mock.calls.length + writesSync.mock.calls.length).toBe(1)
+			if (dts) cache.writeDtsSync(path, 'stale')
+			else cache.writeMjsSync(path, 'stale')
+			writesSync.mockClear()
+			writes.mockClear()
+			await request()
+			expect(read()).toBe(code)
+			expect(writes.mock.calls.length + writesSync.mock.calls.length).toBe(1)
+			if (mode === 'sync') {
+				vi.spyOn(cache, dts ? 'readDtsSync' : 'readMjsSync').mockImplementationOnce(() => {
+					throw new Error('read failed')
+				})
+			} else {
+				vi.spyOn(cache, dts ? 'readDts' : 'readMjs').mockRejectedValueOnce(new Error('read failed'))
+			}
+			expect((await request()).code).toBe(code)
+			expect(artifacts).not.toHaveBeenCalled()
+			expect(artifactsSync).not.toHaveBeenCalled()
+		} finally {
+			rmSync(workspace, { recursive: true, force: true })
+		}
 	})
 })
