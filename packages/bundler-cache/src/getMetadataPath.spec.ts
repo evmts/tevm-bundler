@@ -40,4 +40,13 @@ describe('getMetadataPath', () => {
 		expect(result.dir).toBe(`/shared/.tevm/__projects__/${projectHash}/contracts/MyContract.sol`)
 		expect(result.path).toBe(`/shared/.tevm/__projects__/${projectHash}/contracts/MyContract.sol/metadata.json`)
 	})
+
+	it('keeps external metadata under the project namespace in a shared cache', () => {
+		const projectHash = cacheHash(cwd).slice(0, 16)
+		const result = getMetadataPath('/mock/cwd-other/Token.sol', cwd, '/shared/.tevm')
+		const dir = `/shared/.tevm/__projects__/${projectHash}/__external__/mock/cwd-other/Token.sol`
+
+		expect(result.dir).toBe(dir)
+		expect(result.path).toBe(`${dir}/metadata.json`)
+	})
 })

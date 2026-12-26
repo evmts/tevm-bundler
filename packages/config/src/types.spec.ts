@@ -1,5 +1,5 @@
 import { Effect } from 'effect'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, expectTypeOf, it } from 'vitest'
 
 // Import the types for testing
 import type { CompilerConfig, ConfigFactory, DefineConfig, ResolvedCompilerConfig } from './types.js'
@@ -51,6 +51,15 @@ describe('Types', () => {
 
 		// Optional fields
 		expect(resolvedConfig).toHaveProperty('debug')
+	})
+
+	it('rejects missing resolved fields and a scalar jsonAsConst', () => {
+		expectTypeOf<Omit<ResolvedCompilerConfig, 'jsonAsConst'>>().not.toExtend<ResolvedCompilerConfig>()
+		expectTypeOf<Omit<ResolvedCompilerConfig, 'foundryProject'>>().not.toExtend<ResolvedCompilerConfig>()
+		expectTypeOf<Omit<ResolvedCompilerConfig, 'libs'>>().not.toExtend<ResolvedCompilerConfig>()
+		expectTypeOf<Omit<ResolvedCompilerConfig, 'remappings'>>().not.toExtend<ResolvedCompilerConfig>()
+		expectTypeOf<Omit<ResolvedCompilerConfig, 'cacheDir'>>().not.toExtend<ResolvedCompilerConfig>()
+		expectTypeOf<string>().not.toExtend<ResolvedCompilerConfig['jsonAsConst']>()
 	})
 
 	it('should validate the ConfigFactory type', () => {
