@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { FileReadError } from './errors.js'
+import { fileLanguage } from './fileLanguage.js'
 import { validateFiles } from './validateFiles.js'
 
 /**
@@ -15,15 +16,7 @@ export const readSourceFilesSync = (filePaths, language, logger) => {
 	const validatedPaths = validateFiles(filePaths, language, logger)
 	logger.debug(`Preparing to read ${validatedPaths.length} files`)
 
-	// Infer language from file extension when not explicitly provided.
-	const effectiveLanguage =
-		language ??
-		(() => {
-			const first = validatedPaths[0] ?? ''
-			const lastDot = first.lastIndexOf('.')
-			const ext = lastDot === -1 ? '' : first.slice(lastDot)
-			return ext === '.json' ? 'SolidityAST' : ext === '.yul' ? 'Yul' : 'Solidity'
-		})()
+	const effectiveLanguage = language ?? fileLanguage(validatedPaths)
 
 	/** @type {{[filePath: string]: string | import('../AstInput.js').AstInput}} */
 	const sources = {}

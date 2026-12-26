@@ -1,6 +1,7 @@
 import { createLogger } from '@tevm/logger'
 import { compileSourcesWithShadowInternal } from './compileSourcesWithShadow.js'
 import { defaults } from './internal/defaults.js'
+import { fileLanguage } from './internal/fileLanguage.js'
 import { getSolc } from './internal/getSolc.js'
 import { readSourceFiles } from './internal/readSourceFiles.js'
 import { validateBaseOptions } from './internal/validateBaseOptions.js'
@@ -50,7 +51,7 @@ export const compileFilesWithShadow = async (filePaths, shadow, options) => {
 	const sources = await readSourceFiles(filePaths, sourceLanguage, logger)
 	const validatedOptions = validateBaseOptions(
 		Object.values(sources),
-		{ ...baseOptions, language: sourceLanguage },
+		{ ...baseOptions, language: sourceLanguage ?? fileLanguage(filePaths) },
 		logger,
 	)
 	const solc = await getSolc(validatedOptions.solcVersion, logger)

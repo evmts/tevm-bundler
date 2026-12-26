@@ -7,6 +7,7 @@ import { extractContractsFromSolcOutput } from './compiler/extractContractsFromS
 import { compileContracts } from './compiler/internal/compileContracts.js'
 import { defaults } from './compiler/internal/defaults.js'
 import { SolcError } from './compiler/internal/errors.js'
+import { fileLanguage } from './compiler/internal/fileLanguage.js'
 import { getSolc } from './compiler/internal/getSolc.js'
 import { mergeOptions } from './compiler/internal/mergeOptions.js'
 import { readSourceFiles } from './compiler/internal/readSourceFiles.js'
@@ -175,7 +176,11 @@ export const createCompiler = (options) => {
 			requireSolcLoaded()
 			const mergedOptions = mergeOptions(options, compileOptions)
 			const sources = await readSourceFiles(files, mergedOptions?.language, logger)
-			const validatedOptions = validateBaseOptions(Object.values(sources), mergedOptions, logger)
+			const validatedOptions = validateBaseOptions(
+				Object.values(sources),
+				{ ...mergedOptions, language: mergedOptions.language ?? fileLanguage(files) },
+				logger,
+			)
 			const solc = await requireSolcLoadedAsync(validatedOptions.solcVersion)
 			return /** @type {any} */ (compileContracts(solc, /** @type {any} */ (sources), validatedOptions, logger))
 		},
@@ -184,7 +189,11 @@ export const createCompiler = (options) => {
 			requireSolcLoaded()
 			const mergedOptions = mergeOptions(options, compileOptions)
 			const sources = readSourceFilesSync(files, mergedOptions?.language, logger)
-			const validatedOptions = validateBaseOptions(Object.values(sources), mergedOptions, logger)
+			const validatedOptions = validateBaseOptions(
+				Object.values(sources),
+				{ ...mergedOptions, language: mergedOptions.language ?? fileLanguage(files) },
+				logger,
+			)
 			const solc = requireSolcLoadedSync(validatedOptions.solcVersion)
 			return /** @type {any} */ (compileContracts(solc, /** @type {any} */ (sources), validatedOptions, logger))
 		},
@@ -196,7 +205,7 @@ export const createCompiler = (options) => {
 			const sources = await readSourceFiles(filePaths, sourceLanguage, logger)
 			const validatedOptions = validateBaseOptions(
 				/** @type {any} */ (Object.values(sources)),
-				{ ...mergeOptions(options, baseOptions), language: sourceLanguage },
+				{ ...mergeOptions(options, baseOptions), language: sourceLanguage ?? fileLanguage(filePaths) },
 				logger,
 			)
 			const solc = await requireSolcLoadedAsync(validatedOptions.solcVersion)
@@ -219,7 +228,7 @@ export const createCompiler = (options) => {
 			const sources = readSourceFilesSync(filePaths, sourceLanguage, logger)
 			const validatedOptions = validateBaseOptions(
 				/** @type {any} */ (Object.values(sources)),
-				{ ...mergeOptions(options, baseOptions), language: sourceLanguage },
+				{ ...mergeOptions(options, baseOptions), language: sourceLanguage ?? fileLanguage(filePaths) },
 				logger,
 			)
 			const solc = requireSolcLoadedSync(validatedOptions.solcVersion)

@@ -1,4 +1,5 @@
 import { FileValidationError } from './errors.js'
+import { fileLanguage } from './fileLanguage.js'
 
 /**
  * Validate file paths and ensure they match the language requirements
@@ -105,7 +106,7 @@ export const validateFiles = (filePaths, language, logger) => {
 			throw err
 		}
 		logger.debug(
-			`Validated ${filePaths.length} files with extension '${extension}'; language will be set to ${extension === '.json' ? 'SolidityAST' : extension === '.yul' ? 'Yul' : 'Solidity'}`,
+			`Validated ${filePaths.length} files with extension '${extension}'; language will be set to ${fileLanguage(filePaths)}`,
 		)
 	}
 

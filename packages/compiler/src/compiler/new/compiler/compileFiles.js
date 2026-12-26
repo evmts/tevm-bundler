@@ -1,6 +1,7 @@
 import { createLogger } from '@tevm/logger'
 import { compileContracts } from './internal/compileContracts.js'
 import { defaults } from './internal/defaults.js'
+import { fileLanguage } from './internal/fileLanguage.js'
 import { getSolc } from './internal/getSolc.js'
 import { readSourceFiles } from './internal/readSourceFiles.js'
 import { validateBaseOptions } from './internal/validateBaseOptions.js'
@@ -40,7 +41,7 @@ export const compileFiles = async (filePaths, options) => {
 	const validatedOptions = validateBaseOptions(
 		// We can simply aggregate the sources regardless of path as this will be used for validating the solc version for compiling the entire set
 		Object.values(sources),
-		options,
+		{ ...options, language: options?.language ?? fileLanguage(filePaths) },
 		logger,
 	)
 	const solc = await getSolc(validatedOptions.solcVersion, logger)
