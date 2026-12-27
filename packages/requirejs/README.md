@@ -6,7 +6,7 @@ in Node during development or a build.
 
 ## Register a named loader
 
-[Build this workspace](../../README.md#development) in `../tevm-bundler`
+[Build this workspace](https://github.com/evmts/tevm-bundler/blob/main/README.md#development) in `../tevm-bundler`
 next to your project. In the project root, install RequireJS and the
 contract runtime and link the loader.
 
@@ -51,6 +51,13 @@ Run `node main.cjs` in the project root. It should print `Counter count`.
 The callback receives a module containing each contract by name. Destructure
 `Counter` before accessing its ABI or read helpers.
 
+## Compiler selection
+
+Omit `solc` or use `requirejsPluginTevm({ solc: '0.8.39' })` to use this
+version's bundled compiler. A different supported version needs network
+access on first use. Each loader instance shares initialization across
+concurrent requests and retries on the next load if initialization fails.
+
 ## Troubleshooting
 
 - If RequireJS tries to load `tevm-sol.js`, make sure the named loader is
@@ -61,4 +68,4 @@ The callback receives a module containing each contract by name. Destructure
 - The plugin requests bytecode only for `.s.sol` files. Rename the file and
   update the resource ID together if you need deployment bytecode.
 
-[Loader implementation](./src/requirejsPluginTevm.js) · [MIT license](./LICENSE)
+[Loader implementation](https://github.com/evmts/tevm-bundler/blob/main/packages/requirejs/src/requirejsPluginTevm.js) · [MIT license](./LICENSE)
