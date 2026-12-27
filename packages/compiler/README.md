@@ -34,6 +34,9 @@ console.log(compilationResult.contract.Counter.abi[0].name)
   a compiler instance.
 - `resolveArtifacts` and `resolveArtifactsSync` use the project's remappings and
   return the module graph and artifacts for [code generation](../runtime/README.md).
+  An entry file that defines no contracts returns empty `artifacts`. AST requests
+  include source maps. If generating those maps hits the Solidity stack limit
+  and bytecode is optional, compilation retries without the maps.
 
 By default, compilation errors can leave the contract map empty. Inspect
 `result.errors` for entries with severity `error` or enable the option above.

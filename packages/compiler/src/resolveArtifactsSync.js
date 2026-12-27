@@ -5,11 +5,12 @@ import { compileContractSync } from './compiler/compileContractsSync.js'
  *
  * This exists for callers that cannot await — the TypeScript language service
  * plugin and the Bun plugin both have to answer module resolution synchronously.
- * Prefer the async version everywhere else.
+ * Prefer the async version everywhere else. A valid file that defines no
+ * contracts resolves with empty `artifacts`.
  *
  * @type {import('./types.js').ResolveArtifactsSync}
  * @throws {Error} `'Not a solidity file'` if `solFile` does not end in `.sol`
- * @throws {Error} `'Compilation failed'` if solc produced no artifacts. Solc's own
+ * @throws {Error} `'Compilation failed'` if solc reports an error. Solc's own
  *   diagnostics are reported through `logger.error` before this is thrown.
  * @example
  * ```javascript

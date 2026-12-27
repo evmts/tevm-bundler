@@ -1,9 +1,8 @@
 import { moduleFactory } from '@tevm/resolutions'
-import { solcCompile } from '@tevm/solc'
 import { Effect } from 'effect'
 import { runPromise } from 'effect/Effect'
 import { formatPath, invariant, resolveEffect } from '../utils/index.js'
-import { createSolcInput } from './createSolcInput.js'
+import { compileEntry } from './createSolcInput.js'
 
 /**
  * Resolve a Solidity entry through the same file adapter used by compilation.
@@ -88,11 +87,7 @@ export const compileContract = async (filePath, basedir, config, includeAst, inc
 		}),
 	)
 
-	const input = createSolcInput(sources, includeAst, includeBytecode)
-	/**
-	 * @type {import('@tevm/solc').SolcOutput}
-	 */
-	const output = solcCompile(solc, input)
+	const { input, output } = compileEntry(solc, sources, includeAst, includeBytecode)
 
 	const diagnostics = output?.errors ?? []
 	const warnings = diagnostics.filter(({ severity }) => severity === 'warning')
@@ -104,18 +99,21 @@ export const compileContract = async (filePath, basedir, config, includeAst, inc
 		throw new Error('Compilation failed')
 	}
 	if (warnings.length) {
-		logger.warn(/** @type {any} */ (warnings))
 		logger.warn('Compilation warnings:')
+		logger.warn(/** @type {any} */ (warnings))
 	}
+
+	// Contract-free files still appear in sources. A missing entry in both maps is an invalid result.
+	const artifacts = output.contracts?.[entryModule.id] ?? (output.sources?.[entryModule.id] ? {} : undefined)
 
 	if (includeAst) {
 		const asts = Object.fromEntries(
-			Object.entries(output.sources).map(([id, source]) => {
+			Object.entries(output.sources ?? {}).map(([id, source]) => {
 				return [id, source.ast]
 			}),
 		)
 		return {
-			artifacts: output.contracts?.[entryModule.id],
+			artifacts,
 			modules: /** @type {any} */ (modules),
 			asts: /** @type {any} */ (asts),
 			solcInput: input,
@@ -123,7 +121,7 @@ export const compileContract = async (filePath, basedir, config, includeAst, inc
 		}
 	}
 	return {
-		artifacts: output.contracts?.[entryModule.id],
+		artifacts,
 		modules: /** @type {any} */ (modules),
 		asts: /** @type {any} */ (undefined),
 		solcInput: input,

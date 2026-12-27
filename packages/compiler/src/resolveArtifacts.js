@@ -8,9 +8,11 @@ import { compileContract } from './compiler/compileContracts.js'
  * true for `.s.sol` files and false for plain `.sol`, because most application
  * code only needs the ABI.
  *
+ * A valid file that defines no contracts resolves with empty `artifacts`.
+ *
  * @type {import('./types.js').ResolveArtifacts}
  * @throws {Error} `'Not a solidity file'` if `solFile` does not end in `.sol`
- * @throws {Error} `'Compilation failed'` if solc produced no artifacts. Solc's own
+ * @throws {Error} `'Compilation failed'` if solc reports an error. Solc's own
  *   diagnostics are reported through `logger.error` before this is thrown.
  * @example
  * ```javascript

@@ -1,10 +1,9 @@
 import { moduleFactory } from '@tevm/resolutions'
-import { solcCompile } from '@tevm/solc'
 import { runSync } from 'effect/Effect'
 import resolve from 'resolve'
 import { formatPath } from '../utils/formatPath.js'
 import { invariant } from '../utils/invariant.js'
-import { createSolcInput } from './createSolcInput.js'
+import { compileEntry } from './createSolcInput.js'
 
 /**
  * Resolve a Solidity entry through the same file adapter used by compilation.
@@ -17,7 +16,7 @@ export const resolveEntryPathSync = (filePath, basedir, fao) =>
 		resolve.sync(filePath, {
 			basedir,
 			readFileSync: (file) => fao.readFileSync(file, 'utf8'),
-			isFile: fao.existsSync,
+			isFile: (file) => fao.existsSync(file),
 		}),
 	)
 
@@ -85,11 +84,7 @@ export function compileContractSync(filePath, basedir, config, includeAst, inclu
 		}),
 	)
 
-	const solcInput = createSolcInput(sources, includeAst, includeBytecode)
-	/**
-	 * @type {import('@tevm/solc').SolcOutput}
-	 */
-	const solcOutput = solcCompile(solc, solcInput)
+	const { input: solcInput, output: solcOutput } = compileEntry(solc, sources, includeAst, includeBytecode)
 
 	const diagnostics = solcOutput?.errors ?? []
 	const warnings = diagnostics.filter(({ severity }) => severity === 'warning')
@@ -103,14 +98,17 @@ export function compileContractSync(filePath, basedir, config, includeAst, inclu
 		logger.warn('Compilation warnings:', /** @type {any}*/ (warnings))
 	}
 
+	// Contract-free files still appear in sources. A missing entry in both maps is an invalid result.
+	const artifacts = solcOutput.contracts?.[entryModule.id] ?? (solcOutput.sources?.[entryModule.id] ? {} : undefined)
+
 	if (includeAst) {
 		const asts = Object.fromEntries(
-			Object.entries(solcOutput.sources).map(([id, source]) => {
+			Object.entries(solcOutput.sources ?? {}).map(([id, source]) => {
 				return [id, source.ast]
 			}),
 		)
 		return {
-			artifacts: solcOutput.contracts?.[entryModule.id],
+			artifacts,
 			modules,
 			asts,
 			solcInput,
@@ -118,7 +116,7 @@ export function compileContractSync(filePath, basedir, config, includeAst, inclu
 		}
 	}
 	return {
-		artifacts: solcOutput.contracts?.[entryModule.id],
+		artifacts,
 		modules,
 		asts: undefined,
 		solcInput: solcInput,
