@@ -50,3 +50,42 @@ else if (args[0] === 'publish') {
 		])
 	}
 })
+
+const nativeTargets = {
+	'aarch64-apple-darwin': 'darwin-arm64',
+	'x86_64-apple-darwin': 'darwin-x64',
+	'x86_64-unknown-freebsd': 'freebsd-x64',
+	'armv7-unknown-linux-gnueabihf': 'linux-arm-gnueabihf',
+	'aarch64-unknown-linux-gnu': 'linux-arm64-gnu',
+	'aarch64-unknown-linux-musl': 'linux-arm64-musl',
+	'x86_64-unknown-linux-gnu': 'linux-x64-gnu',
+	'x86_64-unknown-linux-musl': 'linux-x64-musl',
+	'aarch64-pc-windows-msvc': 'win32-arm64-msvc',
+	'i686-pc-windows-msvc': 'win32-ia32-msvc',
+	'x86_64-pc-windows-msvc': 'win32-x64-msvc',
+}
+
+for (const name of ['resolutions-rs', 'runtime-rs']) {
+	const root = new URL(`../packages/${name}/`, import.meta.url)
+	const { napi } = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'))
+
+	test(`${name} declares every packaged native target exactly once`, () => {
+		assert.deepEqual(napi.targets.toSorted(), Object.keys(nativeTargets).sort())
+	})
+
+	for (const platform of Object.values(nativeTargets)) {
+		test(`${name} publishes the correct binary and selectors for ${platform}`, () => {
+			const manifest = new URL(`npm/${platform}/package.json`, root)
+			const pkg = JSON.parse(readFileSync(manifest, 'utf8'))
+			const [os, cpu, abi] = platform.split('-')
+			const binary = `${napi.binaryName}.${platform}.node`
+			assert.equal(pkg.name, `${napi.packageName}-${platform}`)
+			assert.deepEqual(pkg.os, [os])
+			assert.deepEqual(pkg.cpu, [cpu])
+			if (abi === 'gnu') assert.deepEqual(pkg.libc, ['glibc'])
+			if (abi === 'musl') assert.deepEqual(pkg.libc, ['musl'])
+			assert.equal(pkg.main, binary)
+			assert.deepEqual(pkg.files, [binary])
+		})
+	}
+}
