@@ -3,6 +3,7 @@ import * as path from 'node:path'
 import { catchTag, die, fail, flatMap, logDebug, succeed, tap, try as tryEffect } from 'effect/Effect'
 import { validateUserConfig } from '../config/validateUserConfig.js'
 import { parseRemappings } from '../remappings/parseRemappings.js'
+import { isMissingFile } from './loadJsonConfig.js'
 
 /**
  * TypeError thrown when the user provided remappings is not properly formatted
@@ -26,26 +27,18 @@ export class InvalidRemappingsError extends TypeError {
  */
 
 /**
- * Synchronously loads a Tevm config from the given path
+ * Reads and validates remappings.txt in a project directory.
  * @param {string} configFilePath
- * @returns {import("effect/Effect").Effect<import('../types.js').CompilerConfig, LoadRemappingsError, never>} the contents of the tsconfig.json file
+ * @returns {import("effect/Effect").Effect<import('../types.js').CompilerConfig, LoadRemappingsError, never>} the configured remappings, if present
  * @internal
  */
 export const loadRemappings = (configFilePath) => {
 	const remappingsPath = path.join(configFilePath, 'remappings.txt')
-	/**
-	 * @param {string} configPath
-	 */
-	const readConfig = (configPath) =>
-		tryEffect({
-			try: () => readFileSync(configPath, 'utf8'),
-			catch: () => new InvalidRemappingsError('No remapping file exists'),
-		})
-	return readConfig(remappingsPath).pipe(
-		// if remappings doesn't exist that's fine just return nothing
-		catchTag('InvalidRemappingsError', () => {
-			return succeed('')
-		}),
+	return tryEffect({
+		try: () => readFileSync(remappingsPath, 'utf8'),
+		catch: (cause) => new InvalidRemappingsError(`Failed to read ${remappingsPath}`, { cause }),
+	}).pipe(
+		catchTag('InvalidRemappingsError', (error) => (isMissingFile(error.cause) ? succeed('') : fail(error))),
 		flatMap((remappings) => {
 			// remappings.txt may use LF, CRLF or lone CR line endings
 			const parsed = parseRemappings(remappings.split(/\r\n|\r|\n/), configFilePath)

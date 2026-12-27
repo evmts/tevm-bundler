@@ -8,9 +8,9 @@
 
 > **defineConfig**(`configFactory`): `object`
 
-Defined in: [bundler-packages/config/src/defineConfig.js:48](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/config/src/defineConfig.js#L48)
+Defined in: [defineConfig.js:48](https://github.com/evmts/tevm-bundler/blob/main/packages/config/src/defineConfig.js#L48)
 
-Typesafe way to create an Tevm CompilerConfig
+Creates a typed Tevm configuration from a factory.
 
 ## Parameters
 
@@ -39,12 +39,12 @@ Typesafe way to create an Tevm CompilerConfig
 ## Example
 
 ```ts
-import { defineConfig } from '@tevm/ts-plugin'
+import { defineConfig } from '@tevm/config'
 
 export default defineConfig(() => ({
-	lib: ['lib'],
+	libs: ['lib'],
 	remappings: {
 	  'foo': 'foo/bar'
 	}
-})
+}))
 ```

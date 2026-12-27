@@ -1,10 +1,20 @@
+import { readFileSync } from 'node:fs'
 import { Effect } from 'effect'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 
-// Import the types for testing
+import { defaultConfig } from './index.js'
 import type { CompilerConfig, ConfigFactory, DefineConfig, ResolvedCompilerConfig } from './types.js'
 
 describe('Types', () => {
+	it('documents every config option and both jsonAsConst forms in the schema', () => {
+		const schema = JSON.parse(readFileSync(new URL('../schemas/tevm.json', import.meta.url), 'utf8'))
+		expect(Object.keys(schema.properties).sort()).toEqual(Object.keys(defaultConfig).sort())
+		expect(schema.properties.jsonAsConst.oneOf).toEqual([
+			{ type: 'string' },
+			{ type: 'array', items: { type: 'string' } },
+		])
+	})
+
 	it('should validate CompilerConfig structure', () => {
 		// Create a valid CompilerConfig object
 		const config: CompilerConfig = {

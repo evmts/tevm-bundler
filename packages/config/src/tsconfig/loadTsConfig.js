@@ -3,6 +3,7 @@ import * as path from 'node:path'
 import {
 	decodeUnknownEither,
 	optional,
+	optionalWith,
 	Record,
 	Array as SArray,
 	String as SString,
@@ -57,16 +58,19 @@ export class InvalidTsConfigError extends TypeError {
  * @internal
  */
 const STsConfig = Struct({
-	compilerOptions: Struct({
-		baseUrl: optional(SString),
-		plugins: optional(
-			SArray(
-				// Keep the options next to `name`. `getTevmConfigFromTsConfig` validates those of `@tevm/ts-plugin`.
-				Struct({ name: SString }, Record({ key: SString, value: Unknown })),
+	compilerOptions: optionalWith(
+		Struct({
+			baseUrl: optional(SString),
+			plugins: optional(
+				SArray(
+					// Keep the options next to `name`. `getTevmConfigFromTsConfig` validates those of `@tevm/ts-plugin`.
+					Struct({ name: SString }, Record({ key: SString, value: Unknown })),
+				),
 			),
-		),
-		paths: optional(Record({ key: SString, value: SArray(SString) })),
-	}),
+			paths: optional(Record({ key: SString, value: SArray(SString) })),
+		}),
+		{ default: () => ({}) },
+	),
 })
 
 /**
@@ -91,17 +95,6 @@ export const loadTsConfig = (configFilePath) => {
 		}).pipe(
 			// parse the json
 			flatMap(parseJson),
-			// parse the tsconfig without plugins
-			flatMap((unvalidatedConfig) => {
-				const res = decodeUnknownEither(STsConfig)(unvalidatedConfig, {
-					errors: 'all',
-					onExcessProperty: 'ignore',
-				})
-				return match(res, {
-					onLeft: (left) => fail(new InvalidTsConfigError({ cause: left })),
-					onRight: (right) => succeed(right),
-				})
-			}),
 			flatMap((unvalidatedConfig) => {
 				const res = decodeUnknownEither(STsConfig)(unvalidatedConfig, {
 					errors: 'all',

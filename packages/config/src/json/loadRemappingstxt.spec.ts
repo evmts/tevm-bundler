@@ -57,7 +57,7 @@ describe('loadRemappings', () => {
 
 	it('should return empty object when remappings file does not exist', async () => {
 		vi.mocked(fs.readFileSync).mockImplementationOnce(() => {
-			throw new Error('ENOENT')
+			throw Object.assign(new Error('missing file'), { code: 'ENOENT' })
 		})
 
 		const result = await runPromise(loadRemappings('/path/to/config'))

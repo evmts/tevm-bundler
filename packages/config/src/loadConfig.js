@@ -39,17 +39,16 @@ ${underlyingError.message}`,
 }
 
 /**
- * Loads an Tevm config from the given path
- * @param {string} configFilePath
+ * Loads the Tevm configuration from a project directory.
+ * @param {string} configFilePath Project directory
  * @returns {import("effect/Effect").Effect<import("./types.js").ResolvedCompilerConfig, LoadConfigError, never>}
  * @example
  * ```ts
- * import {tap} from 'effect/Effect'
- * import {loadConfig} from '@tevm/config'
+ * import { runPromise } from 'effect/Effect'
+ * import { loadConfig } from '@tevm/config'
  *
- * runPromise(loadConfig('./tsconfig.json')).pipe(
- *   tap(config => console.log(config))
- * )
+ * const config = await runPromise(loadConfig('.'))
+ * console.log(config)
  * ```
  */
 export const loadConfig = (configFilePath) => {

@@ -8,15 +8,15 @@
 
 > **loadConfig**(`configFilePath`): `Effect`\<[`ResolvedCompilerConfig`](../../types/type-aliases/ResolvedCompilerConfig.md), [`LoadConfigError`](../classes/LoadConfigError.md), `never`\>
 
-Defined in: [bundler-packages/config/src/loadConfig.js:55](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/config/src/loadConfig.js#L55)
+Defined in: [loadConfig.js:54](https://github.com/evmts/tevm-bundler/blob/main/packages/config/src/loadConfig.js#L54)
 
-Loads an Tevm config from the given path
+Loads the Tevm configuration from a project directory.
 
 ## Parameters
 
 | Parameter | Type | Description |
 | ------ | ------ | ------ |
-| `configFilePath` | `string` | - |
+| `configFilePath` | `string` | Project directory |
 
 ## Returns
 
@@ -25,10 +25,9 @@ Loads an Tevm config from the given path
 ## Example
 
 ```ts
-import {tap} from 'effect/Effect'
-import {loadConfig} from '@tevm/config'
+import { runPromise } from 'effect/Effect'
+import { loadConfig } from '@tevm/config'
 
-runPromise(loadConfig('./tsconfig.json')).pipe(
-  tap(config => console.log(config))
-)
+const config = await runPromise(loadConfig('.'))
+console.log(config)
 ```

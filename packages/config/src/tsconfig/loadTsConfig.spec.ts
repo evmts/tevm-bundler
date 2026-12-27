@@ -166,7 +166,7 @@ describe(loadTsConfig.name, () => {
 
 	it('should throw InvalidTsConfigError for invalid tsconfig structure', () => {
 		// Mock readFileSync to return invalid config structure
-		vi.mocked(readFileSync).mockReturnValue('{"notValidTsConfig": true}')
+		vi.mocked(readFileSync).mockReturnValue('{"compilerOptions": true}')
 
 		// Expect the function to throw with message containing "Invalid tsconfig"
 		expect(() => runSync(loadTsConfig('/mock/path'))).toThrowError(/Invalid tsconfig/)

@@ -1,22 +1,23 @@
 ## Contributing to @tevm/config
 
-Tevm config is an effect based library that both defines configs and loads configs.
-
-- [loadConfig](./src/loadConfig.js) is used mostly by tevm internally to load user configs from a tsconfig
+[loadConfig](./src/loadConfig.js) reads a project directory. Run this example from the directory containing your `tevm.config.json`.
 
 ```typescript
-import {loadConfig} from `@tevm/config`
-loadConfig('./path/to/my/config')
+import { runPromise } from 'effect/Effect'
+import { loadConfig } from '@tevm/config'
 
+const config = await runPromise(loadConfig('.'))
+console.log(config)
 ```
 
-- [defineConfig](./src/defineConfig.js) is how a users define a config in a tevm.config.ts file. In future version loadConfig will prefer loading this type of file
+[defineConfig](./src/defineConfig.js) accepts a factory for programmatic configuration.
 
 ```typescript
-import {defineConfig} from `@tevm/config`
-defineConfig({
+import { defineConfig } from '@tevm/config'
+
+export default defineConfig(() => ({
   libs: ['path/to/my/lib']
-})
+}))
 ```
 
 ## Installing node modules
@@ -232,26 +233,7 @@ To import a type use the same import syntax used here. Generally types are impor
 
 ## Examples and descriptions
 
-Since documentation is generated from jsdoc it is recomended to add jsdoc documentation to all functions. Here is an example of what a function may look like.
-
-
-```typescript
-/**
- * Loads an Tevm config from the given path
- * @param {string} configFilePath
- * @returns {import("effect/Effect").Effect<never, LoadConfigError, import("./types.js").ResolvedCompilerConfig>}
- * @example
- * import {tap} from 'effect/Effect'
- * import {loadConfig} from '@tevm/config'
- *
- * runPromise(loadConfig('./tsconfig.json')).pipe(
- *   tap(config => console.log(config))
- * )
- */
-export const loadConfig = (configFilePath) => {
-  ...
-}
-```
+TypeDoc generates the API documentation from JSDoc. Include an executable example with each public function. See [loadConfig](./src/loadConfig.js).
 
 ## Generated docs
 

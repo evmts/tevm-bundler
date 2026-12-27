@@ -80,14 +80,12 @@ export type ResolvedCompilerConfig = {
 export type DefineConfigErrorType = ValidateUserConfigError | LoadFoundryConfigError
 
 /**
- * Creates an Tevm config
- * Takes a user provided configFactory
+ * Creates a typed Tevm configuration from a factory.
  * @example
- * import { defineConfig } from 'tevm/config'
- * export default defineConfig({
- * 	foundryProject: true,
- * 		libs: ['libs/contracts'],
- *	})
+ * import { defineConfig } from '@tevm/config'
+ * export default defineConfig(() => ({
+ *   libs: ['libs/contracts'],
+ * }))
  */
 export type DefineConfig = (configFactory: ConfigFactory) => {
 	configFn: (configFilePath: string) => Effect<ResolvedCompilerConfig, DefineConfigError, never>

@@ -39,10 +39,15 @@ export const getTevmConfigFromTsConfig = (tsConfig, configPath) => {
 	const configDir = path.resolve(configPath)
 	const baseDir = baseUrl ? path.resolve(configDir, baseUrl) : configDir
 	const pathRemappings = Object.fromEntries(
-		Object.entries(paths ?? {}).map(([key, value]) => [
-			key.replace(/\/\*$/, '/'),
-			value?.[0] ? `${path.resolve(baseDir, value[0].replace(/\/\*$/, '')).replace(/\\/g, '/')}/` : '',
-		]),
+		Object.entries(paths ?? {}).map(([key, targets]) => {
+			const prefix = key.replace(/\/\*$/, '/')
+			const target = targets?.[0]
+			if (!target) return [prefix, '']
+			const targetPath = target === '*' ? '.' : target.replace(/\/\*$/, '/')
+			const resolved = path.resolve(baseDir, targetPath).replace(/\\/g, '/')
+			const isDirectory = prefix.endsWith('/') || targetPath.endsWith('/')
+			return [prefix, isDirectory && !resolved.endsWith('/') ? `${resolved}/` : resolved]
+		}),
 	)
 	// The entry may have keys that are not tevm options, such as `project` in the ts-plugin README. Drop them instead of failing.
 	return validateUserConfig(() => plugin, 'ignore').pipe(

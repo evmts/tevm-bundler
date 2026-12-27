@@ -31,18 +31,18 @@ ${underlyingError.message}`,
 }
 
 /**
- * Typesafe way to create an Tevm CompilerConfig
+ * Creates a typed Tevm configuration from a factory.
  * @type {import("./types.js").DefineConfig}
  * @example
  * ```ts
- * import { defineConfig } from '@tevm/ts-plugin'
+ * import { defineConfig } from '@tevm/config'
  *
  * export default defineConfig(() => ({
- * 	lib: ['lib'],
+ * 	libs: ['lib'],
  * 	remappings: {
  * 	  'foo': 'foo/bar'
  * 	}
- * })
+ * }))
  * ```
  */
 export const defineConfig = (configFactory) => ({

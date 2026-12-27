@@ -24,12 +24,15 @@ such as `"cacheDir": ".tevm"` and `"libs": ["lib"]` in `tevm.config.json`.
 ## Where settings come from
 
 1. The loader tries `tevm.config.json`, then `tevm.json` if the first file
-   cannot be read. A malformed configuration fails validation.
-2. If neither file can be read, the loader looks for an `@tevm/ts-plugin` entry
+   is missing. Unreadable or malformed files raise errors.
+2. If both files are missing, the loader looks for an `@tevm/ts-plugin` entry
    in `compilerOptions.plugins`. It reads `jsconfig.json` when present, otherwise
    `tsconfig.json`.
 3. Foundry settings apply when `foundryProject` is enabled. Entries in
-   `remappings.txt` override matching keys from either source.
+   `remappings.txt` override matching keys from either source. The file can
+   stand alone, even when the TypeScript project omits `compilerOptions`.
+   The file is optional. If Tevm cannot read it, check its permissions and
+   make sure it is a regular file.
 
 If loading fails, check that you passed the directory and that it contains one
 of these configurations. To bypass file discovery, use `defaultConfig` for the

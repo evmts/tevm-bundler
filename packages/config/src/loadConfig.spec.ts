@@ -144,6 +144,24 @@ describe('loadConfig with remappings.txt', () => {
 	)
 
 	const valid = '@utils/=vendor/utils/\n'
+	it.each([{ files: [], references: [{ path: './app' }] }, { extends: './tsconfig.base.json' }])(
+		'loads standalone remappings without compilerOptions in %j',
+		(tsconfig) => {
+			const project = createProject({ 'tsconfig.json': JSON.stringify(tsconfig), 'remappings.txt': valid })
+			expect(runSync(loadConfig(project)).remappings['@utils/']).toContain('vendor/utils/')
+		},
+	)
+
+	it('reports unreadable remappings even when a Tevm config exists', () => {
+		const project = createProject({ 'tevm.config.json': '{}' })
+		mkdirSync(join(project, 'remappings.txt'))
+		const error = runSync(flip(loadConfig(project)))
+		expect(error).toBeInstanceOf(LoadConfigError)
+		expect(error._tag).toBe('InvalidRemappingsError')
+		expect(error.message).toContain('remappings.txt')
+		expect(error.cause).toMatchObject({ code: 'EISDIR' })
+	})
+
 	const noPlugin = JSON.stringify({ compilerOptions: {} })
 	const badShape = JSON.stringify({ compilerOptions: { plugins: 'nope' } })
 

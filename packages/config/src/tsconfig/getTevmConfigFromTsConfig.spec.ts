@@ -109,6 +109,22 @@ describe(getTevmConfigFromTsConfig, () => {
 		})
 	})
 
+	it('resolves bare wildcard targets against baseUrl and preserves exact file aliases', () => {
+		const config = {
+			compilerOptions: {
+				baseUrl: './src',
+				paths: { '@/*': ['*'], '@token': ['./Token.sol'], 'lib/': ['./lib/'], '@dir': ['./dir/'] },
+				plugins: [{ name: '@tevm/ts-plugin' }],
+			},
+		}
+		expect(runSync(getTevmConfigFromTsConfig(config, '/project')).remappings).toEqual({
+			'@/': '/project/src/',
+			'@token': '/project/src/Token.sol',
+			'lib/': '/project/src/lib/',
+			'@dir': '/project/src/dir/',
+		})
+	})
+
 	it('should handle complex path mappings correctly', async () => {
 		const tevmConfig = {
 			name: '@tevm/ts-plugin',

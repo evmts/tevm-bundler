@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { Logger, LogLevel } from 'effect'
-import { catchAll, fail, flatMap, logError, provide, runSync, succeed } from 'effect/Effect'
+import { fail, matchEffect, provide, runSync, succeed } from 'effect/Effect'
 import { z } from 'zod'
 import { loadConfig } from '../src/loadConfig.js'
 
@@ -57,21 +57,10 @@ export const runFixture = (name: string) => {
 	runSync(
 		provide(
 			loadConfig(configDir).pipe(
-				flatMap((config) => {
-					if (expectedErrors.includes(validName)) {
-						return fail(config)
-					}
-					return succeed(config)
-				}),
-				catchAll((e) => {
-					if (expectedErrors.includes(validName)) {
-						return succeed(e)
-					}
-					return logError(
-						`error running ${validName} ${
-							expectedErrors.includes(validName) ? `should have errored but didn't` : 'error'
-						}. Try running the individual fixture with "bun fixture ${validName}"`,
-					).pipe(flatMap(() => fail(e)))
+				matchEffect({
+					onSuccess: () =>
+						expectedErrors.includes(validName) ? fail(new Error(`Expected ${validName} to fail`)) : succeed(undefined),
+					onFailure: (error) => (expectedErrors.includes(validName) ? succeed(undefined) : fail(error)),
 				}),
 				Logger.withMinimumLogLevel(LogLevel.Debug),
 			),

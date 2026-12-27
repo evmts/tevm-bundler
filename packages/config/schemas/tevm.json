@@ -4,6 +4,10 @@
 	"description": "Configuration of the solidity compiler. When resolved with defaults it is a ResolvedCompilerConfig.",
 	"type": "object",
 	"properties": {
+		"jsonAsConst": {
+			"description": "A glob or list of globs for ABI JSON files to resolve as const.",
+			"oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }]
+		},
 		"foundryProject": {
 			"description": "If set to true it will resolve forge remappings and libs. Set to 'path/to/forge/executable' to use a custom forge executable.",
 			"oneOf": [{ "type": "boolean" }, { "type": "string" }]
