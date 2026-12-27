@@ -20,6 +20,15 @@ the server. Configure your LSP client to launch `tevm-lsp --stdio`, or use
 waits for the client's initialization request. If `dist/index.js` is missing,
 run `pnpm run build` in this package.
 
+## Check contract types
+
+The server includes TypeScript and uses the project's `tsconfig.json` when
+present. Install `@tevm/contract` in the project so TypeScript can resolve
+the generated contract types. In a TypeScript file, import a named contract
+with `import { Counter } from './Counter.sol'`. Hover over `Counter` to see
+its type or use Go to Definition to open the contract declaration in Solidity.
+Source navigation currently covers contract names.
+
 ## Diagnose stale results
 
 The server searches upward from the Solidity file for the nearest project

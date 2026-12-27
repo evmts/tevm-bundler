@@ -1,4 +1,5 @@
 import type { LanguagePlugin } from '@volar/language-core'
+import ts from 'typescript/lib/tsserverlibrary.js'
 import { SolFile } from './SolFile.js'
 
 export const language: LanguagePlugin<any, SolFile> = {
@@ -14,5 +15,11 @@ export const language: LanguagePlugin<any, SolFile> = {
 	updateVirtualCode(_uri, solfile, snapshot) {
 		solfile.update(snapshot)
 		return solfile
+	},
+	typescript: {
+		extraFileExtensions: [{ extension: 'sol', isMixedContent: true, scriptKind: ts.ScriptKind.Deferred }],
+		getServiceScript(root) {
+			return { code: root, extension: '.ts', scriptKind: ts.ScriptKind.TS }
+		},
 	},
 }

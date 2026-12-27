@@ -5,7 +5,7 @@
 	"packages/bundler-cache/src/getCacheEntryDir.js::reservedFirstSegment": "7f0adc2db26a600b",
 	"packages/bundler-cache/src/getMetadataPath.js::getMetadataPath": "9b31af0973b85611",
 	"packages/lsp/src/hashText.ts::hashText": "2e4724e9946f1a38",
-	"packages/lsp/src/language.ts::language": "067c9fc7a1ee9bb8",
+	"packages/lsp/src/language.ts::language": "53508a3319754c99",
 	"packages/resolutions/src/moduleFactory.js::moduleFactory": "34a3d7c6b89f6151",
 	"packages/resolutions/src/utils/formatPath.js::formatPath": "3a117100c172cfa7",
 	"packages/resolutions/src/utils/isImportLocal.js::isImportLocal": "e8007bc14f03a443",

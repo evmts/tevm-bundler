@@ -22,6 +22,7 @@
 	"files": [
 		"bin/**/*.cjs",
 		"dist/**/*.js",
+		"!dist/**/*.spec.js",
 		"types/**/*.d.ts"
 	],
 	"bin": {
@@ -45,6 +46,7 @@
 		"@volar/language-service": "~2.4.34",
 		"effect": "3.22.6",
 		"solc": "0.8.39",
+		"typescript": "^6.0.3",
 		"volar-service-css": "0.0.72",
 		"volar-service-emmet": "0.0.72",
 		"volar-service-html": "0.0.72",
@@ -56,7 +58,6 @@
 		"tsup": "^9.0.0",
 		"typedoc": "^0.28.20",
 		"typedoc-plugin-markdown": "^4.14.1",
-		"typescript": "^6.0.3",
 		"vitest": "^4.1.12"
 	},
 	"publishConfig": {

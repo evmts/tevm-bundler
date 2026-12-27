@@ -66,6 +66,30 @@ describe('SolFile', () => {
 		expect(console.log).not.toHaveBeenCalledWith(expect.stringContaining('FailedToReadConfigError'))
 	})
 
+	it('maps only contract declarations, using editor offsets even after multibyte text', () => {
+		const source = `// 🌐 contract Zed {}
+${contract('Zed', 'open')}
+contract Alpha {}`
+		const file = open('src/Many.sol', source)
+		const generated = textOf(file)
+		expect(file.mappings).toHaveLength(2)
+		for (const name of ['Zed', 'Alpha']) {
+			expect(file.mappings).toContainEqual({
+				sourceOffsets: [source.lastIndexOf(name)],
+				generatedOffsets: [generated.indexOf(`export const ${name} `) + 'export const '.length],
+				lengths: [name.length],
+				data: { semantic: true, navigation: true },
+			})
+		}
+	})
+
+	it('maps the exported alias when the contract name is a TypeScript keyword', () => {
+		const source = contract('class', 'open')
+		const file = open('src/Reserved.sol', source)
+		expect(file.mappings[0]?.generatedOffsets).toEqual([textOf(file).indexOf(' as class }') + ' as '.length])
+		expect(file.mappings[0]?.sourceOffsets).toEqual([source.indexOf('class')])
+	})
+
 	it('keeps the last compiled view while an edit does not compile', () => {
 		write('tevm.config.json', '{}')
 		const text = contract('Counter', 'increment')
@@ -75,10 +99,12 @@ describe('SolFile', () => {
 
 		file.update(snapshot(text.replace('return 1;', 'return ')))
 		expect(textOf(file)).toBe(compiled)
+		expect(file.mappings).toEqual([])
 		expect(console.error).toHaveBeenCalledWith(expect.stringContaining('Counter.sol'), expect.any(Error))
 
 		file.update(snapshot(text.replace('increment', 'decrement')))
 		expect(textOf(file)).toContain('decrement')
+		expect(file.mappings).toHaveLength(1)
 	})
 
 	it('opens a contract with an invalid config and recovers once it is fixed', () => {
