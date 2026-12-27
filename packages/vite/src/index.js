@@ -1,32 +1,19 @@
 /**
  * @module @tevm/vite-plugin
  *
- * A module that provides a Vite plugin for enabling direct Solidity imports
- * in JavaScript and TypeScript. This plugin integrates with Vite to transform
- * imports of .sol files into JavaScript modules with fully typed Tevm Contract instances.
+ * Compile Solidity imports during Vite development and production builds.
+ * A contract named Counter becomes a named JavaScript export with an ABI
+ * and helpers for constructing calls.
  *
  * @example
  * ```javascript
- * // vite.config.js
+ * // vite.config.mjs
  * import { defineConfig } from 'vite'
  * import { vitePluginTevm } from '@tevm/vite-plugin'
  *
  * export default defineConfig({
  *   plugins: [vitePluginTevm()],
  * })
- * ```
- *
- * Once configured, you can import Solidity files directly in your application:
- * ```typescript
- * // src/App.tsx
- * import { Counter } from './contracts/Counter.sol'
- * import { createMemoryClient } from 'tevm'
- *
- * function App() {
- *   // Use the contract with full type safety
- *   const client = createMemoryClient()
- *   // ...
- * }
  * ```
  */
 

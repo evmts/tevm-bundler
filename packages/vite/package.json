@@ -2,7 +2,7 @@
 	"name": "@tevm/vite-plugin",
 	"version": "1.0.0",
 	"private": false,
-	"description": "A vite plugin for tevm",
+	"description": "Compile Solidity imports into Tevm contract modules with Vite",
 	"keywords": [
 		"vite",
 		"plugin",
@@ -63,9 +63,14 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
+		"@tevm/solc": "workspace:^",
 		"@tevm/unplugin": "workspace:^"
 	},
+	"peerDependencies": {
+		"vite": "^7.0.0 || ^8.0.0"
+	},
 	"devDependencies": {
+		"@tevm/contract": "^1.0.1",
 		"@tevm/tsconfig": "^1.0.0-next.142",
 		"@tevm/tsupconfig": "^1.0.0-next.148",
 		"vite": "^8.4.4"

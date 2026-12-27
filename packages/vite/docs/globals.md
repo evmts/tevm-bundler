@@ -7,26 +7,13 @@
 ## Example
 
 ```javascript
-// vite.config.js
+// vite.config.mjs
 import { defineConfig } from 'vite'
-import { vitePluginTevm } from '@tevm/vite'
+import { vitePluginTevm } from '@tevm/vite-plugin'
 
 export default defineConfig({
   plugins: [vitePluginTevm()],
 })
-```
-
-Once configured, you can import Solidity files directly in your application:
-```typescript
-// src/App.tsx
-import { Counter } from './contracts/Counter.sol'
-import { createMemoryClient } from 'tevm'
-
-function App() {
-  // Use the contract with full type safety
-  const client = createMemoryClient()
-  // ...
-}
 ```
 
 ## Variables

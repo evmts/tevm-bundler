@@ -6,17 +6,17 @@
 
 # Variable: vitePluginTevm
 
-> `const` **vitePluginTevm**: (`options?`) => `Plugin`
+> `const` **vitePluginTevm**: (`options?`) => `Plugin`\<`any`\>
 
-Defined in: [vite/src/vitePluginTevm.js:54](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/vite/src/vitePluginTevm.js#L54)
+Defined in: [vitePluginTevm.js:45](https://github.com/evmts/tevm-bundler/blob/main/packages/vite/src/vitePluginTevm.js#L45)
 
-Creates a Vite plugin for Tevm that enables direct Solidity imports in JavaScript
-and TypeScript code.
+Compile Solidity imports into named Tevm contract exports with Vite.
+Set `solc` to an exact supported release or omit it to use the bundled
+compiler. A `.sol` import provides the ABI. Use `.s.sol` for bytecode too.
 
-This plugin integrates with Vite to transform imports of .sol files into JavaScript
-modules that export Tevm Contract instances. These instances include the contract's ABI,
-bytecode, and type information, allowing you to interact with Ethereum smart contracts
-in a type-safe way directly in your Vite-powered applications.
+During development, Vite invalidates a Solidity module when its source
+changes. Whether hot module replacement (HMR) updates the page in place
+depends on how the importing application accepts updates.
 
 ## Parameters
 
@@ -27,53 +27,36 @@ in a type-safe way directly in your Vite-powered applications.
 
 ## Returns
 
-`Plugin`
-
-A Vite plugin that handles Solidity imports
+`Plugin`\<`any`\>
 
 ## Examples
 
-```ts
-// Basic Configuration - Add the plugin to your Vite configuration
-// vite.config.js
+```javascript
+// vite.config.mjs
 import { defineConfig } from 'vite'
-import { vitePluginTevm } from '@tevm/vite'
+import { vitePluginTevm } from '@tevm/vite-plugin'
 
 export default defineConfig({
-  plugins: [vitePluginTevm()],
+  plugins: [vitePluginTevm({ solc: '0.8.39' })],
 })
 ```
 
-```ts
-// TypeScript Configuration - For full TypeScript support
-// Add to tsconfig.json:
-// {
-//   "compilerOptions": {
-//     "plugins": [{ "name": "tevm/ts-plugin" }]
-//   }
-// }
+For editor support, install the TypeScript plugin and add it to `tsconfig.json`.
+```json
+{
+  "compilerOptions": {
+    "plugins": [{ "name": "@tevm/ts-plugin" }]
+  }
+}
 ```
 
-```ts
-// How Solidity imports work - Generated module example
-import { createContract } from '@tevm/contract'
+Import the contract by its Solidity name.
+```javascript
+import { Counter } from './Counter.sol'
 
-export const ERC20 = createContract({
-  name: 'ERC20',
-  humanReadableAbi: [
-    'function name() view returns (string)',
-    'function symbol() view returns (string)',
-    // other functions...
-  ],
-  bytecode: '0x...',
-  deployedBytecode: '0x...',
-})
-
-The plugin supports Vite's HMR, so when you edit your Solidity files, your
-application will update without a full reload if possible.
+console.log(Counter.read.count().functionName)
 ```
 
 ## See
 
- - [Tevm Solidity Import Documentation](https://tevm.sh/learn/solidity-imports)
- - [Vite Plugin API](https://vitejs.dev/guide/api-plugin.html)
+[Vite Plugin API](https://vite.dev/guide/api-plugin.html)

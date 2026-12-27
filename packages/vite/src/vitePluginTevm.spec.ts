@@ -1,7 +1,8 @@
+import { mkdirSync, mkdtempDisposableSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { build, type Rollup } from 'vite'
-import { describe, expect, it } from 'vitest'
+import { build, createServer, type Rollup } from 'vite'
+import { describe, expect, it, vi } from 'vitest'
 import { vitePluginTevm } from './index.js'
 
 const fixtureDirectory = fileURLToPath(new URL('./fixtures', import.meta.url))
@@ -29,6 +30,40 @@ describe('vitePluginTevm', () => {
 		expect(code).toContain('increment')
 		expect(code).toContain('number')
 		expect(code).toMatch(/bytecode:\s*"0x[0-9a-f]+"/)
+	}, 30_000)
+
+	it('refreshes a development transform after a Solidity change', async () => {
+		const temp = path.resolve(fixtureDirectory, '../../tmp')
+		mkdirSync(temp, { recursive: true })
+		using project = mkdtempDisposableSync(path.join(temp, 'vite-dev-'))
+		const source = path.join(project.path, 'Counter.sol')
+		const write = (name: string) =>
+			writeFileSync(
+				source,
+				`// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20; contract Counter { uint public ${name}; }`,
+			)
+		write('count')
+		const server = await createServer({
+			root: project.path,
+			appType: 'custom',
+			configFile: false,
+			logLevel: 'silent',
+			plugins: [vitePluginTevm({ solc: '0.8.39' })],
+			server: { middlewareMode: true, hmr: false, ws: false, watch: null },
+			optimizeDeps: { noDiscovery: true, include: [] },
+		})
+		try {
+			expect(server.httpServer).toBeNull()
+			const transform = async () => (await server.transformRequest('/Counter.sol'))?.code
+			expect(await transform()).toContain('function count()')
+			write('balance')
+			// Exercise Vite's file-change handler without depending on OS watcher timing.
+			server.watcher.emit('change', source)
+			await vi.waitFor(async () => expect(await transform()).toContain('function balance()'))
+			expect(await transform()).not.toContain('function count()')
+		} finally {
+			await server.close()
+		}
 	}, 30_000)
 
 	it('bundles a generated .sol.ts sidecar instead of parsing the Solidity source', async () => {

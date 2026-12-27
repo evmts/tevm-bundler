@@ -3,9 +3,9 @@
 Import a Solidity contract by name from a Vite app. The plugin compiles the
 source during development and production builds. Foundry is optional.
 
-## Try it in a Vite app
+## Try it in a Vite 7 or 8 app
 
-For the code on this branch, [build the workspace](../../README.md#development)
+For the code on this branch, [build the workspace](https://github.com/evmts/tevm-bundler/blob/main/README.md#development)
 in `../tevm-bundler` next to your app. Run these commands in the app root.
 
 ```sh
@@ -52,4 +52,4 @@ import, use `Counter.sol` and inspect `Counter.abi` instead.
 If importing the contract returns a string, remove any `?raw` suffix from the
 import. The plugin looks for an ID ending in `.sol`.
 
-[Plugin options](./docs/variables/vitePluginTevm.md) · [MIT license](./LICENSE)
+[Plugin options](https://github.com/evmts/tevm-bundler/blob/main/packages/vite/docs/variables/vitePluginTevm.md) · [MIT license](./LICENSE)
