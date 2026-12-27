@@ -36,7 +36,8 @@ import { needsExportAlias } from './needsExportAlias.js'
  */
 export const planContractBindings = (contractNames, localPrefixes) => {
 	const exportsArtifacts = !contractNames.includes('artifacts')
-	const taken = new Set(['createContract', 'Contract'])
+	// A prefixed local such as _dirname's __dirname must not redeclare a Node wrapper parameter.
+	const taken = new Set(['createContract', 'Contract', '__filename', '__dirname'])
 	if (exportsArtifacts) taken.add('artifacts')
 	for (const name of contractNames) {
 		if (!needsExportAlias(name)) taken.add(name)

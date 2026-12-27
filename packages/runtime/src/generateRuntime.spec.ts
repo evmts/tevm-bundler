@@ -33,6 +33,21 @@ describe('generateRuntime', () => {
 		)
 	})
 
+	it.each(['ts', 'mjs', 'cjs', 'dts'] as const)('preserves constructor notices in %s', (moduleType) => {
+		// Solc 0.5.17 emitted a bare constructor string. Current releases wrap it in an object.
+		for (const constructorDoc of ['Sets the owner', { notice: 'Sets the owner' }]) {
+			const input = createTestArtifacts({
+				Ownable: {
+					abi: [],
+					userdoc: { methods: { constructor: constructorDoc, 'owner()': { notice: 'Reads the owner' } } },
+				},
+			})
+			const code = runSync(generateRuntime(input, moduleType, false, '@tevm/contract'))
+			expect(code).toContain(' * @property constructor Sets the owner')
+			expect(code).toContain(' * @property owner() Reads the owner')
+		}
+	})
+
 	it('should handle no artifacts found case', () => {
 		expect(() => runSync(generateRuntime({}, 'cjs', false, '@tevm/contract'))).toThrowErrorMatchingInlineSnapshot(
 			'[(FiberFailure) Error: No artifacts provided to generateRuntime]',

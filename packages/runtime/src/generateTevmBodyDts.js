@@ -54,9 +54,10 @@ export const generateDtsBody = (artifacts, includeBytecode) => {
 					// Human-readable signatures omit the anonymous flag, just as in the runtime generator.
 					const abiLiteral = abi.some((item) => item.type === 'event' && item.anonymous) ? abi : formatAbi(abi)
 
-					// Generate JSDoc from NatSpec comments
+					// Solc 0.5.17 emits bare constructor notices. Newer compilers wrap them in objects.
 					const natspec = Object.entries(userdoc.methods ?? {}).map(
-						([method, { notice }]) => ` * @property ${escapeJSDoc(method)} ${escapeJSDoc(notice)}`,
+						([method, doc]) =>
+							` * @property ${escapeJSDoc(method)} ${escapeJSDoc(typeof doc === 'string' ? doc : doc.notice)}`,
 					)
 
 					// Add contract-level notice if available

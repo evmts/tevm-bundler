@@ -87,9 +87,10 @@ export const generateTevmBody = (artifacts, moduleType, includeBytecode) => {
 						: {}),
 				})
 
-				// Generate JSDoc documentation from NatSpec comments
+				// Solc 0.5.17 emits bare constructor notices. Newer compilers wrap them in objects.
 				const natspec = Object.entries(userdoc.methods ?? {}).map(
-					([method, { notice }]) => ` * @property ${escapeJSDoc(method)} ${escapeJSDoc(notice)}`,
+					([method, doc]) =>
+						` * @property ${escapeJSDoc(method)} ${escapeJSDoc(typeof doc === 'string' ? doc : doc.notice)}`,
 				)
 
 				// Add contract-level documentation if available

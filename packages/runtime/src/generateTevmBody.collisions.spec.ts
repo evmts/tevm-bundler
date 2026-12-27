@@ -35,7 +35,13 @@ const evaluate = async (artifacts: any, moduleType: 'cjs' | 'mjs' | 'ts'): Promi
 		return importEsm(outputText)
 	}
 	const module = { exports: {} as Record<string, any> }
-	new Function('module', 'exports', stub + body)(module, module.exports)
+	new Function('exports', 'require', 'module', '__filename', '__dirname', stub + body)(
+		module.exports,
+		undefined,
+		module,
+		'/tmp/contract.cjs',
+		'/tmp',
+	)
 	return module.exports
 }
 
@@ -65,6 +71,11 @@ describe('generateTevmBody binding collisions', () => {
 			expect(Object.hasOwn(artifacts, '__proto__')).toBe(true)
 		})
 	}
+
+	it.each(['_dirname', '_filename'])('cjs: %s does not shadow a Node wrapper parameter', async (name) => {
+		const exports = await evaluate({ [name]: artifact() }, 'cjs')
+		expect(exports[name].params.name).toBe(name)
+	})
 
 	it('cjs: exports a __proto__ contract as an own property without replacing the prototype', async () => {
 		const exports = await evaluate(withProto(['__proto__']), 'cjs')

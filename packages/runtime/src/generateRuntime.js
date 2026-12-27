@@ -85,13 +85,15 @@ export const generateRuntime = (artifacts, moduleType, includeBytecode, tevmPack
 
 	// Determine the appropriate import statements based on module type and bytecode inclusion
 	const contractType = includeBytecode ? 'script' : 'contract'
-	const imports = importsByModuleType(tevmPackage)[contractType][moduleType]
+	const imports = importsByModuleType(tevmPackage)[contractType]
 
 	// Validate the module type
-	if (!imports) {
+	if (!Object.hasOwn(imports, moduleType)) {
 		return die(`Unknown module type: ${moduleType}. Valid module types include 'cjs', 'dts', 'ts', and 'mjs'`)
 	}
 
 	// Generate the contract body and combine with imports
-	return generateTevmBody(artifacts, moduleType, includeBytecode).pipe(map((body) => [imports, body].join('\n')))
+	return generateTevmBody(artifacts, moduleType, includeBytecode).pipe(
+		map((body) => [imports[moduleType], body].join('\n')),
+	)
 }

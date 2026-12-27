@@ -774,7 +774,7 @@ describe('runtime codegen fuzz', { timeout: 60_000 }, () => {
 		for (const moduleType of MODULE_TYPES) {
 			expect(() => generate({}, moduleType, true)).toThrow('No artifacts provided to generateRuntime')
 		}
-		for (const moduleType of ['', 'esm', 'js', 'TS', '__proto__x', 'd.ts']) {
+		for (const moduleType of ['', 'esm', 'js', 'TS', '__proto__x', 'd.ts', 'constructor', 'toString', '__proto__']) {
 			expect(() => generate({ A: { abi: [] } }, moduleType as ModuleType, true)).toThrow('Unknown module type')
 		}
 	})
