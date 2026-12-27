@@ -514,3 +514,10 @@
 		animation: none;
 	}
 }
+
+/* Keep the logo legible when users enlarge text in the fixed-height Vocs header. */
+[data-v-logo-image] {
+	flex: none;
+	inline-size: 28px;
+	block-size: 28px;
+}
