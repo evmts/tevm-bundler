@@ -1,7 +1,29 @@
+import { fileURLToPath } from 'node:url'
+import { build } from 'esbuild'
 import { describe, expect, it, vi } from 'vitest'
 import { esbuildPluginTevm } from './esbuildPluginTevm.js'
 
 describe('esbuildPluginTevm', () => {
+	it('bundles a Solidity import with its named contract export and ABI', async () => {
+		const result = await build({
+			stdin: {
+				contents: "export { Counter } from './Counter.sol'",
+				resolveDir: fileURLToPath(new URL('../test/', import.meta.url)),
+			},
+			bundle: true,
+			platform: 'node',
+			format: 'esm',
+			external: ['@tevm/contract', 'tevm/contract'],
+			metafile: true,
+			write: false,
+			plugins: [esbuildPluginTevm()],
+		})
+
+		expect(Object.values(result.metafile.outputs).flatMap((output) => output.exports)).toEqual(['Counter'])
+		expect(result.outputFiles[0]?.text).toContain('createContract')
+		expect(result.outputFiles[0]?.text).toContain('function count() view returns (uint256)')
+	}, 30_000)
+
 	it('should properly export the unplugin bundler from @tevm/base-bundler', async () => {
 		const plugin = esbuildPluginTevm()
 

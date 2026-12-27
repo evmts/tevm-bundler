@@ -311,4 +311,18 @@ private def adj (g : List (List Nat)) (n : Nat) : List Nat := g.getD n []
 -- Fuel exhaustion is reported, never a truncated result.
 #guard resolve (adj [[1], [2], [0]]) 2 0 == none
 
+/-- **Finite-graph resolution.** With the computed fuel, resolution succeeds and returns exactly the reachable modules. -/
+theorem resolve_finite_exact {imports : Nat → List Nat} (us : List Nat) (root : Nat)
+    (hroot : root ∈ us) (hclosed : ∀ u ∈ us, ∀ m ∈ imports u, m ∈ us) :
+    ∃ out, resolve imports (weight imports [] us + 2) root = some out ∧
+      (∀ v, v ∈ out ↔ Reachable imports root v) ∧ NoDup out := by
+  have hsuccess : (resolve imports (weight imports [] us + 2) root).isSome = true :=
+    resolve_terminates us root hroot hclosed
+  cases hresolve : resolve imports (weight imports [] us + 2) root with
+  | none => simp [hresolve] at hsuccess
+  | some out =>
+    refine ⟨out, rfl, ?_, resolve_nodup hresolve⟩
+    intro v
+    exact resolve_exact hresolve v
+
 end TevmBundler.Graph

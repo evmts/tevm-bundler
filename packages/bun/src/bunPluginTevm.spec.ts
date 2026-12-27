@@ -324,34 +324,24 @@ describe('bunPluginTevm', () => {
 		expect(result.watchFiles).toEqual([`${contractPath}.ts`])
 	})
 
-	it('should load .ts file when exist', async () => {
-		// Mock file operations for this test
-		const mockBunFileExists = vi.spyOn(bunFileAccesObject, 'exists')
-		const mockBunFileReadFile = vi.spyOn(bunFileAccesObject, 'readFile')
+	it.each([
+		{ extensions: ['ts', 'js', 'mjs', 'cjs'], loader: 'ts' },
+		{ extensions: ['js', 'mjs', 'cjs'], loader: 'js' },
+		{ extensions: ['mjs', 'cjs'], loader: 'js' },
+	])('loads and watches only the first available sidecar in $extensions', async ({ extensions, loader }) => {
+		const paths = extensions.map((ext) => `${contractPath}.${ext}`)
+		vi.spyOn(bunFileAccesObject, 'exists').mockImplementation(async (path) => paths.includes(path))
+		const read = vi.spyOn(bunFileAccesObject, 'readFile').mockImplementation(async (path) => path)
+		const build = { onLoad: vi.fn(), onResolve: vi.fn() }
+		await bunPluginTevm({}).setup(build)
+		const onLoad = build.onLoad.mock.calls[0][1]
 
-		// Configure mocks
-		mockBunFileExists.mockImplementation(async (path) => {
-			if (path.endsWith('.js') || path.endsWith('.ts')) return true
-			return false
+		expect(await onLoad({ path: contractPath })).toEqual({
+			contents: paths[0],
+			loader,
+			watchFiles: [paths[0]],
 		})
-
-		mockBunFileReadFile.mockResolvedValue('export const ExampleContract = {abi: {}}')
-
-		const plugin = bunPluginTevm({})
-
-		const mockBuild = {
-			onLoad: vi.fn(),
-			onResolve: vi.fn(),
-			config: {} as any,
-		} as any
-		await plugin.setup(mockBuild)
-
-		const [_, onLoadFn] = mockBuild.onLoad.mock.lastCall ?? []
-
-		const result = await onLoadFn({ path: contractPath })
-
-		expect(result.contents).toBe('export const ExampleContract = {abi: {}}')
-		expect(result.watchFiles).toEqual([`${contractPath}.ts`])
+		expect(read).toHaveBeenCalledExactlyOnceWith(paths[0], 'utf8')
 	})
 
 	it('should handle script (.s.sol) files', async () => {

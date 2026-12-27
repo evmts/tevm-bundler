@@ -220,13 +220,18 @@ const configFor = (project: Project) => ({
 	remappings: project.useRemappings ? { [LIB_PREFIX]: LIB_DIR } : {},
 })
 
-const compile = async (project: Project, sources: Map<string, string>, includeBytecode: boolean) => {
+const compile = async (
+	project: Project,
+	sources: Map<string, string>,
+	includeBytecode: boolean,
+	includeAst = false,
+) => {
 	const entry = (project.files[0] as File).path
 	const { logger } = makeLogger()
 	const fao = makeFao(sources)
 	const config = configFor(project)
-	const asyncResult = await resolveArtifacts(entry, ROOT, logger, config, false, includeBytecode, fao, solc)
-	const syncResult = resolveArtifactsSync(entry, ROOT, logger, config, false, includeBytecode, fao, solc)
+	const asyncResult = await resolveArtifacts(entry, ROOT, logger, config, includeAst, includeBytecode, fao, solc)
+	const syncResult = resolveArtifactsSync(entry, ROOT, logger, config, includeAst, includeBytecode, fao, solc)
 	return { asyncResult, syncResult }
 }
 
@@ -303,6 +308,18 @@ describe('compiler fuzz', { timeout: 300_000 }, () => {
 				expect(bytecode).toMatch(/^[0-9a-f]+$/)
 			} else {
 				expect(bytecode).toBeUndefined()
+			}
+		})
+	})
+
+	it('returns matching source unit ASTs for exactly the reachable files', async () => {
+		await forAll('reachable ASTs', genProject, async (project) => {
+			const { asyncResult, syncResult } = await compile(project, renderProject(project), false, true)
+			const paths = [...closure(project, 0, (file) => file.imports)].map((index) => (project.files[index] as File).path)
+			expect(Object.keys(asyncResult.asts ?? {}).sort()).toEqual(paths.sort())
+			expect(syncResult.asts).toEqual(asyncResult.asts)
+			for (const path of paths) {
+				expect(asyncResult.asts?.[path]).toMatchObject({ nodeType: 'SourceUnit', absolutePath: path })
 			}
 		})
 	})

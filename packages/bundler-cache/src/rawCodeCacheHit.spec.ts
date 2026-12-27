@@ -1,7 +1,7 @@
 import * as fs from 'node:fs'
 import * as fsPromises from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import type { ResolvedArtifacts } from '@tevm/compiler'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { readArtifacts } from './readArtifacts.js'
@@ -113,6 +113,38 @@ describe('cache content hashes use the raw source bytes', () => {
 			await expect(asyncRead).rejects.toBe(error)
 			expect(syncRead).toThrow(error)
 		}
+	})
+
+	it.each(['sync', 'async'])('rejects a torn %s write and recovers after retry', async (mode) => {
+		const previous = build()
+		await writeArtifacts(dir, '.tevm', entry, previous, fao, 'fp')
+		const next = { ...previous, asts: {} }
+		const checkRename = (to: string) => {
+			if (basename(to) === 'metadata.json') throw new Error('interrupted metadata rename')
+		}
+		const interrupted: FileAccessObject = {
+			...fao,
+			rename: async (from, to) => {
+				checkRename(String(to))
+				await fsPromises.rename(from, to)
+			},
+			renameSync: (from, to) => {
+				checkRename(String(to))
+				fs.renameSync(from, to)
+			},
+		}
+		const write = async (files: FileAccessObject) =>
+			mode === 'sync'
+				? writeArtifactsSync(dir, '.tevm', entry, next, files, 'fp')
+				: writeArtifacts(dir, '.tevm', entry, next, files, 'fp')
+
+		await expect(write(interrupted)).rejects.toThrow('interrupted metadata rename')
+		expect(await readArtifacts('.tevm', fao, dir, entry, 'fp')).toBeUndefined()
+		expect(readArtifactsSync('.tevm', fao, dir, entry, 'fp')).toBeUndefined()
+
+		await write(fao)
+		expect(await readArtifacts('.tevm', fao, dir, entry, 'fp')).toEqual(next)
+		expect(readArtifactsSync('.tevm', fao, dir, entry, 'fp')).toEqual(next)
 	})
 
 	it('still misses when a source changes without changing its size or mtime', async () => {

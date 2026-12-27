@@ -443,6 +443,9 @@ importers:
       '@tevm/tsupconfig':
         specifier: ^1.0.0-next.148
         version: 1.0.0-next.148
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
 
   packages/lsp:
     dependencies:

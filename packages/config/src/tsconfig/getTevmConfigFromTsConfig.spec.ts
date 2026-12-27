@@ -93,6 +93,22 @@ describe(getTevmConfigFromTsConfig, () => {
 		})
 	})
 
+	it('uses the first target when a TypeScript path mapping has ordered alternatives', () => {
+		const config = {
+			compilerOptions: {
+				paths: {
+					'@lib/*': ['./src/*', './generated/*'],
+				},
+				plugins: [{ name: '@tevm/ts-plugin' }],
+			},
+		}
+
+		expect(runSync(getTevmConfigFromTsConfig(config, '/path/to/config'))).toEqual({
+			name: '@tevm/ts-plugin',
+			remappings: { '@lib/': '/path/to/config/src/' },
+		})
+	})
+
 	it('should handle complex path mappings correctly', async () => {
 		const tevmConfig = {
 			name: '@tevm/ts-plugin',
