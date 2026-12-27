@@ -75,6 +75,11 @@ pnpm test
 | `pnpm verify` | Safety audit linter, Lean hygiene linter, and the Z3 SMT suite with source pins |
 | `scripts/quality-gates.sh` | Every gate in one command |
 
+`pnpm bench:parity` defaults to 30 measured rounds and 3 warmup rounds.
+Set `BENCH_ROUNDS` (minimum 5) and `BENCH_WARMUP` (minimum 1) to decimal
+integers. Invalid counts stop the run before the parity gate or report.
+Run `node --test bench/rounds.test.mjs` to check the configuration rules.
+
 Fuzz suites are seeded and deterministic. A failure prints the seed and the
 counterexample. Reproduce it or widen the search with environment variables:
 

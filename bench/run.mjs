@@ -28,10 +28,10 @@ import { defaultConfig } from '../packages/config/src/index.js'
 import { moduleFactory } from '../packages/resolutions/src/moduleFactory.js'
 import { resolveImportPath } from '../packages/resolutions/src/utils/resolveImportPath.js'
 import { scanSolidityImports } from '../packages/resolutions/src/utils/scanSolidityImports.js'
+import { readRounds } from './rounds.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
-const ROUNDS = Math.max(5, Number(process.env['BENCH_ROUNDS'] ?? 30))
-const WARMUP = Math.max(1, Number(process.env['BENCH_WARMUP'] ?? 3))
+const { rounds: ROUNDS, warmup: WARMUP } = readRounds(process.env)
 const SEED = Number(process.env['BENCH_SEED'] ?? 0xbe7c4a11) >>> 0
 const outIndex = process.argv.indexOf('--out')
 const outPath = outIndex === -1 ? undefined : process.argv[outIndex + 1]
