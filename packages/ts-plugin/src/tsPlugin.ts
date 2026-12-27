@@ -45,31 +45,44 @@ export const tsPlugin: typescript.server.PluginModuleFactory = (modules) => {
 					),
 				),
 			)
-			// this fao uses the lsp not the real file system
-			const fao = createFileAccessObject(createInfo.languageServiceHost)
-			const cache = createCache(
-				config.cacheDir,
-				createRealFileAccessObject(createInfo.languageServiceHost, createInfo.project.getCurrentDirectory()),
-				createInfo.project.getCurrentDirectory(),
-			)
-			const service = getDefinitionServiceDecorator(
-				modules.typescript.createLanguageService(
-					decorateHost(getScriptKindDecorator, resolveModuleNameLiteralsDecorator, getScriptSnapshotDecorator(cache))(
-						createInfo,
-						modules.typescript,
-						logger,
-						config,
-						fao,
-					),
-				),
+			// The service already belongs to tsserver and may be wrapped by earlier
+			// plugins. Capture the host hooks before installing ours on that same host
+			// so delegation and cache reads always reach the original snapshots.
+			const host = createInfo.languageServiceHost
+			const original: typescript.LanguageServiceHost = Object.assign(Object.create(host), {
+				getScriptKind: host.getScriptKind?.bind(host),
+				getScriptSnapshot: host.getScriptSnapshot?.bind(host),
+				getScriptVersion: host.getScriptVersion?.bind(host),
+				resolveModuleNameLiterals: host.resolveModuleNameLiterals?.bind(host),
+				resolveModuleNames: host.resolveModuleNames?.bind(host),
+			})
+			const fao = createFileAccessObject(original)
+			const root = createInfo.project.getCurrentDirectory()
+			const cache = createCache(config.cacheDir, createRealFileAccessObject(original, root), root)
+			const decorated = decorateHost(
+				getScriptKindDecorator,
+				resolveModuleNameLiteralsDecorator,
+				getScriptSnapshotDecorator(cache),
+			)({ ...createInfo, languageServiceHost: original }, modules.typescript, logger, config, fao)
+
+			if (createInfo.languageService) {
+				host.getScriptKind = decorated.getScriptKind
+				host.getScriptSnapshot = decorated.getScriptSnapshot
+				host.getScriptVersion = decorated.getScriptVersion
+				if (decorated.resolveModuleNameLiterals) {
+					host.resolveModuleNameLiterals = decorated.resolveModuleNameLiterals
+				} else {
+					host.resolveModuleNames = decorated.resolveModuleNames
+				}
+			}
+			return getDefinitionServiceDecorator(
+				createInfo.languageService ?? modules.typescript.createLanguageService(decorated),
 				config,
 				logger,
 				modules.typescript,
 				fao,
 				cache,
 			)
-
-			return service
 		},
 		getExternalFiles: (project) => {
 			return project.getFileNames().filter(isSolidity)

@@ -557,7 +557,40 @@ describe('getDefinitionServiceDecorator', () => {
 
 		// 2. convertSolcAstToTsDefinitionInfo should be called twice (once for each AST)
 		expect(vi.mocked(findAll)).toHaveBeenCalledWith('FunctionDefinition', expect.anything())
-		expect(vi.mocked(findAll)).toHaveBeenCalledTimes(4) // EventDefinition + FunctionDefinition for each AST
+		expect(vi.mocked(findAll)).toHaveBeenCalledTimes(6) // Events, functions and variables for each AST
+	})
+
+	it('should find public state variables but not locals or internal variables', () => {
+		const variable = (stateVariable: boolean, visibility: string) =>
+			({ name: 'some text', stateVariable, visibility }) as unknown as Node
+		const publicVariable = variable(true, 'public')
+		vi.mocked(bundler).mockReturnValue({
+			resolveDtsSync: () => ({ asts: { file1: {} }, solcInput: {} }),
+		} as unknown as ReturnType<Bundler>)
+		vi.mocked(findAll).mockImplementation((type) => {
+			if (type === 'VariableDeclaration') {
+				return (function* () {
+					yield variable(false, 'internal')
+					yield variable(true, 'internal')
+					yield publicVariable
+				})()
+			}
+			return (function* () {})()
+		})
+
+		const decoratedService = getDefinitionServiceDecorator(
+			mockLanguageService,
+			{} as any,
+			mockLogger as any,
+			typescript,
+			fao,
+			createCache(tmpdir(), fao, tmpdir()),
+		)
+		const definitions = decoratedService.getDefinitionAtPosition('someFile.ts', 42)
+
+		expect(definitions?.map((d) => d.fileName)).toEqual(['converted.sol', 'someFile.ts'])
+		expect(convertSolcAstToTsDefinitionInfo).toHaveBeenCalledTimes(1)
+		expect(vi.mocked(convertSolcAstToTsDefinitionInfo).mock.calls[0]?.[0]).toBe(publicVariable)
 	})
 
 	it('should handle multiple ASTs and find event definitions', () => {

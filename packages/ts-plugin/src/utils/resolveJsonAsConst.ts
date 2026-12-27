@@ -20,7 +20,9 @@ export const matchesJsonAsConst = (patterns: readonly string[], file: string, cw
  */
 export const resolveJsonAsConst = (config: any, jsonFilePath: string, fao: any, languageServiceHost: any, ts: any) => {
 	if (matchesJsonAsConst(config.jsonAsConst, jsonFilePath, languageServiceHost.getCurrentDirectory?.())) {
-		const jsonString = fao.readFileSync(jsonFilePath, 'utf8')
+		// Register the underlying JSON file with tsserver before substituting its text.
+		const snapshot = languageServiceHost.getScriptSnapshot(jsonFilePath)
+		const jsonString = snapshot?.getText?.(0, snapshot.getLength()) ?? fao.readFileSync(jsonFilePath, 'utf8')
 		return ts.ScriptSnapshot.fromString(`export default ${jsonString} as const`)
 	}
 	return languageServiceHost.getScriptSnapshot(jsonFilePath)

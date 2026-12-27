@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { access, mkdir, readFile, stat, writeFile } from 'node:fs/promises'
-import path from 'node:path'
 import { bundler, type FileAccessObject } from '@tevm/base-bundler'
 import { createCache } from '@tevm/bundler-cache'
 import { loadConfig } from '@tevm/config'
@@ -67,6 +66,7 @@ const generate = async (cwd = process.cwd(), include = ['src/**/*.sol']) => {
 	console.log('Generating bindings from contracts...', { dir: cwd, include })
 	const files = glob.sync(include, {
 		cwd,
+		absolute: true,
 	})
 	if (files.length === 0) {
 		throw new Error('No files found')
@@ -76,12 +76,33 @@ const generate = async (cwd = process.cwd(), include = ['src/**/*.sol']) => {
 	const plugin = bundler(config, console, fao, solc, solcCache, '@tevm/contract')
 	await Promise.all(
 		files.map(async (file) => {
-			const fileName = file.split('/').at(-1) as string
-			const fileDir = file.split('/').slice(0, -1).join('/')
-			const tsContent = await plugin.resolveTsModule(`./${file}`, cwd, false, true)
-			await writeFile(path.join(cwd, fileDir, `${fileName}.ts`), tsContent.code)
+			const tsContent = await plugin.resolveTsModule(file, cwd, false, true)
+			await writeFile(`${file}.ts`, tsContent.code)
 		}),
 	)
+}
+
+// A top-level comma separates globs. Commas inside braces and
+// character classes belong to the glob itself.
+const splitPatterns = (patterns: string) => {
+	const result: string[] = []
+	let start = 0
+	let braces = 0
+	let inClass = false
+	for (let i = 0; i < patterns.length; i++) {
+		const char = patterns[i]
+		if (char === '\\') i++
+		else if (char === ']') inClass = false
+		else if (char === '[') inClass = true
+		else if (inClass) continue
+		else if (char === '{') braces++
+		else if (char === '}' && braces) braces--
+		else if (char === ',' && !braces) {
+			result.push(patterns.slice(start, i))
+			start = i + 1
+		}
+	}
+	return [...result, patterns.slice(start)]
 }
 
 const args = process.argv.slice(2)
@@ -93,7 +114,7 @@ if (args.includes('-h') || args.includes('--help')) {
 
 const [userCwd, userInclude] = args
 const cwd = userCwd || process.cwd()
-const include = userInclude ? userInclude.split(',') : ['src/**/*.sol']
+const include = userInclude ? splitPatterns(userInclude) : ['src/**/*.sol']
 
 generate(cwd, include).catch((e) => {
 	console.error(e)

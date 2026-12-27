@@ -23,7 +23,9 @@ Select the workspace version of TypeScript in your editor and restart its
 TypeScript server. In a project with a contract named `Counter`, try
 `import { Counter } from './Counter.sol'` next to the Solidity file. Check
 that the editor offers a definition for the import. The plugin loads Tevm
-configuration from the TypeScript project's working directory.
+configuration from the TypeScript project's working directory. It uses
+existing `.sol.ts` or `.sol.d.ts` files when available and refreshes generated
+types when the editor reports changes to imported Solidity sources.
 
 ## Generate TypeScript files
 
@@ -40,6 +42,7 @@ The second command writes a file next to each contract. For example,
 `src/Counter.sol` produces `src/Counter.sol.ts`. Existing generated files
 are overwritten. If you see `No files found`, check the first argument
 (the working directory) and quote the glob so the shell passes it intact.
-Separate multiple patterns with commas.
+Separate multiple patterns with commas. A quoted brace pattern such as
+`'src/{Box,Asset}.sol'` selects both files. Absolute globs also work.
 
 [Generator source](src/bin/tevm-gen.ts) · [MIT license](../../LICENSE)

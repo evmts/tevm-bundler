@@ -102,3 +102,32 @@ describe(tsPlugin.name, () => {
 		expect(createInfo).toBeDefined()
 	})
 })
+
+it('exposes a callable language-service factory to both NodeNext import styles', () => {
+	const options: typescript.CompilerOptions = {
+		module: typescript.ModuleKind.NodeNext,
+		strict: true,
+		noEmit: true,
+		types: [],
+		skipLibCheck: true,
+	}
+	const entries = new Map([
+		[path.join(__dirname, 'consumer.mts'), "import plugin from '@tevm/ts-plugin'"],
+		[path.join(__dirname, 'consumer.cts'), "import plugin = require('@tevm/ts-plugin')"],
+	])
+	const host = typescript.createCompilerHost(options)
+	const read = host.readFile.bind(host)
+	host.readFile = (file) => {
+		const statement = entries.get(path.normalize(file))
+		if (!statement) return read(file)
+		return [
+			statement,
+			"import type ts from 'typescript/lib/tsserverlibrary.js'",
+			'const factory: ts.server.PluginModuleFactory = plugin',
+			'// @ts-expect-error Missing TypeScript module',
+			'plugin({})',
+		].join('\n')
+	}
+	const program = typescript.createProgram([...entries.keys()], options, host)
+	expect(typescript.getPreEmitDiagnostics(program).map((d) => d.messageText)).toEqual([])
+})

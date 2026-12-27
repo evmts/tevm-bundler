@@ -41,7 +41,7 @@ describe('convertSolcAstToTsDefinitionInfo', () => {
 			  "name": "myFunction",
 			  "textSpan": {
 			    "length": 10,
-			    "start": 15,
+			    "start": 0,
 			  },
 			}
 		`)
@@ -71,7 +71,7 @@ describe('convertSolcAstToTsDefinitionInfo', () => {
 			name: 'myVariable',
 			textSpan: {
 				length: 10,
-				start: 15,
+				start: 0,
 			},
 		})
 	})
@@ -100,7 +100,7 @@ describe('convertSolcAstToTsDefinitionInfo', () => {
 			name: 'unknown',
 			textSpan: {
 				length: 10,
-				start: 15,
+				start: 0,
 			},
 		})
 	})

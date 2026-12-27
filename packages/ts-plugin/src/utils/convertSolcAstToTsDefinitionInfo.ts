@@ -21,6 +21,8 @@ export function convertSolcAstToTsDefinitionInfo(
 	if (astNode.nodeType === 'VariableDeclaration') {
 		kind = ts.ScriptElementKind.variableElement
 		name = astNode.name
+	} else if (astNode.nodeType === 'EventDefinition') {
+		name = astNode.name
 	} else if (astNode.nodeType === 'FunctionDefinition') {
 		kind = ts.ScriptElementKind.functionElement
 		name = astNode.name
@@ -38,12 +40,24 @@ export function convertSolcAstToTsDefinitionInfo(
 			start = bytes.toString('utf8', 0, start).length
 		}
 	}
-	const offset = compiled.length - original.length
+	// Rewritten imports may appear before or after the node. Match the same
+	// occurrence of the declaration in both texts, including duplicate bodies.
+	if (compiled !== original) {
+		const text = compiled.slice(start, start + length)
+		let position = -1
+		if (text && text.length === length) {
+			for (let at = compiled.indexOf(text); at !== -1 && at <= start; at = compiled.indexOf(text, at + 1)) {
+				position = original.indexOf(text, position + 1)
+				if (position === -1) break
+			}
+		}
+		start = position === -1 ? Math.max(0, start - (compiled.length - original.length)) : position
+	}
 
 	// Create and return the TypeScript DefinitionInfo object
 	return {
 		fileName,
-		textSpan: ts.createTextSpan(start - offset, length),
+		textSpan: ts.createTextSpan(start, length),
 		kind,
 		name,
 		containerKind: ts.ScriptElementKind.classElement,

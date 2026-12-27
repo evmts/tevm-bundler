@@ -57,3 +57,27 @@ it.each(['esm', 'cjs'])(
 	},
 	70000,
 )
+
+it.each(['src/{Box,Asset}.sol', '<root>/src/*.sol'])(
+	'writes bindings beside each source for the glob %s',
+	(pattern) => {
+		const root = mkdtempSync(join(tmpdir(), 'tevm-gen-glob-'))
+		try {
+			mkdirSync(join(root, 'src'))
+			writeFileSync(join(root, 'tevm.config.json'), '{}')
+			for (const name of ['Box', 'Asset']) {
+				writeFileSync(
+					join(root, 'src', `${name}.sol`),
+					`// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20; contract ${name} {function value() public pure returns(uint256){return 42;}}`,
+				)
+			}
+			run(root, '.', pattern.replace('<root>', root.replaceAll('\\', '/')))
+			for (const name of ['Box', 'Asset']) {
+				expect(readFileSync(join(root, 'src', `${name}.sol.ts`), 'utf8')).toContain(name)
+			}
+		} finally {
+			rmSync(root, { recursive: true, force: true })
+		}
+	},
+	70000,
+)

@@ -727,6 +727,9 @@ importers:
       '@tevm/bundler-cache':
         specifier: workspace:^
         version: link:../bundler-cache
+      '@tevm/config':
+        specifier: workspace:^
+        version: link:../config
       effect:
         specifier: 3.22.6
         version: 3.22.6
@@ -743,9 +746,6 @@ importers:
         specifier: ^0.4.62
         version: 0.4.62
     devDependencies:
-      '@tevm/config':
-        specifier: workspace:^
-        version: link:../config
       '@tevm/contract':
         specifier: ^1.0.1
         version: 1.0.1(supports-color@8.1.1)(typescript@6.0.3)(viem@2.58.6(typescript@6.0.3)(zod@4.6.7))(zod@4.6.7)

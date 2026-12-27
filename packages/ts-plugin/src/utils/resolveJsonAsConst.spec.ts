@@ -28,7 +28,7 @@ describe('resolveJsonAsConst', () => {
 		expect(fao.readFileSync).toHaveBeenCalledWith(jsonFilePath, 'utf8')
 		expect(ts.ScriptSnapshot.fromString).toHaveBeenCalledWith('export default {"test": "value"} as const')
 		expect(result).toBe('snapshot')
-		expect(languageServiceHost.getScriptSnapshot).not.toHaveBeenCalled()
+		expect(languageServiceHost.getScriptSnapshot).toHaveBeenCalledWith(jsonFilePath)
 	})
 
 	it('should return original script snapshot when JSON does not match config pattern', () => {
@@ -57,6 +57,15 @@ describe('resolveJsonAsConst', () => {
 		expect(ts.ScriptSnapshot.fromString).not.toHaveBeenCalled()
 		expect(languageServiceHost.getScriptSnapshot).toHaveBeenCalledWith(jsonFilePath)
 		expect(result).toBe('original snapshot')
+	})
+
+	it('uses the current JSON buffer when the host has unsaved changes', () => {
+		const content = '{"status":"edited"}'
+		const host = { getScriptSnapshot: () => ({ getText: () => content, getLength: () => content.length }) }
+		const ts = { ScriptSnapshot: { fromString: (value: string) => value } }
+		expect(resolveJsonAsConst({ jsonAsConst: ['*.json'] }, 'abi.json', {}, host, ts)).toBe(
+			`export default ${content} as const`,
+		)
 	})
 
 	it('should handle complex JSON with nested structures', () => {
@@ -93,7 +102,7 @@ describe('resolveJsonAsConst', () => {
 		expect(fao.readFileSync).toHaveBeenCalledWith(jsonFilePath, 'utf8')
 		expect(ts.ScriptSnapshot.fromString).toHaveBeenCalledWith(`export default ${complexJson} as const`)
 		expect(result).toBe('complex snapshot')
-		expect(languageServiceHost.getScriptSnapshot).not.toHaveBeenCalled()
+		expect(languageServiceHost.getScriptSnapshot).toHaveBeenCalledWith(jsonFilePath)
 	})
 
 	it('should match when file matches one of multiple patterns', () => {
@@ -121,7 +130,7 @@ describe('resolveJsonAsConst', () => {
 		expect(fao.readFileSync).toHaveBeenCalledWith(jsonFilePath, 'utf8')
 		expect(ts.ScriptSnapshot.fromString).toHaveBeenCalledWith('export default {"name": "test-project"} as const')
 		expect(result).toBe('package snapshot')
-		expect(languageServiceHost.getScriptSnapshot).not.toHaveBeenCalled()
+		expect(languageServiceHost.getScriptSnapshot).toHaveBeenCalledWith(jsonFilePath)
 	})
 })
 

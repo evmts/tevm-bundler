@@ -151,37 +151,14 @@ describe('resolveJsonAsConst enhanced tests', () => {
 		expect(mockFao.readFileSync).not.toHaveBeenCalled()
 	})
 
-	it('should handle errors when reading file', () => {
-		// Setup a JSON file path
-		const jsonFilePath = '/path/to/config.json'
-
-		// Setup mock host to return a specific snapshot
-		const hostSnapshot = {
-			getLength: () => 10,
-			getText: () => 'host text',
-			getChangeRange: () => null,
-		}
-		mockHost.getScriptSnapshot.mockReturnValue(hostSnapshot)
-
-		// Mock readFileSync to throw an error when called
+	it('propagates read errors when no editor snapshot is available', () => {
+		mockHost.getScriptSnapshot.mockReturnValue(undefined)
 		mockFao.readFileSync.mockImplementation(() => {
 			throw new Error('File not found')
 		})
-
-		// Create a try-catch to handle the error properly in the test
-		try {
-			// Call the function - this might throw
-			const result = resolveJsonAsConst(mockConfig, jsonFilePath, mockFao, mockHost, mockTs)
-
-			// If we got here, verify the proper host behavior
-			expect(mockHost.getScriptSnapshot).toHaveBeenCalledWith(jsonFilePath)
-			expect(result).toBe(hostSnapshot)
-		} catch (error) {
-			// If resolveJsonAsConst doesn't handle the error, the test should still pass
-			// as we're verifying error handling behavior
-			expect(error).toBeDefined()
-			expect(mockFao.readFileSync).toHaveBeenCalled()
-		}
+		expect(() => resolveJsonAsConst(mockConfig, '/path/to/config.json', mockFao, mockHost, mockTs)).toThrow(
+			'File not found',
+		)
 	})
 
 	it('should handle empty jsonAsConst config gracefully', () => {

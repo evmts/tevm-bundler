@@ -94,6 +94,11 @@ export const getDefinitionServiceDecorator = (
 					})
 				}
 			}
+			for (const variable of findAll('VariableDeclaration', ast)) {
+				if (variable.stateVariable && variable.visibility === 'public' && variable.name === node?.getText()) {
+					definitions.push({ node: variable, fileName })
+				}
+			}
 		}
 		if (!definitions.length) {
 			logger.error(`@tevm/ts-plugin: unable to find definitions ${ContractPath}`)

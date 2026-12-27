@@ -25,18 +25,18 @@
 		"./package.json": "./package.json",
 		".": {
 			"import": {
-				"types": "./types/index.d.ts",
+				"types": "./dist/index.d.ts",
 				"default": "./dist/index.js"
 			},
 			"require": {
-				"types": "./dist/index.d.cts",
+				"types": "./src/index.d.cts",
 				"default": "./dist/index.cjs"
 			}
 		}
 	},
 	"main": "dist/index.cjs",
 	"module": "dist/index.js",
-	"types": "types/index.d.ts",
+	"types": "src/index.d.cts",
 	"bin": {
 		"tevm-gen": "./dist/bin/tevm-gen.js"
 	},
@@ -67,6 +67,7 @@
 	"dependencies": {
 		"@tevm/base-bundler": "workspace:^",
 		"@tevm/bundler-cache": "workspace:^",
+		"@tevm/config": "workspace:^",
 		"effect": "3.22.6",
 		"glob": "^15.0.8",
 		"minimatch": "^11.0.18",
@@ -74,7 +75,6 @@
 		"solidity-ast": "^0.4.62"
 	},
 	"devDependencies": {
-		"@tevm/config": "workspace:^",
 		"@tevm/contract": "^1.0.1",
 		"@tevm/tsupconfig": "^1.0.0-next.148",
 		"@types/node": "^26.6.12",

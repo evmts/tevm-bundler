@@ -17,10 +17,18 @@ export const resolveModuleNameLiteralsDecorator = createHostDecorator((createInf
 		const remapping = getMatchingRemapping(config.remappings, moduleName)
 		const remappedName = remapping ? remapping[1] + moduleName.slice(remapping[0].length) : moduleName
 		try {
-			return solidityModuleResolver(remappedName, ts, createInfo, containingFile, {
+			const resolved = solidityModuleResolver(remappedName, ts, createInfo, containingFile, {
 				isRemapped: remapping !== undefined,
 				projectRoot: createInfo.project.getCurrentDirectory?.(),
 			})
+			if (resolved?.resolvedFileName?.endsWith('.sol')) {
+				// A sidecar is a real TypeScript file with its own snapshot and version.
+				for (const extension of [ts.Extension.Ts, ts.Extension.Dts]) {
+					const resolvedFileName = resolved.resolvedFileName + extension
+					if (host.fileExists?.(resolvedFileName)) return { ...resolved, extension, resolvedFileName }
+				}
+			}
+			return resolved
 		} catch (e) {
 			logger.error(e as string)
 			return undefined
