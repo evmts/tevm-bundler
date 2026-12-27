@@ -2,7 +2,7 @@
 	"name": "@tevm/rollup-plugin",
 	"version": "1.0.0",
 	"private": false,
-	"description": "A generic plugin that can be used in esbuild, webpack, vite, and rollup",
+	"description": "Compile Solidity imports and export Tevm contracts in Rollup builds",
 	"keywords": [
 		"rollup",
 		"plugin",
@@ -62,11 +62,17 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
+		"@tevm/solc": "workspace:^",
 		"@tevm/unplugin": "workspace:^"
 	},
+	"peerDependencies": {
+		"rollup": "^4.0.0"
+	},
 	"devDependencies": {
+		"@tevm/contract": "^1.0.1",
 		"@tevm/tsconfig": "^1.0.0-next.142",
 		"@tevm/tsupconfig": "^1.0.0-next.148",
+		"rollup": "^4.71.1",
 		"vitest": "^4.1.12"
 	},
 	"publishConfig": {

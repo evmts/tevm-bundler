@@ -6,12 +6,12 @@ constructing contract calls.
 
 ## Build a Node.js entry point
 
-[Build this workspace](../../README.md#development) in `../tevm-bundler`
+[Build this workspace](https://github.com/evmts/tevm-bundler/blob/main/README.md#development) in `../tevm-bundler`
 next to your project. From the project root, link the local adapter and
-install Rollup and the contract runtime.
+install Rollup 4 and the contract runtime.
 
 ```sh
-pnpm add -D rollup '@tevm/rollup-plugin@link:../tevm-bundler/packages/rollup'
+pnpm add -D rollup@4 '@tevm/rollup-plugin@link:../tevm-bundler/packages/rollup'
 pnpm add @tevm/contract
 ```
 
@@ -58,4 +58,10 @@ If Rollup leaves a Solidity import in the output, check your `external` rules.
 Rollup must pass the `.sol` file to the plugin. To include deployment bytecode,
 rename both the file and its import to `Counter.s.sol`.
 
-[Plugin options](./docs/variables/rollupPluginTevm.md) · [MIT license](./LICENSE)
+```js
+import { Counter } from './Counter.s.sol'
+
+console.log(Counter.bytecode)
+```
+
+[Plugin options](https://github.com/evmts/tevm-bundler/blob/main/packages/rollup/docs/variables/rollupPluginTevm.md) · [MIT license](./LICENSE)

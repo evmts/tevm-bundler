@@ -1,32 +1,26 @@
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import * as moduleExports from './index.js'
-import { rollupPluginTevm as namedExport } from './index.js'
+import { rollupPluginTevm } from './index.js'
 
-describe('index.js', () => {
-	it('should export rollupPluginTevm correctly', () => {
-		// Check named export exists
-		expect(namedExport).toBeDefined()
+const docs = new URL('../docs/', import.meta.url)
+const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 
-		// Check the module exports structure
-		expect(Object.keys(moduleExports)).toHaveLength(1)
-		expect(moduleExports).toHaveProperty('rollupPluginTevm')
+describe('public API', () => {
+	it('exports a working plugin factory under the documented name', () => {
+		expect(rollupPluginTevm().name).toBe(manifest.name)
 	})
 
-	it('should document the module with JSDoc', async () => {
-		// Get the file content directly
-		const fs = await import('node:fs/promises')
-		const path = await import('node:path')
+	it.each(['README.md', 'globals.md', 'variables/rollupPluginTevm.md'])('uses the public import in %s', (page) => {
+		const body = readFileSync(new URL(page, docs), 'utf8')
+		expect(body).toContain(`import { rollupPluginTevm } from '${manifest.name}'`)
+	})
 
-		const filePath = path.resolve('./src/index.js')
-		const fileContent = await fs.readFile(filePath, 'utf-8')
-
-		// Check JSDoc documentation patterns
-		expect(fileContent).toContain('@module')
-		expect(fileContent).toContain('@example')
-
-		// Check for code examples
-		expect(fileContent).toContain('rollup.config.js')
-		expect(fileContent).toContain('defineConfig')
-		expect(fileContent).toContain('rollupPluginTevm')
+	it('links to the generated plugin options from the documentation home', () => {
+		const home = readFileSync(new URL('README.md', docs), 'utf8')
+		const path = 'variables/rollupPluginTevm.md'
+		const target = home.match(/\[Plugin options\]\(([^)]+)\)/)?.[1]
+		const base = 'https://github.com/evmts/tevm-bundler/blob/main/packages/rollup/docs/'
+		expect(new URL(target ?? '', base).href).toBe(base + path)
+		expect(existsSync(new URL(path, docs))).toBe(true)
 	})
 })

@@ -7,27 +7,16 @@
 ## Example
 
 ```javascript
-// rollup.config.js
+// rollup.config.mjs
 import { defineConfig } from 'rollup'
-import { rollupPluginTevm } from '@tevm/rollup'
+import { rollupPluginTevm } from '@tevm/rollup-plugin'
 
 export default defineConfig({
-  input: 'src/index.js',
-  output: {
-    dir: 'dist',
-    format: 'esm',
-  },
+  input: 'src/main.js',
+  output: { file: 'dist/main.mjs', format: 'es' },
+  external: ['@tevm/contract', 'tevm/contract'],
   plugins: [rollupPluginTevm()],
 })
-```
-
-Once configured, you can import Solidity files directly:
-```typescript
-// src/index.ts
-import { Counter } from './contracts/Counter.sol'
-
-// Use the contract with full type safety
-console.log(Counter.abi)
 ```
 
 ## Variables

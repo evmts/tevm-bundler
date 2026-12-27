@@ -1,33 +1,21 @@
 /**
  * @module @tevm/rollup-plugin
  *
- * A module that provides a Rollup plugin for enabling direct Solidity imports
- * in JavaScript and TypeScript. This plugin integrates with Rollup to transform
- * imports of .sol files into JavaScript modules with fully typed Tevm Contract instances.
+ * Compile Solidity imports during a Rollup build. Each contract becomes
+ * a named export with an ABI and helpers for constructing calls.
  *
  * @example
  * ```javascript
- * // rollup.config.js
+ * // rollup.config.mjs
  * import { defineConfig } from 'rollup'
  * import { rollupPluginTevm } from '@tevm/rollup-plugin'
  *
  * export default defineConfig({
- *   input: 'src/index.js',
- *   output: {
- *     dir: 'dist',
- *     format: 'esm',
- *   },
+ *   input: 'src/main.js',
+ *   output: { file: 'dist/main.mjs', format: 'es' },
+ *   external: ['@tevm/contract', 'tevm/contract'],
  *   plugins: [rollupPluginTevm()],
  * })
- * ```
- *
- * Once configured, you can import Solidity files directly:
- * ```typescript
- * // src/index.ts
- * import { Counter } from './contracts/Counter.sol'
- *
- * // Use the contract with full type safety
- * console.log(Counter.abi)
  * ```
  */
 
