@@ -628,6 +628,9 @@ importers:
 
   packages/rspack:
     dependencies:
+      '@tevm/solc':
+        specifier: workspace:^
+        version: link:../solc
       '@tevm/unplugin':
         specifier: workspace:^
         version: link:../unplugin

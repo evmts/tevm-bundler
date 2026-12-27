@@ -7,28 +7,16 @@
 ## Example
 
 ```javascript
-// rspack.config.js
-import { rspackPluginTevm } from '@tevm/rspack'
+// rspack.config.mjs
+import { rspackPluginTevm } from '@tevm/rspack-plugin'
 
-module.exports = {
-  entry: './src/index.js',
-  output: {
-    filename: 'bundle.js',
-    path: __dirname + '/dist',
-  },
-  plugins: [
-    rspackPluginTevm()
-  ]
+export default {
+  mode: 'development',
+  target: 'node',
+  entry: './src/main.mjs',
+  output: { filename: 'bundle.cjs' },
+  plugins: [rspackPluginTevm()],
 }
-```
-
-Once configured, you can import Solidity files directly:
-```typescript
-// src/index.ts
-import { Counter } from './contracts/Counter.sol'
-
-// Use the contract with full type safety
-console.log(Counter.abi)
 ```
 
 ## Variables

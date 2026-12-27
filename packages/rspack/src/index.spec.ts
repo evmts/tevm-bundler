@@ -1,32 +1,37 @@
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import * as moduleExports from './index.js'
-import { rspackPluginTevm as namedExport } from './index.js'
+import { rspackPluginTevm } from './index.js'
 
-describe('index.js', () => {
-	it('should export rspackPluginTevm correctly', () => {
-		// Check named export exists
-		expect(namedExport).toBeDefined()
+const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+const manifest = JSON.parse(read('package.json'))
 
-		// Check the module exports structure
-		expect(Object.keys(moduleExports)).toHaveLength(1)
-		expect(moduleExports).toHaveProperty('rspackPluginTevm')
+describe('public Rspack plugin', () => {
+	it('creates an independent plugin per call', () => {
+		const plugin = rspackPluginTevm()
+		expect(plugin).not.toBe(rspackPluginTevm())
+		expect(plugin.apply).toBeTypeOf('function')
 	})
 
-	it('should include proper JSDoc documentation', async () => {
-		// Get the file content directly to verify documentation
-		const fs = await import('node:fs/promises')
-		const path = await import('node:path')
+	it.each(['README.md', 'docs/README.md', 'docs/globals.md', 'docs/variables/rspackPluginTevm.md'])(
+		'uses the published plugin name and an ESM config in %s',
+		(page) => {
+			const text = read(page)
+			const config = text.match(/```(?:js|javascript)\n(\/\/ rspack\.config\.mjs\n[\s\S]*?)```/)?.[1]
+			expect(config).toContain(`import { rspackPluginTevm } from '${manifest.name}'`)
+			expect(config).toContain('export default')
+			expect(config).not.toMatch(/module\.exports|__dirname|require\(/)
+			for (const [, specifier] of text.matchAll(/import \{ rspackPluginTevm \} from '([^']+)'/g)) {
+				expect(specifier).toBe(manifest.name)
+			}
+		},
+	)
 
-		const filePath = path.resolve('./src/index.js')
-		const fileContent = await fs.readFile(filePath, 'utf-8')
-
-		// Check JSDoc documentation patterns
-		expect(fileContent).toContain('@module')
-		expect(fileContent).toContain('@example')
-
-		// Check for Rspack-specific content
-		expect(fileContent).toContain('rspack')
-		expect(fileContent).toContain('Rust-based')
-		expect(fileContent).toContain('rspackPluginTevm')
+	it('links to the generated plugin options from the documentation home', () => {
+		const home = read('docs/README.md')
+		const path = 'variables/rspackPluginTevm.md'
+		const target = home.match(/\[Plugin options\]\(([^)]+)\)/)?.[1]
+		const base = 'https://github.com/evmts/tevm-bundler/blob/main/packages/rspack/docs/'
+		expect(new URL(target ?? '', base).href).toBe(base + path)
+		expect(existsSync(new URL(`../docs/${path}`, import.meta.url))).toBe(true)
 	})
 })

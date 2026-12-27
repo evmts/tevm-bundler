@@ -2,7 +2,7 @@
 	"name": "@tevm/rspack-plugin",
 	"version": "1.0.0",
 	"private": false,
-	"description": "An (experimental) rspack plugin for tevm",
+	"description": "Compile Solidity imports and export Tevm contracts in Rspack builds",
 	"keywords": [
 		"rspack",
 		"plugin",
@@ -38,6 +38,7 @@
 	"module": "dist/index.js",
 	"types": "types/index.d.ts",
 	"files": [
+		"rspack.d.ts",
 		"dist",
 		"types",
 		"src"
@@ -62,6 +63,7 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
+		"@tevm/solc": "workspace:^",
 		"@tevm/unplugin": "workspace:^"
 	},
 	"devDependencies": {

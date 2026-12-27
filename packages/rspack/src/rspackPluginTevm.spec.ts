@@ -1,50 +1,23 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-
-// Mock the unplugin module
-vi.mock('@tevm/unplugin', () => {
-	return {
-		createUnplugin: vi.fn(() => ({
-			rspack: {
-				name: '@tevm/rspack-plugin',
-				apply: vi.fn(),
-			},
-		})),
-		tevmUnplugin: 'mock-tevm-unplugin',
-	}
-})
-
 import { createUnplugin, tevmUnplugin } from '@tevm/unplugin'
-// Import after mocking
+import { describe, expect, it, vi } from 'vitest'
 import { rspackPluginTevm } from './rspackPluginTevm.js'
 
+const factory = vi.hoisted(() => vi.fn(() => ({ apply: vi.fn() })))
+vi.mock('@tevm/unplugin', () => ({
+	createUnplugin: vi.fn(() => ({ rspack: factory })),
+	tevmUnplugin: vi.fn(),
+}))
+
 describe('rspackPluginTevm', () => {
-	beforeEach(() => {
-		vi.clearAllMocks()
+	it('selects the Rspack factory from the Tevm adapter', () => {
+		expect(createUnplugin).toHaveBeenCalledExactlyOnceWith(tevmUnplugin)
+		expect(rspackPluginTevm).toBe(factory)
 	})
 
-	it('should verify the module exports a value', () => {
-		// Check that the export is defined
-		expect(rspackPluginTevm).toBeDefined()
-
-		// Check that it has properties typical of an Rspack plugin
-		expect(rspackPluginTevm).toHaveProperty('name')
-		expect(rspackPluginTevm).toHaveProperty('apply')
-	})
-
-	it('should verify the plugin has the correct name', () => {
-		// Check that the name property is set correctly
-		expect(rspackPluginTevm.name).toBe('@tevm/rspack-plugin')
-	})
-
-	it('should verify createUnplugin integration', () => {
-		// Verify the create function and its argument are defined
-		expect(createUnplugin).toBeDefined()
-		expect(tevmUnplugin).toBeDefined()
-
-		// Since the module is imported at the top level,
-		// we can't verify the call itself in this test
-		// But we can verify the exports are as expected
-		expect(typeof createUnplugin).toBe('function')
-		expect(tevmUnplugin).toBe('mock-tevm-unplugin')
+	it('forwards the selected compiler to the factory', () => {
+		const options = { solc: '0.8.20' } as const
+		const plugin = rspackPluginTevm(options)
+		expect(factory).toHaveBeenCalledExactlyOnceWith(options)
+		expect(plugin).toBe(factory.mock.results[0]?.value)
 	})
 })

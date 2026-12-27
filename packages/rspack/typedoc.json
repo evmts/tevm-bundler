@@ -3,7 +3,8 @@
 	"out": "./docs",
 	"entryPoints": ["./src/index.js"],
 	"plugin": ["typedoc-plugin-markdown"],
-	"gitRevision": "main",
+	"disableGit": true,
+	"sourceLinkTemplate": "https://github.com/evmts/tevm-bundler/blob/main/packages/rspack/src/{path}#L{line}",
 	"parametersFormat": "table",
 	"propertiesFormat": "table"
 }

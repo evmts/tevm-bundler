@@ -2,10 +2,12 @@
 
 Add `rspackPluginTevm()` to Rspack to compile imported Solidity files.
 Call the factory directly and pass the returned plugin to Rspack.
+Install `@rspack/core` in the host project for the compiler and plugin types.
+TypeScript projects also need `@types/node` for Rspack's Node APIs.
 
 ## Check an Rspack build
 
-Use a [built checkout](../../README.md#development) at `../tevm-bundler`
+Use a [built checkout](https://github.com/evmts/tevm-bundler/blob/main/README.md#development) at `../tevm-bundler`
 and run these commands from your project root.
 
 ```sh
@@ -50,8 +52,11 @@ node dist/bundle.cjs
 ```
 
 Expect `count`, the name of the getter for the public variable.
+For deployment bytecode, rename the file to `Counter.s.sol` and change the
+import to `./Counter.s.sol`.
+
 If you use a generated `Counter.sol.ts` file and an alias fails to pick it
 up, use a relative path such as `./Counter.sol`. The Rspack adapter looks
 for these companion files using relative or absolute paths.
 
-[Plugin options](./docs/variables/rspackPluginTevm.md) · [MIT license](./LICENSE)
+[Plugin options](https://github.com/evmts/tevm-bundler/blob/main/packages/rspack/docs/variables/rspackPluginTevm.md) · [MIT license](./LICENSE)
