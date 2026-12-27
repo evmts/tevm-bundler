@@ -61,6 +61,8 @@ console. The read helper describes the call without executing it.
 
 - Start the build from the project root. The plugin reads configuration
   and resolves `tevm/contract` or `@tevm/contract` from the working directory.
+  Solidity imports from sibling workspaces use the project's runtime. Other
+  package names and subpaths follow the build tool's normal resolution.
 - To select a compiler, pass an exact supported release such as
   `adapters.vite({ solc: '0.8.30' })`. Omit `solc` to use the bundled version.
 - For `Counter.sol`, the plugin checks `Counter.sol.ts`, `Counter.sol.js`,

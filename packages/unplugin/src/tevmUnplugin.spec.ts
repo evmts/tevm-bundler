@@ -1,9 +1,9 @@
 import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { bundler } from '@tevm/base-bundler'
-import { loadConfig } from '@tevm/config'
+import { defaultConfig, loadConfig } from '@tevm/config'
 import { createSolc } from '@tevm/solc'
-import { succeed } from 'effect/Effect'
+import { fail, succeed } from 'effect/Effect'
 import type { UnpluginBuildContext, UnpluginContext } from 'unplugin'
 import { beforeEach, describe, expect, it, type Mock, type MockedFunction, vi } from 'vitest'
 import { tevmUnplugin } from './index.js'
@@ -78,6 +78,9 @@ describe('unpluginFn', () => {
 		await plugin.buildStart?.call(mockPlugin)
 
 		expect(loadConfig).toHaveBeenCalledWith(mockCwd)
+		const loadHook = typeof plugin.load === 'function' ? plugin.load : plugin.load?.handler
+		const result = loadHook?.call(mockPlugin, 'test.sol')
+		expect(await result).toMatchInlineSnapshot('"mockedModule"')
 		expect((bundler as Mock).mock.lastCall).toMatchInlineSnapshot(`
 			[
 			  {
@@ -153,17 +156,15 @@ describe('unpluginFn', () => {
 			  "tevm/contract",
 			]
 		`)
-
-		const loadHook = typeof plugin.load === 'function' ? plugin.load : plugin.load?.handler
-		const result = loadHook?.call(mockPlugin, 'test.sol')
-		expect(await result).toMatchInlineSnapshot('"mockedModule"')
 	})
 
-	it('should watch the tsconfig.json file', async () => {
+	it('uses the default config for a project without a readable config file', async () => {
+		mockLoadConfig.mockReturnValueOnce(fail({ _tag: 'FailedToReadConfigError' }))
 		const plugin = tevmUnplugin({}, {} as any)
-
-		// call buildstart with mockPlugin as this
 		await plugin.buildStart?.call(mockPlugin)
+		const load = typeof plugin.load === 'function' ? plugin.load : plugin.load?.handler
+		await load?.call(mockPlugin, 'test.sol')
+		expect(mockBundler.mock.lastCall?.[0]).toBe(defaultConfig)
 	})
 
 	it('should add module id to watch files if it is a .sol file', async () => {
@@ -275,7 +276,18 @@ describe('unpluginFn', () => {
 	})
 
 	describe('unpluginFn.resolveId', () => {
-		it('should resolve to local @tevm/contract when id starts with @tevm/contract', async () => {
+		it('leaves a missing app dependency to the host resolver', async () => {
+			const plugin = tevmUnplugin({}, {} as any)
+			vi.mocked(createRequire).mockReturnValueOnce({
+				resolve: () => {
+					throw new Error('module missing')
+				},
+			} as any)
+			const hook = typeof plugin.resolveId === 'function' ? plugin.resolveId : plugin.resolveId?.handler
+			expect(await hook?.call(mockPlugin, '@tevm/contract', '/other/Token.sol', {} as any)).toBeNull()
+		})
+
+		it('should resolve the local @tevm/contract entry for a sibling app', async () => {
 			const plugin = tevmUnplugin({}, {} as any)
 			const mockCreateRequre = createRequire as MockedFunction<typeof createRequire>
 			const mockRequireResolve = vi.fn()

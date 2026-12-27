@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module'
-import { dirname, isAbsolute, resolve } from 'node:path'
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { bundler, getContractPath } from '@tevm/base-bundler'
 import { createCache } from '@tevm/bundler-cache'
 import { defaultConfig, loadConfig } from '@tevm/config'
@@ -68,10 +68,28 @@ const resolveSolidityPath = async (context, id, importer, options) => {
 	return /^\.\.?\//.test(id) && importer && isAbsolute(importer) ? resolve(dirname(importer), id) : undefined
 }
 
+const contractEntry = /^@?tevm\/contract$/
+
+/** @param {string} path */
+const inNodeModules = (path) => path.split(/[\\/]/).includes('node_modules')
+
+/**
+ * Importers outside the project cannot necessarily see its contract package.
+ * Use a path boundary so sibling folders like app and app-shared stay distinct.
+ * @param {string | undefined} importer
+ * @param {string} cwd
+ */
+const needsProjectRuntime = (importer, cwd) => {
+	if (!importer) return true
+	if (inNodeModules(importer)) return false
+	const path = relative(cwd, importer)
+	return path === '..' || path.startsWith(`..${sep}`) || isAbsolute(path)
+}
+
 /**
  * Marks the nested `build.resolve` call so the esbuild resolver does not handle its own request.
  */
-const sidecarResolution = Symbol('tevm-sidecar-resolution')
+const nestedResolution = Symbol('tevm-nested-resolution')
 
 /**
  * The part of esbuild's `PluginBuild` used here. esbuild is not a dependency of this package.
@@ -86,23 +104,31 @@ const sidecarResolution = Symbol('tevm-sidecar-resolution')
 
 /**
  * esbuild cannot load a path returned from `resolveId`, because unplugin moves it out of the `file` namespace.
- * This native resolver redirects to the sidecar in the `file` namespace instead.
+ * Use native resolution for runtime sidecars and the project's contract package instead.
  * @param {EsbuildResolver} build
  * @returns {void}
  */
-const setupEsbuildSidecars = (build) => {
+const setupEsbuildResolvers = (build) => {
 	build.onResolve({ filter: /\.sol$/ }, async ({ path, importer, namespace, resolveDir, kind, pluginData }) => {
-		if (pluginData === sidecarResolution) return undefined
+		if (pluginData === nestedResolution) return undefined
 		const resolved = await build.resolve(path, {
 			importer,
 			namespace,
 			resolveDir,
 			kind,
-			pluginData: sidecarResolution,
+			pluginData: nestedResolution,
 		})
 		if (resolved.errors.length > 0 || resolved.external || resolved.namespace !== 'file') return undefined
 		const sidecar = findRuntimeSidecar(resolved.path)
 		return sidecar === undefined ? undefined : { path: sidecar }
+	})
+	// Delegate to esbuild from the project directory to keep its namespace,
+	// export conditions, aliases and external settings intact.
+	build.onResolve({ filter: contractEntry }, async ({ path, importer, namespace, kind, pluginData }) => {
+		const resolveDir = process.cwd()
+		if (pluginData === nestedResolution || !needsProjectRuntime(importer, resolveDir)) return undefined
+		const resolved = await build.resolve(path, { importer, namespace, kind, resolveDir, pluginData: nestedResolution })
+		return resolved.errors.length ? undefined : resolved
 	})
 }
 
@@ -110,11 +136,6 @@ const setupEsbuildSidecars = (build) => {
  * @type {import("unplugin").UnpluginFactory<{solc?: CompilerOption } | undefined, false>}
  */
 export const tevmUnplugin = (options = {}, meta) => {
-	/**
-	 * @type {import("@tevm/config").ResolvedCompilerConfig}
-	 */
-	let config
-
 	// for current release we will hardcode this to solc
 	const parsedSolcVersion = compilerOptionValidator.safeParse(options.solc)
 	if (!parsedSolcVersion.success) {
@@ -124,9 +145,9 @@ export const tevmUnplugin = (options = {}, meta) => {
 
 	const bundler = bundlers.solc
 	/**
-	 * @type {ReturnType<typeof bundler>}
+	 * @type {(sources: Set<string>) => ReturnType<typeof bundler>}
 	 */
-	let moduleResolver
+	let createModuleResolver
 
 	return {
 		name: '@tevm/rollup-plugin',
@@ -136,7 +157,7 @@ export const tevmUnplugin = (options = {}, meta) => {
 		 */
 		enforce: 'pre',
 		async buildStart() {
-			config = await runPromise(
+			const config = await runPromise(
 				loadConfig(process.cwd()).pipe(
 					catchTag('FailedToReadConfigError', () =>
 						logWarning('Unable to find tevm.config.json. Using default config.').pipe(map(() => defaultConfig)),
@@ -147,22 +168,45 @@ export const tevmUnplugin = (options = {}, meta) => {
 			const contractPackage = getContractPath(process.cwd())
 			const versionedSolc =
 				parsedSolcVersion.data === defaultVersion ? defaultSolc : await createSolc(parsedSolcVersion.data)
-			moduleResolver = bundler(config, console, fao, versionedSolc, solcCache, contractPackage)
+			// Each load needs its own list of reads. Parallel compilations share
+			// the compiler and cache but have different watch contexts.
+			createModuleResolver = (sources) =>
+				bundler(
+					config,
+					console,
+					{
+						...fao,
+						readFile: (file, encoding) => {
+							if (file.endsWith('.sol')) sources.add(file)
+							return fao.readFile(file, encoding)
+						},
+					},
+					versionedSolc,
+					solcCache,
+					contractPackage,
+				)
 		},
 		loadInclude: (id) => {
 			return id.endsWith('.sol') && !runtimeSidecarExtensions.some((extension) => fao.existsSync(`${id}${extension}`))
 		},
 		async resolveId(id, importer, resolveOptions) {
-			// to handle the case where the import is coming from a node_module or a different workspace
-			// we need to always point @tevm/contract to the local version
-			if (
-				id.startsWith('@tevm/contract') &&
-				!importer?.startsWith(process.cwd()) &&
-				!importer?.includes('node_modules')
-			) {
-				return createRequire(`${process.cwd()}/`).resolve('@tevm/contract')
+			if (meta?.framework === 'esbuild') return null
+			if (contractEntry.test(id)) {
+				const cwd = process.cwd()
+				if (!needsProjectRuntime(importer, cwd)) return null
+				// Let Rollup and Vite preserve host aliases and export conditions.
+				const resolved = await /** @type {any} */ (this)?.resolve?.(id, join(cwd, 'package.json'), {
+					...resolveOptions,
+					skipSelf: true,
+				})
+				if (resolved) return resolved
+				try {
+					return createRequire(`${cwd}/`).resolve(id)
+				} catch {
+					return null
+				}
 			}
-			if (id.endsWith('.sol') && meta?.framework !== 'esbuild') {
+			if (id.endsWith('.sol')) {
 				const solidityPath = await resolveSolidityPath(/** @type {any} */ (this), id, importer, resolveOptions)
 				return (solidityPath && findRuntimeSidecar(solidityPath)) ?? null
 			}
@@ -171,16 +215,21 @@ export const tevmUnplugin = (options = {}, meta) => {
 		async load(id) {
 			const resolveBytecode = id.endsWith('.s.sol')
 
-			const { code, modules } = await moduleResolver.resolveEsmModule(id, process.cwd(), false, resolveBytecode)
-			Object.values(modules).forEach((module) => {
-				if (module.id.includes('node_modules')) {
-					return
+			const sources = new Set()
+			try {
+				const resolver = createModuleResolver(sources)
+				const { code, modules } = await resolver.resolveEsmModule(id, process.cwd(), false, resolveBytecode)
+				// A cache hit can supply the entire graph without reading any source.
+				for (const module of Object.values(modules)) sources.add(module.id)
+				return code
+			} finally {
+				// A failed first compilation still needs to watch the imports it read.
+				for (const source of sources) {
+					if (!inNodeModules(source)) this.addWatchFile(source)
 				}
-				this.addWatchFile(module.id)
-			})
-			return code
+			}
 		},
-		esbuild: { setup: (build) => setupEsbuildSidecars(/** @type {any} */ (build)) },
+		esbuild: { setup: (build) => setupEsbuildResolvers(/** @type {any} */ (build)) },
 		...{ version: '0.11.2' },
 	}
 }

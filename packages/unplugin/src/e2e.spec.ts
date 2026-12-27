@@ -211,6 +211,8 @@ describe('bundler pipeline e2e', { timeout: 120_000 }, () => {
 		const resolve = vi.fn().mockResolvedValue({ id: join(project, 'contracts/Sidecar.sol'), external: false })
 		expect(await vite.resolveId.call({ resolve }, '@contracts/Sidecar.sol', importer, { isEntry: false })).toBe(sidecar)
 		expect(resolve).toHaveBeenCalledWith('@contracts/Sidecar.sol', importer, { isEntry: false, skipSelf: true })
+		resolve.mockResolvedValue({ id: sidecar, external: false })
+		expect(await vite.resolveId.call({ resolve }, './Sidecar.sol', importer)).toBeNull()
 		resolve.mockResolvedValue({ id: join(project, 'contracts/Sidecar.sol'), external: true })
 		expect(await vite.resolveId.call({ resolve }, './Sidecar.sol', importer)).toBeNull()
 		resolve.mockResolvedValue(null)
@@ -250,6 +252,91 @@ describe('bundler pipeline e2e', { timeout: 120_000 }, () => {
 		expect(await callback(args)).toBeUndefined()
 		resolve.mockResolvedValue({ ...resolved, errors: [{ text: 'not found' }] })
 		expect(await callback(args)).toBeUndefined()
+	})
+
+	it('redirects only the two contract entry points from sibling projects', async () => {
+		const plugin = (tevmUnplugin as any)({}, { framework: 'rollup' })
+		const sibling = `${project}-shared/Token.sol`
+		const resolve = vi.fn().mockResolvedValue({ id: '/app/runtime.mjs', external: false })
+		for (const id of ['@tevm/contract', 'tevm/contract']) {
+			expect(await plugin.resolveId.call({ resolve }, id, sibling, { isEntry: false })).toEqual({
+				id: '/app/runtime.mjs',
+				external: false,
+			})
+			expect(resolve).toHaveBeenCalledWith(id, join(project, 'package.json'), { isEntry: false, skipSelf: true })
+		}
+
+		expect(await plugin.resolveId.call({ resolve }, '@tevm/contract', join(project, 'Token.sol'))).toBeNull()
+		expect(
+			await plugin.resolveId.call({ resolve }, '@tevm/contract', join(sibling, 'node_modules', 'dep', 'Token.sol')),
+		).toBeNull()
+		expect(resolve).toHaveBeenCalledTimes(2)
+		resolve.mockResolvedValue(null)
+		expect(await plugin.resolveId.call({ resolve }, '@tevm/contract', sibling)).toContain('contract')
+	})
+
+	it.each(['@tevm/contract-next-142', '@tevm/contract/package.json', 'tevm/contract/helpers'])(
+		'leaves %s to the host',
+		async (id) => {
+			const plugin = (tevmUnplugin as any)({}, { framework: 'rollup' })
+			expect(await plugin.resolveId.call({}, id, join(dirname(project), 'other', 'Token.sol'))).toBeNull()
+		},
+	)
+
+	it('preserves esbuild resolution conditions and external dependencies on sibling imports', async () => {
+		const plugin = (tevmUnplugin as any)({}, { framework: 'esbuild' })
+		const onResolve = vi.fn()
+		const resolve = vi.fn()
+		plugin.esbuild.setup({ onResolve, resolve })
+		const [{ filter }, callback] = onResolve.mock.calls.find(([options]) => options.filter.test('tevm/contract')) as any
+		expect(filter.test('@tevm/contract')).toBe(true)
+		expect(filter.test('@tevm/contract-next-142')).toBe(false)
+		const args = {
+			path: '@tevm/contract',
+			importer: `${project}-shared/Token.sol`,
+			kind: 'import-statement',
+			namespace: 'file',
+			resolveDir: `${project}-shared`,
+		}
+		expect(await plugin.resolveId.call({}, args.path, args.importer)).toBeNull()
+		const module = { path: join(project, 'runtime.mjs'), namespace: 'file', external: false, errors: [] }
+		resolve.mockResolvedValue(module)
+		expect(await callback(args)).toEqual(module)
+		expect(resolve).toHaveBeenCalledWith(args.path, expect.objectContaining({ kind: args.kind, resolveDir: project }))
+		expect(await callback({ ...args, pluginData: resolve.mock.calls[0]?.[1].pluginData })).toBeUndefined()
+		expect(await callback({ ...args, importer: join(project, 'Token.sol') })).toBeUndefined()
+		expect(resolve).toHaveBeenCalledTimes(1)
+		resolve.mockResolvedValue({ ...module, external: true })
+		expect(await callback({ ...args, path: 'tevm/contract' })).toMatchObject({ external: true })
+		resolve.mockResolvedValue({ errors: [{ text: 'not installed in project' }] })
+		expect(await callback(args)).toBeUndefined()
+	})
+
+	it('registers imported sources even when their first compilation fails', async () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+		try {
+			await inProject(
+				{
+					'tevm.config.json': '{}',
+					'Box.sol': 'pragma solidity ^0.8.20; import "./Base.sol"; contract Box is Base {}',
+					'Base.sol': 'pragma solidity ^0.8.20; contract Base { function (',
+					'Other.sol': 'pragma solidity ^0.8.20; contract Other {uint public value;}',
+				},
+				async (root) => {
+					const { plugin, load, context } = await startPlugin()
+					const other = { addWatchFile: vi.fn() }
+					await Promise.all([
+						expect(load(join(root, 'Box.sol'))).rejects.toThrow('Compilation failed'),
+						expect(plugin.load.call(other, join(root, 'Other.sol'))).resolves.toContain('Other'),
+					])
+					expect(context.addWatchFile).toHaveBeenCalledWith(join(root, 'Base.sol'))
+					expect(context.addWatchFile).not.toHaveBeenCalledWith(join(root, 'Other.sol'))
+					expect(other.addWatchFile.mock.calls).toEqual([[join(root, 'Other.sol')]])
+				},
+			)
+		} finally {
+			error.mockRestore()
+		}
 	})
 
 	it('fails the build on a Solidity compile error', async () => {
