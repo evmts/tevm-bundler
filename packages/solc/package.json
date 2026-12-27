@@ -67,10 +67,10 @@
 		"@tevm/tsconfig": "^1.0.0-next.142",
 		"@tevm/tsupconfig": "^1.0.0-next.148",
 		"abitype": "^1.3.0",
+		"solc": "0.8.39",
 		"solidity-ast": "^0.4.62"
 	},
 	"devDependencies": {
-		"solc": "0.8.39",
 		"vitest": "^4.1.12"
 	},
 	"publishConfig": {

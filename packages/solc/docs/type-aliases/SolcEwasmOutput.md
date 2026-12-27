@@ -8,11 +8,11 @@
 
 > **SolcEwasmOutput** = `object`
 
-Defined in: [solcTypes.ts:673](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L673)
+Defined in: [solcTypes.ts:682](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L682)
 
 ## Properties
 
 | Property | Type | Defined in |
 | ------ | ------ | ------ |
-| <a id="wasm"></a> `wasm` | `string` | [solcTypes.ts:677](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L677) |
-| <a id="wast"></a> `wast` | `string` | [solcTypes.ts:675](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L675) |
+| <a id="wasm"></a> `wasm` | `string` | [solcTypes.ts:686](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L686) |
+| <a id="wast"></a> `wast` | `string` | [solcTypes.ts:684](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L684) |

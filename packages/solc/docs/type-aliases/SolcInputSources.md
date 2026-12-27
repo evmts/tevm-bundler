@@ -8,13 +8,13 @@
 
 > **SolcInputSources**\<`T`\> = `object`
 
-Defined in: [solcTypes.ts:342](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L342)
+Defined in: [solcTypes.ts:351](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L351)
 
 ## Type Parameters
 
 | Type Parameter | Default type |
 | ------ | ------ |
-| `T` *extends* [`SolcLanguage`](SolcLanguage.md) | [`SolcLanguage`](SolcLanguage.md) |
+| <a id="type-parameter-t"></a> `T` *extends* [`SolcLanguage`](SolcLanguage.md) | [`SolcLanguage`](SolcLanguage.md) |
 
 ## Index Signature
 

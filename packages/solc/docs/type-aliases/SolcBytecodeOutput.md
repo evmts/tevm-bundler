@@ -8,7 +8,7 @@
 
 > **SolcBytecodeOutput** = `object` & `Omit`\<[`SolcDeployedBytecodeOutput`](SolcDeployedBytecodeOutput.md), `"immutableReferences"`\>
 
-Defined in: [solcTypes.ts:606](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L606)
+Defined in: [solcTypes.ts:615](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L615)
 
 ## Type Declaration
 

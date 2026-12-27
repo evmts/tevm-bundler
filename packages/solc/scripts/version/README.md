@@ -1,66 +1,21 @@
-# Solc Version Hash Utility
+# Solc release IDs
 
-This utility helps you determine the version hash for a specific version of the Solidity compiler (solc).
-
-## Automated Process
-
-To find the version hash for a new solc version, use the provided script:
+To look up a new compiler version, run this command from `packages/solc` with the desired version.
 
 ```bash
-npm run solc:version <version>
+pnpm solc:version 0.8.39
 ```
 
-Example:
-```bash
-npm run solc:version 0.8.29
-```
+The script installs the specified compiler in a temporary npm project, reads its version and removes the temporary directory. It prints the release ID and creates a patch note in `.changeset`. A failed lookup leaves no note. If the note already exists, review it before retrying because the script will never overwrite it.
 
-The script will:
-1. Create a temporary directory in your system's temp folder
-2. Install the specified solc version
-3. Extract the version hash
-4. Format it correctly
-5. Provide instructions for updating the codebase
-6. Clean up the temporary directory automatically
+## Update the release list
 
-## What to Update After Running the Script
+1. Add the version number to `SolcVersions` in `src/solcTypes.ts`.
+2. Add the mapping to `Releases` in `src/solcTypes.ts` and `releases` in `src/solc.js`.
+3. Update the pinned `solc` runtime dependency in `package.json` and refresh the workspace lockfile.
+4. Run the package tests and regenerate the API docs using `pnpm generate:docs`.
 
-After running the script, you'll need to update the following files:
+## Manual lookup
 
-1. `src/solcTypes.ts`: 
-   - Add the new version to the `SolcVersions` type union
-   - Add the new version to the `Releases` type if necessary
-
-2. `src/solc.js`: 
-   - Add the new version to the `releases` object
-
-3. `package.json`:
-   - Update the `solc` dependency to the new version
-
-## Manual Process (Backup Method)
-
-If the automated script fails, you can follow these manual steps:
-
-1. Install the desired version temporarily:
-```bash
-mkdir -p tmp-solc && cd tmp-solc
-npm init -y
-npm install solc@x.y.z  # Replace x.y.z with the version you want
-```
-
-2. Extract the version hash:
-```bash
-node -e "const solc = require('solc'); console.log(solc.version());"
-```
-
-3. The output will look similar to: `0.8.29+commit.ab55807c.Emscripten.clang`
-
-4. Format the version hash as: `vx.y.z+commit.ab55807c.js` 
-   (where `x.y.z` is the version number and `ab55807c` is the commit hash)
-
-5. Update the files as described above
-
-6. Clean up:
-```bash
-cd .. && rm -rf tmp-solc
-```
+In a temporary npm project with the desired version installed, run `node -p "require('solc').version()"`.
+For example, `0.8.39+commit.ce47f2c8.Emscripten.clang` gives the release ID `v0.8.39+commit.ce47f2c8`. Omit the platform suffix and file extension. The loader adds `.js` to the ID when requesting the compiler. Follow the steps above and add a patch changeset for `@tevm/solc`.

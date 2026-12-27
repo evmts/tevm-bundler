@@ -8,18 +8,18 @@
 
 > **SolcInputDescription**\<`T`\> = `object`
 
-Defined in: [solcTypes.ts:348](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L348)
+Defined in: [solcTypes.ts:357](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L357)
 
 ## Type Parameters
 
 | Type Parameter | Default type |
 | ------ | ------ |
-| `T` *extends* [`SolcLanguage`](SolcLanguage.md) | [`SolcLanguage`](SolcLanguage.md) |
+| <a id="type-parameter-t"></a> `T` *extends* [`SolcLanguage`](SolcLanguage.md) | [`SolcLanguage`](SolcLanguage.md) |
 
 ## Properties
 
 | Property | Type | Defined in |
 | ------ | ------ | ------ |
-| <a id="language"></a> `language` | `T` | [solcTypes.ts:349](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L349) |
-| <a id="settings"></a> `settings?` | [`SolcSettings`](SolcSettings.md) | [solcTypes.ts:352](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L352) |
-| <a id="sources"></a> `sources` | [`SolcInputSources`](SolcInputSources.md)\<`T`\> | [solcTypes.ts:351](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L351) |
+| <a id="language"></a> `language` | `T` | [solcTypes.ts:358](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L358) |
+| <a id="settings"></a> `settings?` | [`SolcSettings`](SolcSettings.md) | [solcTypes.ts:361](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L361) |
+| <a id="sources"></a> `sources` | [`SolcInputSources`](SolcInputSources.md)\<`T`\> | [solcTypes.ts:360](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L360) |

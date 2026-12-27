@@ -8,7 +8,7 @@
 
 > **SolcSecondarySourceLocation** = [`SolcSourceLocation`](SolcSourceLocation.md) & `object`
 
-Defined in: [solcTypes.ts:407](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L407)
+Defined in: [solcTypes.ts:416](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L416)
 
 ## Type Declaration
 

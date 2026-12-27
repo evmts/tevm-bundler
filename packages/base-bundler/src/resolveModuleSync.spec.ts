@@ -59,9 +59,9 @@ describe('resolveModuleSync', () => {
 	}
 
 	const mockSolc = {
-		version: '0.8.17',
-		semver: '0.8.17',
-		license: 'MIT',
+		version: () => '0.8.17',
+		semver: () => '0.8.17',
+		license: () => 'MIT',
 		lowlevel: {
 			compileSingle: vi.fn(),
 			compileMulti: vi.fn(),

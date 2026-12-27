@@ -6,7 +6,7 @@ import type { SolcInputDescription, SolcLanguage } from './solcTypes.js'
 vi.mock('solc', () => {
 	return {
 		default: {
-			version: vi.fn(() => '0.8.35+commit.47b9dedd.Emscripten.clang'),
+			version: vi.fn(() => '0.8.39+commit.ce47f2c8.Emscripten.clang'),
 			compile: vi.fn((_input: string) => {
 				return JSON.stringify({
 					contracts: {
@@ -25,9 +25,9 @@ vi.mock('solc', () => {
 			}),
 			loadRemoteVersion: vi.fn((_version: string, callback: Function) => {
 				callback(null, {
-					version: '0.8.28',
-					semver: '0.8.28',
-					license: 'MIT',
+					version: () => '0.8.28',
+					semver: () => '0.8.28',
+					license: () => 'MIT',
 					compile: vi.fn(),
 				})
 			}),
@@ -114,9 +114,9 @@ describe('solc', () => {
 
 		// Verify structure of returned solc instance
 		expect(solc).toBeDefined()
-		expect(solc.version).toBe('0.8.28')
-		expect(solc.semver).toBe('0.8.28')
-		expect(solc.license).toBe('MIT')
+		expect(solc.version()).toBe('0.8.28')
+		expect(solc.semver()).toBe('0.8.28')
+		expect(solc.license()).toBe('MIT')
 
 		// Verify the compile method exists
 		expect(solc.compile).toBeDefined()
@@ -134,17 +134,24 @@ describe('solc release ids', () => {
 		expect(releases['0.8.30']).toBe('v0.8.30+commit.73712a01')
 	})
 
-	it('lists the bundled 0.8.35 compiler', () => {
-		expect(releases['0.8.35']).toBe('v0.8.35+commit.47b9dedd')
+	it('lists the bundled 0.8.39 compiler', () => {
+		expect(releases['0.8.39']).toBe('v0.8.39+commit.ce47f2c8')
 	})
 
 	it('loads the bundled compiler locally and downloads other releases by exact id', async () => {
 		const solc = (await import('solc')).default as any
 		solc.loadRemoteVersion.mockClear()
-		await createSolc('0.8.35')
+		await createSolc('0.8.39')
 		expect(solc.loadRemoteVersion).not.toHaveBeenCalled()
 		await createSolc('0.8.30')
 		expect(solc.loadRemoteVersion).toHaveBeenCalledWith('v0.8.30+commit.73712a01', expect.any(Function))
+	})
+
+	it('propagates compiler download errors', async () => {
+		const solc = (await import('solc')).default
+		const error = new Error('offline')
+		vi.mocked(solc.loadRemoteVersion).mockImplementationOnce((_id, callback) => callback(error))
+		await expect(createSolc('0.8.28')).rejects.toBe(error)
 	})
 
 	it('rejects unknown releases', async () => {

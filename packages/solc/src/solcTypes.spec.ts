@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, expectTypeOf, it } from 'vitest'
+import type { Solc, SolcModelChecker } from './index.js'
 
 // Since TypeScript types don't exist at runtime, we'll check the file directly for type definitions
 
@@ -43,16 +44,10 @@ describe('solcTypes', () => {
 		}
 	})
 
-	it('should define the Solc interface with the required methods', async () => {
-		const filePath = path.resolve(__dirname, 'solcTypes.ts')
-		const content = await fs.readFile(filePath, 'utf-8')
-
-		// Check for the Solc interface definition with all expected methods
-		expect(content).toContain('export interface Solc')
-		expect(content).toContain('version: string')
-		expect(content).toContain('semver: string')
-		expect(content).toContain('license: string')
-		expect(content).toContain('compile:')
-		expect(content).toContain('loadRemoteVersion:')
+	it('exposes callable metadata and a numeric model checker timeout', () => {
+		expectTypeOf<Solc['version']>().returns.toEqualTypeOf<string>()
+		expectTypeOf<Solc['semver']>().returns.toEqualTypeOf<string>()
+		expectTypeOf<Solc['license']>().returns.toEqualTypeOf<string | undefined>()
+		expectTypeOf<SolcModelChecker['timeout']>().toEqualTypeOf<number | undefined>()
 	})
 })

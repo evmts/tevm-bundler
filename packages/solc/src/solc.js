@@ -151,7 +151,7 @@ export const releases = {
  * ```javascript
  * import { createSolc, solcCompile } from '@tevm/solc'
  *
- * const solc = await createSolc('0.8.30')
+ * const solc = await createSolc('0.8.39')
  *
  * const output = solcCompile(solc, {
  *   language: 'Solidity',
@@ -188,8 +188,9 @@ const bundledSolcFor = (release) => {
  * The release that matches the bundled `solc` package loads locally. Every other
  * release downloads `soljson-<id>.js` from binaries.soliditylang.org on first use,
  * so that call requires network access. The returned instance's `compile`
- * accepts either a {@link import("./solcTypes.js").SolcInputDescription} object
+ * accepts either a {@link SolcInputDescription} object
  * (returning a parsed output object) or a JSON string (returning a JSON string).
+ * Both forms accept optional solc-js callbacks such as `{ import: readSource }`.
  *
  * If you do not need a specific version, use the `solc` package directly — that
  * path involves no download.
@@ -202,9 +203,9 @@ const bundledSolcFor = (release) => {
  * ```javascript
  * import { createSolc, releases } from '@tevm/solc'
  *
- * console.log(releases['0.8.30']) // 'v0.8.30+commit.73712a01'
+ * console.log(releases['0.8.39']) // 'v0.8.39+commit.ce47f2c8'
  *
- * const solc = await createSolc('0.8.30')
+ * const solc = await createSolc('0.8.39')
  * console.log(solc.version())
  * ```
  */
@@ -226,8 +227,11 @@ export const createSolc = async (release) => {
 		))
 	return {
 		...s,
-		compile: (input) => {
-			const output = s.compile(typeof input === 'string' ? input : JSON.stringify(input))
+		compile: (
+			/** @type {string | import('./solcTypes.js').SolcInputDescription} */ input,
+			/** @type {import('./solcTypes.js').SolcCallbacks | undefined} */ callbacks,
+		) => {
+			const output = s.compile(typeof input === 'string' ? input : JSON.stringify(input), callbacks)
 			return typeof input === 'string' ? output : JSON.parse(output)
 		},
 	}

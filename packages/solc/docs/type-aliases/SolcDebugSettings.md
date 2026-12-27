@@ -8,11 +8,11 @@
 
 > **SolcDebugSettings** = `object`
 
-Defined in: [solcTypes.ts:210](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L210)
+Defined in: [solcTypes.ts:219](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L219)
 
 ## Properties
 
 | Property | Type | Defined in |
 | ------ | ------ | ------ |
-| <a id="debuginfo"></a> `debugInfo?` | (`"location"` \| `"snippet"` \| `"*"`)[] | [solcTypes.ts:228](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L228) |
-| <a id="revertstrings"></a> `revertStrings?` | `"default"` \| `"strip"` \| `"debug"` \| `"verboseDebug"` | [solcTypes.ts:217](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L217) |
+| <a id="debuginfo"></a> `debugInfo?` | (`"location"` \| `"snippet"` \| `"*"`)[] | [solcTypes.ts:237](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L237) |
+| <a id="revertstrings"></a> `revertStrings?` | `"default"` \| `"strip"` \| `"debug"` \| `"verboseDebug"` | [solcTypes.ts:226](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L226) |

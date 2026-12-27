@@ -199,12 +199,21 @@ export type SolcModelChecker = {
 	// If the option is not given all targets are checked by default,
 	// except underflow/overflow for Solidity >=0.8.7.
 	// See the Formal Verification section for the targets description.
-	targets?: Array<'underflow' | 'overflow' | 'assert'>
+	targets?: Array<
+		| 'underflow'
+		| 'overflow'
+		| 'assert'
+		| 'constantCondition'
+		| 'divByZero'
+		| 'balance'
+		| 'popEmptyArray'
+		| 'outOfBounds'
+	>
 	// Timeout for each SMT query in milliseconds.
 	// If this option is not given, the SMTChecker will use a deterministic
 	// resource limit by default.
 	// A given timeout of 0 means no resource/time restrictions for any query.
-	timeout?: boolean
+	timeout?: number
 }
 
 export type SolcDebugSettings = {
@@ -926,13 +935,20 @@ export type Releases = {
 	'0.1.1': 'v0.1.1+commit.6ff4cd6'
 }
 
+/** Synchronous callbacks accepted by solc-js during compilation. */
+export type SolcCallbacks = {
+	import?: (path: string) => { contents: string } | { error: string }
+	smtSolver?: (query: string) => { contents: string } | { error: string }
+}
+
 export interface Solc {
-	version: string
-	semver: string
-	license: string
+	version(): string
+	semver(): string
+	license(): string | undefined
 	lowlevel: LowLevelConfig
 	features: FeaturesConfig
-	compile: <T extends SolcLanguage = SolcLanguage>(input: SolcInputDescription<T>) => SolcOutput
+	compile(input: string, callbacks?: SolcCallbacks): string
+	compile<T extends SolcLanguage = SolcLanguage>(input: SolcInputDescription<T>, callbacks?: SolcCallbacks): SolcOutput
 	loadRemoteVersion: (versionString: string, callback: (err: Error | null, solc?: Solc) => void) => void
 	setupMethods: (soljson: any) => void
 }

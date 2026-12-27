@@ -19,6 +19,7 @@
 - [Releases](type-aliases/Releases.md)
 - [SolcAst](type-aliases/SolcAst.md)
 - [SolcBytecodeOutput](type-aliases/SolcBytecodeOutput.md)
+- [SolcCallbacks](type-aliases/SolcCallbacks.md)
 - [SolcContractOutput](type-aliases/SolcContractOutput.md)
 - [SolcDebugSettings](type-aliases/SolcDebugSettings.md)
 - [SolcDeployedBytecodeOutput](type-aliases/SolcDeployedBytecodeOutput.md)

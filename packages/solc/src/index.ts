@@ -4,6 +4,7 @@ export type {
 	Solc,
 	SolcAst,
 	SolcBytecodeOutput,
+	SolcCallbacks,
 	SolcContractOutput,
 	SolcDebugSettings,
 	SolcDeployedBytecodeOutput,

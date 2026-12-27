@@ -8,12 +8,12 @@
 
 > **SolcSourceLocation** = `object`
 
-Defined in: [solcTypes.ts:401](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L401)
+Defined in: [solcTypes.ts:410](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L410)
 
 ## Properties
 
 | Property | Type | Defined in |
 | ------ | ------ | ------ |
-| <a id="end"></a> `end` | `number` | [solcTypes.ts:404](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L404) |
-| <a id="file"></a> `file` | `string` | [solcTypes.ts:402](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L402) |
-| <a id="start"></a> `start` | `number` | [solcTypes.ts:403](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L403) |
+| <a id="end"></a> `end` | `number` | [solcTypes.ts:413](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L413) |
+| <a id="file"></a> `file` | `string` | [solcTypes.ts:411](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L411) |
+| <a id="start"></a> `start` | `number` | [solcTypes.ts:412](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L412) |

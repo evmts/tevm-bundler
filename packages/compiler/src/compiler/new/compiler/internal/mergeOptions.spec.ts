@@ -761,7 +761,7 @@ describe('mergeOptions', () => {
 			const options = {
 				modelChecker: {
 					engine: 'chc',
-					timeout: true,
+					timeout: 20000,
 				},
 			} as const satisfies CompileBaseOptions
 			const overrides = {
@@ -772,7 +772,7 @@ describe('mergeOptions', () => {
 			const result = mergeOptions(options, overrides)
 			expect(result.modelChecker).toEqual({
 				engine: 'bmc',
-				timeout: true,
+				timeout: 20000,
 			})
 		})
 
@@ -788,7 +788,7 @@ describe('mergeOptions', () => {
 			} as const satisfies CompileBaseOptions
 			const overrides = {
 				modelChecker: {
-					timeout: true,
+					timeout: 20000,
 					targets: ['overflow'],
 				},
 			} as const satisfies CompileBaseOptions
@@ -798,7 +798,7 @@ describe('mergeOptions', () => {
 				contracts: {
 					'contracts/A.sol': ['A'],
 				},
-				timeout: true,
+				timeout: 20000,
 				targets: ['overflow'],
 			})
 		})
@@ -893,7 +893,7 @@ describe('mergeOptions', () => {
 					bytecodeHash: 'none',
 				},
 				modelChecker: {
-					timeout: true,
+					timeout: 20000,
 				},
 			} as const satisfies CompileBaseOptions
 			const result = mergeOptions(options, overrides)
@@ -914,7 +914,7 @@ describe('mergeOptions', () => {
 			})
 			expect(result.modelChecker).toEqual({
 				engine: 'chc',
-				timeout: true,
+				timeout: 20000,
 			})
 		})
 

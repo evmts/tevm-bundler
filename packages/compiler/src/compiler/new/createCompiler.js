@@ -60,8 +60,10 @@ export const createCompiler = (options) => {
 	const logger =
 		options?.logger ?? createLogger({ name: '@tevm/compiler', level: options?.loggingLevel ?? defaults.loggingLevel })
 	let _solcInstance = options?.solc
+	// solc-js returns a full build identifier. Older injected instances may expose a string.
+	const version = typeof _solcInstance?.semver === 'function' ? _solcInstance.semver() : _solcInstance?.semver
 	/** @type {string | undefined} */
-	let _solcVersion = options?.solc?.semver
+	let _solcVersion = typeof version === 'string' ? version.split('+')[0] : undefined
 
 	/**
 	 * @returns {import('@tevm/solc').Solc}

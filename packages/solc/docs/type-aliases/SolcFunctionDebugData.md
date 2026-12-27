@@ -8,13 +8,13 @@
 
 > **SolcFunctionDebugData** = `object`
 
-Defined in: [solcTypes.ts:639](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L639)
+Defined in: [solcTypes.ts:648](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L648)
 
 ## Properties
 
 | Property | Type | Defined in |
 | ------ | ------ | ------ |
-| <a id="entrypoint"></a> `entryPoint?` | `number` | [solcTypes.ts:640](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L640) |
-| <a id="id"></a> `id?` | `number` \| `null` | [solcTypes.ts:641](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L641) |
-| <a id="parameterslots"></a> `parameterSlots?` | `number` | [solcTypes.ts:642](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L642) |
-| <a id="returnslots"></a> `returnSlots?` | `number` | [solcTypes.ts:643](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L643) |
+| <a id="entrypoint"></a> `entryPoint?` | `number` | [solcTypes.ts:649](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L649) |
+| <a id="id"></a> `id?` | `number` \| `null` | [solcTypes.ts:650](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L650) |
+| <a id="parameterslots"></a> `parameterSlots?` | `number` | [solcTypes.ts:651](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L651) |
+| <a id="returnslots"></a> `returnSlots?` | `number` | [solcTypes.ts:652](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L652) |

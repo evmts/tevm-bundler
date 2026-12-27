@@ -112,6 +112,14 @@ describe('createCompiler', () => {
 			expect(compiler).toBeDefined()
 		})
 
+		it('matches an injected solc-js build to its requested release', () => {
+			const compiler = createCompiler({
+				solc: { ...mockSolc, semver: () => '0.8.20+commit.a1b79de6.Emscripten.clang' },
+			})
+			expect(() => compiler.compileSource(SimpleContract.source, { solcVersion: '0.8.20' })).not.toThrow()
+			expect(() => compiler.compileSource(SimpleContract.source, { solcVersion: '0.8.19' })).toThrow(SolcError)
+		})
+
 		it('should create compiler with pre-loaded solc', () => {
 			const compiler = createCompiler({
 				solc: mockSolc,

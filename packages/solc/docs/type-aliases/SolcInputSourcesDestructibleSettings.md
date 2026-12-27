@@ -8,11 +8,11 @@
 
 > **SolcInputSourcesDestructibleSettings** = `object`
 
-Defined in: [solcTypes.ts:335](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L335)
+Defined in: [solcTypes.ts:344](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L344)
 
 ## Properties
 
 | Property | Type | Defined in |
 | ------ | ------ | ------ |
-| <a id="content"></a> `content` | `string` | [solcTypes.ts:339](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L339) |
-| <a id="keccak256"></a> `keccak256?` | `HexNumber` | [solcTypes.ts:337](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/solc/src/solcTypes.ts#L337) |
+| <a id="content"></a> `content` | `string` | [solcTypes.ts:348](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L348) |
+| <a id="keccak256"></a> `keccak256?` | `HexNumber` | [solcTypes.ts:346](https://github.com/evmts/tevm-bundler/blob/main/packages/solc/src/solcTypes.ts#L346) |
