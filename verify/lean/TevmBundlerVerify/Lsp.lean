@@ -79,4 +79,25 @@ theorem solidityUri_creates_virtualCode {path : Str} (h : isSolidityUri path = t
 #guard isSolidityUri "/p/A.sol".toList == true
 #guard isSolidityUri "/p/A.ts".toList == false
 
+/-- Without a Solidity language override, the router accepts exactly the paths with the suffix. -/
+theorem virtual_auto_iff (path : Str) :
+    createsVirtualCode false path = true ↔ ∃ base, path = base ++ solSuffix := by
+  simpa [createsVirtualCode] using endsWith_iff path solSuffix
+
+/-- A generated declaration file is routed only by an explicit language override. -/
+theorem declaration_routing (base : Str) (language : Bool) :
+    createsVirtualCode language (base ++ dtsExt) = language := by
+  simp [createsVirtualCode, endsWith, dtsExt, solSuffix, startsWith]
+
+/-- Every module the build plugin compiles also gets an editor document. -/
+theorem compiled_uses_editor {fs : Str → Bool} {id : Str} (h : loadInclude fs id = true)
+    (language : Bool) : createsVirtualCode language id = true :=
+  solidityUri_creates_virtualCode (loadInclude_requires_sol h) language
+
+/-- Runtime sidecars suppress compilation but do not disable the editor for the source. -/
+theorem sidecar_editor_split {fs : Str → Bool} {id e : Str}
+    (src : isSolidityUri id = true) (he : e ∈ sidecarExts) (existsOnDisk : fs (id ++ e) = true) :
+    loadInclude fs id = false ∧ createsVirtualCode false id = true :=
+  ⟨loadInclude_sidecar_suppresses he existsOnDisk, solidityUri_creates_virtualCode src false⟩
+
 end TevmBundler

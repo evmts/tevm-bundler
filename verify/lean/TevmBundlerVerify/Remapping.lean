@@ -270,4 +270,58 @@ private def str (s : String) : Str := s.toList
 #guard isWithin (str "/p/lib") (str "/p/lib/a/B.sol") (str "/p/lib/") (str "a/B.sol") == true
 #guard isWithin (str "/p/lib") (str "/p/lib-evil/B.sol") (str "/p/lib/") (str "../lib-evil/B.sol") == false
 
+/-- Falling through to ordinary resolution means that no configured prefix matched. -/
+theorem select_miss_iff (rs : List Remap) (imp : Str) :
+    select rs imp = none ↔ ∀ kv ∈ rs, startsWith imp kv.1 = false := by
+  constructor
+  · intro miss kv hk
+    cases e : startsWith imp kv.1 with
+    | false => rfl
+    | true =>
+      have someMatch := select_complete hk e
+      simp [miss] at someMatch
+  · intro noMatch
+    cases h : select rs imp with
+    | none => rfl
+    | some kv =>
+      obtain ⟨hk, hm⟩ := select_sound h
+      simp [noMatch kv hk] at hm
+
+/-- Appending configuration layers cannot turn a match into a miss or shorten it. -/
+theorem select_extended {rs : List Remap} {imp : Str} {winner : Remap}
+    (h : select rs imp = some winner) (extra : List Remap) :
+    ∃ next, select (rs ++ extra) imp = some next ∧ winner.1.length ≤ next.1.length := by
+  obtain ⟨hk, hm⟩ := select_sound h
+  have retained := List.mem_append_left extra hk
+  cases e : select (rs ++ extra) imp with
+  | none => simp [(select_miss_iff _ _).mp e winner retained] at hm
+  | some next => exact ⟨next, rfl, select_longest e winner retained hm⟩
+
+/-- An appended layer containing no more specific matches leaves the winning key unchanged. -/
+theorem select_preserve_key {rs extra : List Remap} {imp : Str} {winner : Remap}
+    (h : select rs imp = some winner)
+    (limit : ∀ kv ∈ extra, startsWith imp kv.1 = true → kv.1.length ≤ winner.1.length) :
+    ∃ next, select (rs ++ extra) imp = some next ∧ next.1 = winner.1 := by
+  obtain ⟨next, hn, lower⟩ := select_extended h extra
+  obtain ⟨member, doesMatch⟩ := select_sound hn
+  have upper : next.1.length ≤ winner.1.length := by
+    rcases List.mem_append.mp member with old | added
+    · exact select_longest h next old doesMatch
+    · exact limit next added doesMatch
+  exact ⟨next, hn, prefix_eq_of_length doesMatch (select_sound h).2 (Nat.le_antisymm upper lower)⟩
+
+/-- A strictly more specific rule overrides an existing match even when appended last. -/
+theorem select_override {rs : List Remap} {imp : Str} {winner fresh : Remap}
+    (h : select rs imp = some winner) (doesMatch : startsWith imp fresh.1 = true)
+    (longer : winner.1.length < fresh.1.length) :
+    select (rs ++ [fresh]) imp = some fresh := by
+  obtain ⟨next, hn, _⟩ := select_extended h [fresh]
+  obtain ⟨member, hm⟩ := select_sound hn
+  rcases List.mem_append.mp member with old | added
+  · have upper := select_longest h next old hm
+    have lower := select_longest hn fresh (by simp) doesMatch
+    omega
+  · have eq : next = fresh := by simpa using added
+    exact eq ▸ hn
+
 end TevmBundler

@@ -326,4 +326,52 @@ theorem resolve_finite_exact {imports : Nat → List Nat} (us : List Nat) (root 
     intro v
     exact resolve_exact hresolve v
 
+/-- Adding dependencies can extend the closure but cannot evict an old dependency.
+Only edges out of modules in the old result matter. -/
+theorem resolve_grows {a b : Nat → List Nat} {root fa fb : Nat} {xs ys : List Nat}
+    (ha : resolve a fa root = some xs) (hb : resolve b fb root = some ys)
+    (edges : ∀ v ∈ xs, ∀ w ∈ a v, w ∈ b v) :
+    ∀ w ∈ xs, w ∈ ys := by
+  intro w hw
+  have path := (resolve_exact ha w).mp hw
+  clear hw
+  induction path with
+  | root => exact (resolve_closed hb).1
+  | @step u v prev edge ih =>
+    exact (resolve_closed hb).2 u ih v (edges u ((resolve_exact ha u).mpr prev) v edge)
+
+/-- Import order and repeated declarations can change traversal order, never membership. -/
+theorem resolve_same_edges {a b : Nat → List Nat} {root fa fb : Nat} {xs ys : List Nat}
+    (ha : resolve a fa root = some xs) (hb : resolve b fb root = some ys)
+    (edges : ∀ v w, w ∈ a v ↔ w ∈ b v) (w : Nat) :
+    w ∈ xs ↔ w ∈ ys := by
+  exact ⟨resolve_grows ha hb (fun v _ m => (edges v m).mp) w,
+    resolve_grows hb ha (fun v _ m => (edges v m).mpr) w⟩
+
+/-- Rebuilding after edits outside the old closure cannot pull any new modules into it. -/
+theorem resolve_unrelated_edit {a b : Nat → List Nat} {root fa fb : Nat} {xs ys : List Nat}
+    (ha : resolve a fa root = some xs) (hb : resolve b fb root = some ys)
+    (same : ∀ v ∈ xs, a v = b v) (w : Nat) :
+    w ∈ xs ↔ w ∈ ys := by
+  constructor
+  · exact resolve_grows ha hb (fun v hv m h => by rwa [← same v hv]) w
+  · intro hw
+    have path := (resolve_exact hb w).mp hw
+    clear hw
+    induction path with
+    | root => exact (resolve_closed ha).1
+    | @step u v _ edge ih =>
+      exact (resolve_closed ha).2 u ih v (by rwa [same u ih])
+
+/-- Resolving an imported file as its own entry never reaches outside the parent's build. -/
+theorem resolve_subgraph {a : Nat → List Nat} {root child fa fb : Nat} {xs ys : List Nat}
+    (ha : resolve a fa root = some xs) (hb : resolve a fb child = some ys)
+    (h : child ∈ xs) : ∀ w ∈ ys, w ∈ xs := by
+  intro w hw
+  have path := (resolve_exact hb w).mp hw
+  clear hw
+  induction path with
+  | root => exact h
+  | @step u v _ edge ih => exact (resolve_closed ha).2 u ih v edge
+
 end TevmBundler.Graph
