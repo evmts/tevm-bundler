@@ -20,7 +20,7 @@ used by Tevm bundlers to read and write files during the Solidity compilation pr
 ## Example
 
 ```javascript
-import { bunFileAccesObject } from '@tevm/bun'
+import { bunFileAccesObject } from '@tevm/bun-plugin'
 import { bundler } from '@tevm/base-bundler'
 
 // Use in Tevm bundler

@@ -13,7 +13,7 @@
  * import { plugin } from 'bun'
  *
  * // Register the plugin with Bun
- * plugin(bunPluginTevm({}))
+ * await plugin(bunPluginTevm({}))
  * ```
  *
  * Configure in bunfig.toml:
@@ -23,15 +23,12 @@
  *
  * Once configured, you can import Solidity files directly:
  * ```typescript
- * import { Counter } from './contracts/Counter.sol'
+ * // Deployment bytecode is only generated for files ending in .s.sol
+ * import { Counter } from './contracts/Counter.s.sol'
  *
  * // Access contract metadata
  * console.log(Counter.abi)
- *
- * // Use with Tevm
- * const client = createMemoryClient()
- * const deployed = await client.deployContract(Counter)
- * const count = await deployed.read.count()
+ * console.log(Counter.bytecode)
  * ```
  */
 

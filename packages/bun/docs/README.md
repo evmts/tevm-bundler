@@ -2,21 +2,20 @@
 
 ***
 
-# @tevm/plugin-bun
+# @tevm/bun-plugin
 
-A bun plugin for importing solidity files.
+A Bun plugin for importing Solidity files.
 
 ### Installation
 
-Install build dependencies
-
-```typescript
-pnpm install -D bun-types @tevm/bun-plugin @tevm/ts-plugin @tevm/contract solc
+```sh
+pnpm add -D bun-types @tevm/bun-plugin @tevm/ts-plugin
+pnpm add @tevm/contract
 ```
 
 ### Usage
 
-See [docs](./docs/functions/tevmBunPlugin.md) 
+See [docs](./functions/bunPluginTevm.md)
 
 ## License 📄
 

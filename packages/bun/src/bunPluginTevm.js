@@ -26,10 +26,10 @@ import { bunFileAccesObject } from './bunFileAccessObject.js'
  * import { plugin } from 'bun'
  *
  * // Initialize with default options
- * plugin(bunPluginTevm({}))
+ * await plugin(bunPluginTevm({}))
  *
  * // Or with a specific Solidity compiler version
- * plugin(bunPluginTevm({ solc: '0.8.20' }))
+ * // await plugin(bunPluginTevm({ solc: '0.8.20' }))
  * ```
  *
  * #### Configure in bunfig.toml
@@ -51,32 +51,19 @@ import { bunFileAccesObject } from './bunFileAccessObject.js'
  * #### Using imported Solidity contracts
  * ```typescript
  * // Import Solidity contracts directly
- * import { ERC20 } from '@openzeppelin/contracts/token/ERC20/ERC20.sol'
- * import { createMemoryClient } from 'tevm'
+ * // Deployment bytecode is only generated for files ending in .s.sol
+ * import { ERC20 } from './contracts/ERC20.s.sol'
  *
  * // Access contract metadata
  * console.log('ABI:', ERC20.abi)
  * console.log('Human-readable ABI:', ERC20.humanReadableAbi)
  * console.log('Bytecode:', ERC20.bytecode)
- *
- * // Deploy and interact with the contract
- * const client = createMemoryClient()
- *
- * // Deploy the contract
- * const deployed = await client.deployContract(ERC20)
- *
- * // Call contract methods
- * const name = await deployed.read.name()
- * const tx = await deployed.write.transfer(
- *   "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
- *   1000n
- * )
  * ```
  *
  * ### How it works
  *
  * Under the hood, the plugin processes Solidity files and generates JavaScript modules
- * that create Tevm Contract instances. For example, importing ERC20.sol results in code
+ * that create Tevm Contract instances. For example, importing ERC20.s.sol results in code
  * like:
  *
  * ```typescript
@@ -84,7 +71,7 @@ import { bunFileAccesObject } from './bunFileAccessObject.js'
  *
  * export const ERC20 = createContract({
  *   name: 'ERC20',
- *   humanReadableAbi: [ 'function balanceOf(address): uint256', ... ],
+ *   humanReadableAbi: ['function balanceOf(address) view returns (uint256)'],
  *   bytecode: '0x...',
  *   deployedBytecode: '0x...',
  * })
@@ -97,13 +84,13 @@ import { bunFileAccesObject } from './bunFileAccessObject.js'
  *
  * ```json
  * {
- *   "foundryProject": true,       // Is this a Foundry project? (or path to project)
- *   "libs": ["lib"],              // Library directories
- *   "remappings": {               // Import remappings (like in Foundry)
+ *   "foundryProject": true,
+ *   "libs": ["lib"],
+ *   "remappings": {
  *     "foo": "vendored/foo"
  *   },
- *   "debug": true,                // Enable debug logging
- *   "cacheDir": ".tevm"           // Cache directory for compiled contracts
+ *   "debug": true,
+ *   "cacheDir": ".tevm"
  * }
  * ```
  *
@@ -111,7 +98,7 @@ import { bunFileAccesObject } from './bunFileAccessObject.js'
  *
  * @see {@link https://tevm.sh/learn/solidity-imports/ | Tevm Solidity Import Documentation}
  */
-export const bunPluginTevm = ({ solc = defaultSolc.version }) => {
+export const bunPluginTevm = ({ solc }) => {
 	return {
 		name: '@tevm/bun-plugin',
 		async setup(build) {
@@ -130,29 +117,20 @@ export const bunPluginTevm = ({ solc = defaultSolc.version }) => {
 				config,
 				console,
 				bunFileAccesObject,
-				solc === defaultSolc.version ? defaultSolc : await createSolc(solc),
+				solc === undefined || solc === defaultSolc.version().split('+')[0] ? defaultSolc : await createSolc(solc),
 				solcCache,
 			)
 
-			/**
-			 * Resolver for @tevm/contract imports
-			 *
-			 * This resolver ensures that @tevm/contract is correctly resolved
-			 * when imported from compiled Solidity files that might be in different
-			 * locations (node_modules, monorepo packages, etc.)
-			 */
-			build.onResolve({ filter: /^@tevm\/contract/ }, ({ path, importer }) => {
-				if (
-					path.startsWith('@tevm/contract') &&
-					!importer.startsWith(process.cwd()) &&
-					!importer.includes('node_modules')
-				) {
-					return {
-						path: require.resolve('@tevm/contract'),
-					}
-				}
-				return {
-					path: require.resolve(path),
+			// Generated imports use the app's installation, even for Solidity sources outside the app.
+			// Bun calls this hook again inside require.resolve. Let the nested lookup use its native resolver.
+			let resolving = false
+			build.onResolve({ filter: /^@tevm\/contract(\/|$)/ }, ({ path }) => {
+				if (resolving) return undefined
+				resolving = true
+				try {
+					return { path: require.resolve(path, { paths: [process.cwd()] }) }
+				} finally {
+					resolving = false
 				}
 			})
 
@@ -170,10 +148,12 @@ export const bunPluginTevm = ({ solc = defaultSolc.version }) => {
 				const filePaths = [`${path}.ts`, `${path}.js`, `${path}.mjs`, `${path}.cjs`]
 				const existsArr = await Promise.all(filePaths.map((filePath) => bunFileAccesObject.exists(filePath)))
 				for (const [i, exists] of existsArr.entries()) {
-					if (exists) {
+					const sidecar = filePaths[i]
+					if (exists && sidecar) {
 						return {
-							contents: await bunFileAccesObject.readFile(/** @type {any} */ (filePaths[i]), 'utf8'),
-							watchFiles: [filePaths[i]],
+							contents: await bunFileAccesObject.readFile(sidecar, 'utf8'),
+							loader: sidecar.endsWith('.ts') ? 'ts' : 'js',
+							watchFiles: [sidecar],
 						}
 					}
 				}

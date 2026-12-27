@@ -1,8 +1,12 @@
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { exists, readFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { bundler } from '@tevm/base-bundler'
 import { createCache } from '@tevm/bundler-cache'
 import { defaultConfig, loadConfig } from '@tevm/config'
-import { catchTag, logWarning, map } from 'effect/Effect'
+import { catchTag, logWarning, map, runSync } from 'effect/Effect'
+import defaultSolc from 'solc'
 import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest'
 import { file } from './bunFile.js'
 import { bunFileAccesObject } from './bunFileAccessObject.js'
@@ -78,7 +82,7 @@ mockBundler.mockReturnValue({
 	resolveEsmModule: vi.fn(),
 })
 
-const mockCwd = 'mock/process/dot/cwd'
+const mockCwd = import.meta.dirname
 vi.stubGlobal('process', {
 	...process,
 	cwd: () => mockCwd,
@@ -173,6 +177,7 @@ describe('bunPluginTevm', () => {
 
 		expect(result).toEqual({
 			contents: 'export const ExampleContract = {abi: {}}',
+			loader: 'ts',
 			watchFiles: [`${contractPath}.ts`],
 		})
 	})
@@ -217,6 +222,54 @@ describe('bunPluginTevm', () => {
 			importer: 'node_modules/some-package/index.js',
 		})
 		expect(resolved.path).toEqual(require.resolve('@tevm/contract'))
+	})
+
+	it('should resolve @tevm/contract and its subpaths from the app rather than the plugin', async () => {
+		const appRoot = realpathSync(mkdtempSync(join(tmpdir(), 'tevm-bun-plugin-')))
+		const contractDir = join(appRoot, 'node_modules', '@tevm', 'contract')
+		mkdirSync(contractDir, { recursive: true })
+		writeFileSync(join(contractDir, 'package.json'), JSON.stringify({ main: 'index.js' }))
+		writeFileSync(join(contractDir, 'index.js'), '')
+		writeFileSync(join(contractDir, 'sub.js'), '')
+		const originalCwd = process.cwd
+		process.cwd = () => appRoot
+
+		try {
+			const mockBuild = { onResolve: vi.fn(), onLoad: vi.fn() } as any
+			await bunPluginTevm({}).setup(mockBuild)
+			const [{ filter }, onResolveFn] = mockBuild.onResolve.mock.calls[0]
+
+			for (const importer of [join(appRoot, 'Counter.sol'), '/outside/Counter.sol']) {
+				expect(onResolveFn({ path: '@tevm/contract', importer }).path).toBe(join(contractDir, 'index.js'))
+				expect(onResolveFn({ path: '@tevm/contract/sub.js', importer }).path).toBe(join(contractDir, 'sub.js'))
+			}
+			expect(filter.test('@tevm/contract')).toBe(true)
+			expect(filter.test('@tevm/contract/sub.js')).toBe(true)
+			expect(filter.test('@tevm/contract-other')).toBe(false)
+		} finally {
+			process.cwd = originalCwd
+			rmSync(appRoot, { recursive: true, force: true })
+		}
+	})
+
+	it('defers nested lookups to Bun and recovers after a missing subpath', async () => {
+		const build = { onLoad: vi.fn(), onResolve: vi.fn() } as any
+		await bunPluginTevm({}).setup(build)
+		const [, resolveContract] = build.onResolve.mock.calls[0]
+		const request = { path: '@tevm/contract' }
+		expect(() => resolveContract({ path: '@tevm/contract/missing-file.js' })).toThrow()
+
+		// Simulate Bun synchronously invoking onResolve again during the outer lookup.
+		const cwd = vi.spyOn(process, 'cwd').mockImplementationOnce(() => {
+			expect(resolveContract(request)).toBeUndefined()
+			return mockCwd
+		})
+		try {
+			expect(resolveContract(request).path).toBe(require.resolve(request.path))
+			expect(cwd).toHaveBeenCalled()
+		} finally {
+			cwd.mockRestore()
+		}
 	})
 
 	it('should resolve solidity file using @tevm/base-bundler when neither .d.ts nor .ts files exist', async () => {
@@ -376,6 +429,7 @@ describe('bunPluginTevm', () => {
 		// Manually map the expected result structure
 		expect(result).toEqual({
 			contents: 'export const Test = {}',
+			loader: 'js',
 			watchFiles: ['test.sol.js'],
 		})
 	})
@@ -482,6 +536,7 @@ describe('bunPluginTevm', () => {
 		// Verify it handled .mjs file correctly
 		expect(resultMjs).toEqual({
 			contents: 'export const TestMjs = {}',
+			loader: 'js',
 			watchFiles: ['test.sol.mjs'],
 		})
 
@@ -516,6 +571,7 @@ describe('bunPluginTevm', () => {
 		// Verify it handled .cjs file correctly
 		expect(resultCjs).toEqual({
 			contents: 'export const TestCjs = {}',
+			loader: 'js',
 			watchFiles: ['test.sol.cjs'],
 		})
 	})
@@ -547,41 +603,25 @@ describe('bunPluginTevm', () => {
 		expect(mockCreateSolc).toHaveBeenCalledWith('0.8.20')
 	})
 
-	it('should pass the correct configuration to the bundler', async () => {
-		// This is a simplified test that just verifies the bundler is called with config parameters
-		// without trying to test the Effect chain
+	it('should use the bundled compiler when its version is requested explicitly', async () => {
+		const { createSolc } = await import('@tevm/solc')
+		const bundledVersion = defaultSolc.version().split('+')[0]
 
-		// Create a test configuration object
-		const configObj = {
-			debug: true,
-			cacheDir: 'custom-cache',
-			foundryProject: true,
-		}
+		await bunPluginTevm({ solc: bundledVersion }).setup({ onLoad: vi.fn(), onResolve: vi.fn() } as any)
 
-		// Reset and setup our mocks
-		mockBundler.mockClear()
-		mockCreateCache.mockClear()
+		expect(createSolc).not.toHaveBeenCalled()
+		expect(mockBundler.mock.calls[0]?.[3]).toBe(defaultSolc)
+	})
 
-		// Mock the bundler to capture inputs
-		mockBundler.mockReturnValue({
-			resolveEsmModule: vi.fn().mockReturnValue({
-				code: 'mockCode',
-				modules: {},
-			}),
-		})
+	it('passes the loaded configuration and cache through setup', async () => {
+		const config = { ...defaultConfig, cacheDir: 'custom-cache' }
+		const cache = {}
+		vi.mocked(runSync).mockReturnValueOnce(config)
+		mockCreateCache.mockReturnValueOnce(cache)
+		await bunPluginTevm({}).setup({ onLoad: vi.fn(), onResolve: vi.fn() } as any)
 
-		// Call bundler directly with our test objects to verify the parameters
-		// This simulates what happens inside the plugin without running the full setup
-		bundler(configObj, console, bunFileAccesObject, { version: '0.8.20' }, {})
-
-		// Verify bundler was called with the right config object
-		expect(mockBundler).toHaveBeenCalledTimes(1)
-		expect(mockBundler.mock.calls[0][0]).toEqual(configObj)
-
-		// Also test createCache with custom cache dir
-		createCache('custom-cache', bunFileAccesObject, process.cwd())
-
-		// Verify createCache was called with the custom cache dir
-		expect(mockCreateCache).toHaveBeenCalledWith('custom-cache', bunFileAccesObject, process.cwd())
+		expect(mockLoadConfig).toHaveBeenCalledWith(mockCwd)
+		expect(mockCreateCache).toHaveBeenCalledWith('custom-cache', bunFileAccesObject, mockCwd)
+		expect(mockBundler).toHaveBeenCalledExactlyOnceWith(config, console, bunFileAccesObject, defaultSolc, cache)
 	})
 })
