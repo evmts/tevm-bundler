@@ -32,21 +32,15 @@ class ImportDoesNotExistError extends Error {
  * @returns {import("effect/Effect").Effect<ReadonlyArray<import("./types.js").ResolvedImport>, ResolveImportsError, never>}
  * @example
  * ```ts
- * const pathToSolidity = path.join(__dirname, '../Contract.sol')
- * const code = fs.readFileSync(pathToSolidity, 'utf8'),
- * const remappings = {}
- * const lib = []
+ * import { readFile } from 'node:fs/promises'
+ * import { resolve } from 'node:path'
+ * import { runPromise } from 'effect/Effect'
+ * import { resolveImports } from './resolveImports.js'
  *
- * const imports = runPromise(
- *   resolveImports(
- *     pathToSolidity,
- *     code,
- *     remappings,
- *     libs,
- *     false
- *   )
- * )
- * console.log(imports) // [{ updated: '/path/to/Contract.sol', absolute: '/path/to/Contract.sol', original: '../Contract.sol' }]
+ * const entry = resolve('Contract.sol')
+ * const code = await readFile(entry, 'utf8')
+ * const imports = await runPromise(resolveImports(entry, code, {}, [], false))
+ * console.log(imports)
  * ```
  */
 export const resolveImports = (absolutePath, code, remappings, libs, sync) => {

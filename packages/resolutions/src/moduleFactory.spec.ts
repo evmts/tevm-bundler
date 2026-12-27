@@ -195,3 +195,16 @@ describe('moduleFactory', () => {
 		expect(mainModule?.code).toContain('pragma solidity >=0.8.0;')
 	})
 })
+
+it.each([true, false])('retains the supplied entry ID for back edges (sync %s)', async (sync) => {
+	const dir = join(__dirname, 'fixtures', 'circular')
+	const entry = `${dir}/nested/../ContractA.sol`
+	const other = join(dir, 'ContractB.sol').replaceAll('\\', '/')
+	const graph = await runPromise(
+		moduleFactory(entry, readFileSync(join(dir, 'ContractA.sol'), 'utf8'), {}, [], fao, sync),
+	)
+	expect(graph.size).toBe(2)
+	expect(graph.get(entry)?.importedIds).toEqual([other])
+	expect(graph.get(other)?.importedIds).toEqual([entry])
+	expect(graph.get(other)?.code).toContain(JSON.stringify(entry))
+})

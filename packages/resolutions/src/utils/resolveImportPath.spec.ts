@@ -1,3 +1,4 @@
+import { join } from 'node:path'
 import { flip, runPromise, runSync } from 'effect/Effect'
 import { describe, expect, it } from 'vitest'
 import { resolveImportPath } from './resolveImportPath.js'
@@ -88,4 +89,10 @@ describe('resolveImportPath regressions', () => {
 			'/project/lib/b/B.sol',
 		)
 	})
+})
+
+it.each([true, false])('looks up dot-prefixed library names (sync %s)', async (sync) => {
+	const lib = join(__dirname, '../fixtures/lib')
+	const id = await runPromise(resolveImportPath(join(__dirname, 'App.sol'), '.deps/Token.sol', {}, [lib], sync))
+	expect(id).toBe(join(lib, '.deps/Token.sol').replaceAll('\\', '/'))
 })

@@ -61,7 +61,8 @@ def handleRemap (cwd importer imp : Str) (remaps : List Remap) : List Char :=
     if isWithin (render value) target value rest then "OK".toList ++ tab ++ encodeHex target
     else "ESCAPE".toList
   | none =>
-    if startsWith imp ['.'] then
+    let normalized := formatPath imp
+    if startsWith normalized ['.', '/'] || startsWith normalized ['.', '.', '/'] then
       let dirSegs := (resolveSegs cwdSegs importer).dropLast
       "LOCAL".toList ++ tab ++ encodeHex (formatPath (renderAbs (resolveFormatted dirSegs imp)))
     else "NODE".toList

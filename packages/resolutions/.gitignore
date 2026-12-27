@@ -48,3 +48,6 @@ Thumbs.db
 
 # My personal files
 .zshrc
+
+# TypeDoc includes public interfaces under docs/types.
+!docs/types/

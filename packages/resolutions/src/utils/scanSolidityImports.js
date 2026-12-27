@@ -145,3 +145,5 @@ export const scanSolidityImports = (code) => {
 	}
 	return imports
 }
+
+export { skipComment, skipString }

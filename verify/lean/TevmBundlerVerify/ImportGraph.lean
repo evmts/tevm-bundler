@@ -2,7 +2,8 @@
 # Solidity import graph traversal
 
 Model of the worklist loop of `moduleFactory` in `packages/resolutions/src/moduleFactory.js`.
-Modules are numbered. `imports n` is the list `resolveImports` returns for module `n`.
+Modules are numbered. `imports n` lists the dependencies of module `n`
+after identifying edges to the normalized entry with the original root number.
 The stack holds pending modules with the top first. `vis` is the key order of the `modules` map.
 
 Proved here:

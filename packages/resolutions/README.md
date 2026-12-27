@@ -6,8 +6,8 @@ package exports `moduleFactory`, which returns an Effect that produces a
 
 ## Trace a chain of imports
 
-After [building the workspace](../../README.md#development), run this ES module
-in `packages/resolutions`. The [entry contract](./src/fixtures/multilevel/Contract.sol)
+After [building the workspace](https://github.com/evmts/tevm-bundler/blob/main/README.md#development), run this ES module
+in `packages/resolutions`. The [entry contract](https://github.com/evmts/tevm-bundler/blob/main/packages/resolutions/src/fixtures/multilevel/Contract.sol)
 has one direct dependency and two more levels of imports.
 
 ```js
@@ -25,13 +25,18 @@ console.log(graph.size, graph.get(entry).importedIds.length) // 4 1
 ```
 
 The third and fourth arguments are remappings and library directories from
-[@tevm/config](../config/README.md). The last flag selects synchronous reads
+[@tevm/config](https://github.com/evmts/tevm-bundler/blob/main/packages/config/README.md). The last flag selects synchronous reads
 when `true`. Use `rawCode` for the original text, `code` for the rewritten
 import paths and `importedIds` for direct dependencies. A cycle terminates
-after each path has one entry.
+after each path has one entry. Imports back to the entry point use the original
+key supplied to `moduleFactory`, even if it contains redundant path segments.
+Use `./` or `../` for relative imports. Names such as `.deps/Token.sol` resolve
+through the configured libraries.
 
 If resolution fails, check the longest matching remapping prefix and verify
 that the import stays inside its target directory. Every source, including
 dependencies, needs a recognized Solidity pragma such as `pragma solidity ^0.8.20;`.
+Pragmas in comments and strings are ignored. The compiler checks whether its
+version satisfies the constraints.
 
 [MIT license](./LICENSE)

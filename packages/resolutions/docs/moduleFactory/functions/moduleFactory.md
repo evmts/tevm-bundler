@@ -8,17 +8,14 @@
 
 > **moduleFactory**(`absolutePath`, `rawCode`, `remappings`, `libs`, `fao`, `sync`): `Effect`\<`Map`\<`string`, [`ModuleInfo`](../../types/interfaces/ModuleInfo.md)\>, [`ModuleFactoryError`](../type-aliases/ModuleFactoryError.md), `never`\>
 
-Defined in: [moduleFactory.js:53](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/resolutions/src/moduleFactory.js#L53)
+Defined in: [moduleFactory.js:43](https://github.com/evmts/tevm-bundler/blob/main/packages/resolutions/src/moduleFactory.js#L43)
 
 Creates a module from the given module information.
 This includes resolving all imports and creating a dependency graph.
 
-Currently it modifies the source code in place which causes the ast to not match the source code.
-This complexity leaks to the typescript lsp which has to account for this
-Ideally we refactor this to not need to modify source code in place
-Doing this hurts our ability to control the import graph and make it use node resolution though
-See foundry that is alergic to using npm
-Doing it this way for now is easier but for sure a leaky abstraction
+The graph uses the supplied entry path as its key, including for imports
+back to the entry. Rewriting imports changes source offsets, so use rawCode
+for the original text and code for compilation.
 
 ## Parameters
 
@@ -38,24 +35,15 @@ Doing it this way for now is easier but for sure a leaky abstraction
 ## Example
 
 ```ts
-const pathToSolidity = path.join(__dirname, '../Contract.sol')
-const rawCode = fs.readFileSync(pathToSolidity, 'utf8'),
+import { existsSync, readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { runPromise } from 'effect/Effect'
+import { moduleFactory } from '@tevm/resolutions'
 
-const modules = runPromise(
-  moduleFactory(
-    pathToSolidity,
-    rawCode,
-    {
-      "remapping": "remapping/src"
-    },
-    ["lib/path"],
-    {
-      readFileSync,
-      readFile,
-      existsSync,
-    },
-    false
-  )
-)
-console.log(modules.get(pathToSolidity)) // { id: '/path/to/Contract.sol', rawCode: '...', importedIds: ['/path/to/Imported.sol'], code: '...' }
+const entry = resolve('Contract.sol')
+const source = await readFile(entry, 'utf8')
+const files = { readFile, readFileSync, existsSync, exists: async (file: string) => existsSync(file) }
+const modules = await runPromise(moduleFactory(entry, source, {}, [], files, false))
+console.log(modules.get(entry)?.importedIds)
 ```

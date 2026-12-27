@@ -208,3 +208,11 @@ describe('updateImportPath lexical scanning', () => {
 		)
 	})
 })
+
+it('preserves escaped characters and non-BMP paths during an import rewrite', () => {
+	const input = 'import "a\\nb\\tc\\r.sol";'
+	const original = 'a\nb\tc\r.sol'
+	const replacement = '/dir/🐎.sol'
+	expect(scanSolidityImports(input)[0]?.path).toBe(original)
+	expect(scanSolidityImports(updateImportPath(input, original, replacement))[0]?.path).toBe(replacement)
+})

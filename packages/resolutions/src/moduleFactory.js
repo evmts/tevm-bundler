@@ -1,5 +1,7 @@
+import { resolve } from 'node:path'
 import { gen } from 'effect/Effect'
 import { resolveImports } from './resolveImports.js'
+import { formatPath } from './utils/formatPath.js'
 import { invariant } from './utils/invariant.js'
 import { safeFao } from './utils/safeFao.js'
 import { updateImportPaths } from './utils/updateImportPath.js'
@@ -13,12 +15,9 @@ import { updatePragma } from './utils/updatePragma.js'
  * Creates a module from the given module information.
  * This includes resolving all imports and creating a dependency graph.
  *
- * Currently it modifies the source code in place which causes the ast to not match the source code.
- * This complexity leaks to the typescript lsp which has to account for this
- * Ideally we refactor this to not need to modify source code in place
- * Doing this hurts our ability to control the import graph and make it use node resolution though
- * See foundry that is alergic to using npm
- * Doing it this way for now is easier but for sure a leaky abstraction
+ * The graph uses the supplied entry path as its key, including for imports
+ * back to the entry. Rewriting imports changes source offsets, so use rawCode
+ * for the original text and code for compilation.
  * @param {string} absolutePath
  * @param {string} rawCode
  * @param {Record<string, string>} remappings
@@ -28,31 +27,24 @@ import { updatePragma } from './utils/updatePragma.js'
  * @returns {import("effect/Effect").Effect<Map<string, import("./types.js").ModuleInfo>, ModuleFactoryError, never>}
  * @example
  * ```ts
- * const pathToSolidity = path.join(__dirname, '../Contract.sol')
- * const rawCode = fs.readFileSync(pathToSolidity, 'utf8'),
+ * import { existsSync, readFileSync } from 'node:fs'
+ * import { readFile } from 'node:fs/promises'
+ * import { resolve } from 'node:path'
+ * import { runPromise } from 'effect/Effect'
+ * import { moduleFactory } from '@tevm/resolutions'
  *
- * const modules = runPromise(
- *   moduleFactory(
- *     pathToSolidity,
- *     rawCode,
- *     {
- *       "remapping": "remapping/src"
- *     },
- *     ["lib/path"],
- *     {
- *       readFileSync,
- *       readFile,
- *       existsSync,
- *     },
- *     false
- *   )
- * )
- * console.log(modules.get(pathToSolidity)) // { id: '/path/to/Contract.sol', rawCode: '...', importedIds: ['/path/to/Imported.sol'], code: '...' }
+ * const entry = resolve('Contract.sol')
+ * const source = await readFile(entry, 'utf8')
+ * const files = { readFile, readFileSync, existsSync, exists: async (file: string) => existsSync(file) }
+ * const modules = await runPromise(moduleFactory(entry, source, {}, [], files, false))
+ * console.log(modules.get(entry)?.importedIds)
  * ```
  */
 export const moduleFactory = (absolutePath, rawCode, remappings, libs, fao, sync) => {
 	return gen(function* (_) {
 		const readFile = sync ? safeFao(fao).readFileSync : safeFao(fao).readFile
+		const entryId = absolutePath
+		const normalizedEntry = formatPath(resolve(formatPath(entryId)))
 		const stack = [{ absolutePath, rawCode }]
 		const modules =
 			/** @type{Map<string, import("./types.js").ModuleInfo>} */
@@ -64,19 +56,24 @@ export const moduleFactory = (absolutePath, rawCode, remappings, libs, fao, sync
 
 			if (modules.has(absolutePath)) continue
 
-			const resolvedImports = yield* _(resolveImports(absolutePath, rawCode, remappings, libs, sync))
+			// Keep the supplied key for graph.get(entryId), including on back edges.
+			const importer = absolutePath === entryId ? normalizedEntry : absolutePath
+			const imports = yield* _(resolveImports(importer, rawCode, remappings, libs, sync))
+			const resolvedImports = imports.map((dep) =>
+				dep.absolute === normalizedEntry ? { ...dep, updated: entryId } : dep,
+			)
 
 			modules.set(absolutePath, {
 				id: absolutePath,
 				rawCode,
-				importedIds: resolvedImports.map(({ absolute }) => absolute),
+				importedIds: resolvedImports.map(({ updated }) => updated),
 				code: yield* _(updatePragma(yield* _(updateImportPaths(rawCode, resolvedImports)))),
 			})
 
 			for (const resolvedImport of resolvedImports) {
 				const depRawCode = yield* _(readFile(resolvedImport.absolute, 'utf8'))
 				stack.push({
-					absolutePath: resolvedImport.absolute,
+					absolutePath: resolvedImport.updated,
 					rawCode: depRawCode,
 				})
 			}

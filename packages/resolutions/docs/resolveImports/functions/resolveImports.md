@@ -8,7 +8,7 @@
 
 > **resolveImports**(`absolutePath`, `code`, `remappings`, `libs`, `sync`): `Effect`\<readonly [`ResolvedImport`](../../types/type-aliases/ResolvedImport.md)[], [`ResolveImportsError`](../type-aliases/ResolveImportsError.md), `never`\>
 
-Defined in: [resolveImports.js:51](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/resolutions/src/resolveImports.js#L51)
+Defined in: [resolveImports.js:46](https://github.com/evmts/tevm-bundler/blob/main/packages/resolutions/src/resolveImports.js#L46)
 
 Returns a the import resolutions for the given code
 
@@ -29,19 +29,13 @@ Returns a the import resolutions for the given code
 ## Example
 
 ```ts
-const pathToSolidity = path.join(__dirname, '../Contract.sol')
-const code = fs.readFileSync(pathToSolidity, 'utf8'),
-const remappings = {}
-const lib = []
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { runPromise } from 'effect/Effect'
+import { resolveImports } from './resolveImports.js'
 
-const imports = runPromise(
-  resolveImports(
-    pathToSolidity,
-    code,
-    remappings,
-    libs,
-    false
-  )
-)
-console.log(imports) // [{ updated: '/path/to/Contract.sol', absolute: '/path/to/Contract.sol', original: '../Contract.sol' }]
+const entry = resolve('Contract.sol')
+const code = await readFile(entry, 'utf8')
+const imports = await runPromise(resolveImports(entry, code, {}, [], false))
+console.log(imports)
 ```

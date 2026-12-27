@@ -222,13 +222,18 @@ THEOREMS: Tuple[Theorem, ...] = (
         claim='(= (str.at target (str.len root)) "/")',
     ),
     Theorem(
-        name="is_import_local_second_clause_redundant",
+        name="is_import_local_dot_segment",
         logic="QF_SLIA",
-        summary="`startsWith('..')` implies `startsWith('.')`, so `isImportLocal` is exactly `startsWith('.')`.",
+        summary="A local import begins with a dot or double-dot segment followed by a path separator.",
         pins=(f"{IS_LOCAL}::isImportLocal",),
         decls=("(declare-const p String)",),
         hyps=(),
-        claim='(= (or (str.prefixof "." p) (str.prefixof ".." p)) (str.prefixof "." p))',
+        claim=(
+            r'(= (or (str.prefixof "./" p) (str.prefixof "../" p) '
+            r'(str.prefixof ".\u{5c}" p) (str.prefixof "..\u{5c}" p)) '
+            r'(or (and (= (str.at p 0) ".") (or (= (str.at p 1) "/") (= (str.at p 1) "\u{5c}"))) '
+            r'(and (= (str.substr p 0 2) "..") (or (= (str.at p 2) "/") (= (str.at p 2) "\u{5c}")))))'
+        ),
     ),
     Theorem(
         name="is_solidity_requires_basename",

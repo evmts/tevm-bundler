@@ -9,5 +9,10 @@
  * ```
  */
 export const isImportLocal = (importPath) => {
-	return importPath.startsWith('.') || importPath.startsWith('..')
+	return (
+		importPath.startsWith('./') ||
+		importPath.startsWith('../') ||
+		importPath.startsWith('.\\') ||
+		importPath.startsWith('..\\')
+	)
 }
