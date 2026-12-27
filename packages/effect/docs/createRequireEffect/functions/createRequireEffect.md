@@ -8,7 +8,7 @@
 
 > **createRequireEffect**(`url`): `Effect`\<(`id`) => `Effect`\<`any`, [`RequireError`](../classes/RequireError.md), `never`\>, [`CreateRequireError`](../classes/CreateRequireError.md), `never`\>
 
-Defined in: [packages/effect/src/createRequireEffect.js:49](https://github.com/evmts/tevm-monorepo/blob/main/packages/effect/src/createRequireEffect.js#L49)
+Defined in: [createRequireEffect.js:53](https://github.com/evmts/tevm-bundler/blob/main/packages/effect/src/createRequireEffect.js#L53)
 
 **`Internal`**
 
@@ -31,9 +31,12 @@ require function
 ## Example
 
 ```typescript
-import { createRequireEffect } from '@eth-optimism/config'
-const requireEffect = createRequireEffect(import.meta.url)
-const solcEffect = requireEffect('solc')
+import { createRequireEffect } from '@tevm/effect'
+import { Effect } from 'effect'
+
+const requireEffect = await Effect.runPromise(createRequireEffect(import.meta.url))
+const path = await Effect.runPromise(requireEffect('node:path'))
+console.log(path.basename('/tmp/example.txt')) // 'example.txt'
 ```
 
 ## See

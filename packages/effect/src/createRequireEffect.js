@@ -9,8 +9,8 @@ export class CreateRequireError extends Error {
 	_tag = 'CreateRequireError'
 	/**
 	 * @param {string} url
-	 * @param {object} [cause]
-	 * @param {unknown} [cause.cause]
+	 * @param {object} [options]
+	 * @param {unknown} [options.cause]
 	 * @internal
 	 */
 	constructor(url, options = {}) {
@@ -19,11 +19,12 @@ export class CreateRequireError extends Error {
 }
 
 export class RequireError extends Error {
+	/** @type {'RequireError'} */
 	_tag = 'RequireError'
 	/**
 	 * @param {string} url
-	 * @param {object} [cause]
-	 * @param {unknown} [cause.cause]
+	 * @param {object} [options]
+	 * @param {unknown} [options.cause]
 	 * @internal
 	 */
 	constructor(url, options = {}) {

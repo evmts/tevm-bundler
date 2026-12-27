@@ -8,7 +8,7 @@
 
 > **fileExists**(`path`): `Effect`\<`boolean`, `never`, `never`\>
 
-Defined in: [packages/effect/src/fileExists.js:16](https://github.com/evmts/tevm-monorepo/blob/main/packages/effect/src/fileExists.js#L16)
+Defined in: [fileExists.js:19](https://github.com/evmts/tevm-bundler/blob/main/packages/effect/src/fileExists.js#L19)
 
 **`Internal`**
 
@@ -29,6 +29,9 @@ true if the file exists, false otherwise
 ## Example
 
 ```typescript
-import { fileExists } from '@eth-optimism/config'
-await fileExists('./someFile.txt')
+import { fileExists } from '@tevm/effect'
+import { Effect } from 'effect'
+
+const exists = await Effect.runPromise(fileExists('./someFile.txt'))
+console.log(exists)
 ```

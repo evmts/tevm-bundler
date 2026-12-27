@@ -23,11 +23,14 @@ export class ParseJsonError extends Error {
  * Parses a json string
  * @param {string} jsonStr
  * @returns {import("effect/Effect").Effect<unknown, ParseJsonError, never>}
- * @throws {ParseJsonError} when the tevm.json file is not valid json
  * @example
  * ```ts
+ * import { parseJson } from '@tevm/effect'
+ * import { runSync } from 'effect/Effect'
+ *
  * const jsonEffect = parseJson('{ "compilerOptions": { "plugins": [{ "name": "@tevm/ts-plugin" }] } }')
- * ````
+ * console.log(runSync(jsonEffect))
+ * ```
  * @internal
  */
 export const parseJson = (jsonStr) => {

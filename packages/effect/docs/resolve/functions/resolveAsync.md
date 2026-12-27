@@ -6,18 +6,18 @@
 
 # Function: resolveAsync()
 
-> **resolveAsync**(`arg0`, `arg1`): `Effect`\<`string`, [`CouldNotResolveImportError`](../classes/CouldNotResolveImportError.md), `never`\>
+> **resolveAsync**(`importPath`, `options`): `Effect`\<`string`, [`CouldNotResolveImportError`](../classes/CouldNotResolveImportError.md), `never`\>
 
-Defined in: [packages/effect/src/resolve.js:66](https://github.com/evmts/tevm-monorepo/blob/main/packages/effect/src/resolve.js#L66)
+Defined in: [resolve.js:64](https://github.com/evmts/tevm-bundler/blob/main/packages/effect/src/resolve.js#L64)
 
-Effect wrpper around import('node:resolve')
+Resolves a module asynchronously, relative to the current working directory by default.
 
 ## Parameters
 
 | Parameter | Type |
 | ------ | ------ |
-| `arg0` | `string` |
-| `arg1` | `SyncOpts` & `AsyncOpts` |
+| `importPath` | `string` |
+| `options` | `SyncOpts` & `AsyncOpts` |
 
 ## Returns
 
@@ -26,9 +26,8 @@ Effect wrpper around import('node:resolve')
 ## Example
 
 ```ts
-import {tap} from 'effect/Effect'
-import {resolveAsync} from '@tevm/effect'
-resolveAsync('react').pipe(
-   tap(console.log)
-)
-````
+import { runPromise } from 'effect/Effect'
+import { resolveAsync } from '@tevm/effect'
+
+console.log(await runPromise(resolveAsync('node:path', {}))) // node:path
+```

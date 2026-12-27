@@ -6,18 +6,18 @@
 
 # Function: resolveSync()
 
-> **resolveSync**(`arg0`, `arg1`): `Effect`\<`string`, [`CouldNotResolveImportError`](../classes/CouldNotResolveImportError.md), `never`\>
+> **resolveSync**(`importPath`, `options`): `Effect`\<`string`, [`CouldNotResolveImportError`](../classes/CouldNotResolveImportError.md), `never`\>
 
-Defined in: [packages/effect/src/resolve.js:46](https://github.com/evmts/tevm-monorepo/blob/main/packages/effect/src/resolve.js#L46)
+Defined in: [resolve.js:44](https://github.com/evmts/tevm-bundler/blob/main/packages/effect/src/resolve.js#L44)
 
-Effect wrapper around import('node:resolve').resolveSync
+Resolves a module synchronously, relative to the current working directory by default.
 
 ## Parameters
 
 | Parameter | Type |
 | ------ | ------ |
-| `arg0` | `string` |
-| `arg1` | `SyncOpts` & `AsyncOpts` |
+| `importPath` | `string` |
+| `options` | `SyncOpts` & `AsyncOpts` |
 
 ## Returns
 
@@ -26,10 +26,8 @@ Effect wrapper around import('node:resolve').resolveSync
 ## Example
 
 ```ts
-import {tap} from 'effect/Effect'
-import {resolveSync} from '@tevm/effect'
-resolveSync('react').pipe(
-   tap(console.log)
-)
-````
-`
+import { runSync } from 'effect/Effect'
+import { resolveSync } from '@tevm/effect'
+
+console.log(runSync(resolveSync('node:path', {}))) // node:path
+```

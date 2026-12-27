@@ -1,12 +1,12 @@
-import { async as effectAsync, fail, succeed, try as trySync } from 'effect/Effect'
+import { async as effectAsync, fail, succeed, suspend, try as trySync } from 'effect/Effect'
 import resolve from 'resolve'
 
 /**
- * @typedef {function(string, import('resolve').SyncOpts & import('resolve').AsyncOpts): import('effect/Effect').Effect<string, CouldNotResolveImportError, never>} ResolveSafe
+ * @typedef {(importPath: string, options: import('resolve').SyncOpts & import('resolve').AsyncOpts) => import('effect/Effect').Effect<string, CouldNotResolveImportError, never>} ResolveSafe
  */
 
 /**
- * Error thrown when 'node:resolve' throws
+ * Error raised when module resolution fails.
  */
 export class CouldNotResolveImportError extends Error {
 	/**
@@ -31,43 +31,42 @@ export class CouldNotResolveImportError extends Error {
 }
 
 /**
- * Effect wrapper around import('node:resolve').resolveSync
+ * Resolves a module synchronously, relative to the current working directory by default.
  * @type {ResolveSafe}
  * @example
  * ```ts
- * import {tap} from 'effect/Effect'
- * import {resolveSync} from '@tevm/effect'
- * resolveSync('react').pipe(
- *    tap(console.log)
- * )
- * ````
- * `
+ * import { runSync } from 'effect/Effect'
+ * import { resolveSync } from '@tevm/effect'
+ *
+ * console.log(runSync(resolveSync('node:path', {}))) // node:path
+ * ```
  */
-export const resolveSync = (importPath, options) => {
-	return trySync({
-		try: () => resolve.sync(importPath, options),
-		catch: (e) =>
-			new CouldNotResolveImportError(importPath, options?.basedir ?? process.cwd(), /** @type {Error} */ (e)),
+export const resolveSync = (importPath, options) =>
+	suspend(() => {
+		const basedir = options?.basedir ?? process.cwd()
+		return trySync({
+			try: () => resolve.sync(importPath, { ...options, basedir }),
+			catch: (cause) => new CouldNotResolveImportError(importPath, basedir, /** @type {Error} */ (cause)),
+		})
 	})
-}
 
 /**
- * Effect wrpper around import('node:resolve')
+ * Resolves a module asynchronously, relative to the current working directory by default.
  * @type {ResolveSafe}
  * @example
  * ```ts
- * import {tap} from 'effect/Effect'
- * import {resolveAsync} from '@tevm/effect'
- * resolveAsync('react').pipe(
- *    tap(console.log)
- * )
- * ````
+ * import { runPromise } from 'effect/Effect'
+ * import { resolveAsync } from '@tevm/effect'
+ *
+ * console.log(await runPromise(resolveAsync('node:path', {}))) // node:path
+ * ```
  */
 export const resolveAsync = (importPath, options) => {
 	return effectAsync((resume) => {
-		resolve(importPath, options, (err, resolvedPath) => {
+		const basedir = options?.basedir ?? process.cwd()
+		resolve(importPath, { ...options, basedir }, (err, resolvedPath) => {
 			if (err) {
-				resume(fail(new CouldNotResolveImportError(importPath, options?.basedir ?? process.cwd(), err)))
+				resume(fail(new CouldNotResolveImportError(importPath, basedir, err)))
 			} else {
 				resume(succeed(/** @type {string} */ (resolvedPath)))
 			}

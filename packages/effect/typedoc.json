@@ -10,6 +10,7 @@
 	],
 	"plugin": ["typedoc-plugin-markdown"],
 	"gitRevision": "main",
+	"excludeExternals": true,
 	"parametersFormat": "table",
 	"propertiesFormat": "table"
 }

@@ -8,7 +8,9 @@
 
 > **parseJson**(`jsonStr`): `Effect`\<`unknown`, [`ParseJsonError`](../classes/ParseJsonError.md), `never`\>
 
-Defined in: [packages/effect/src/parseJson.js:33](https://github.com/evmts/tevm-monorepo/blob/main/packages/effect/src/parseJson.js#L33)
+Defined in: [parseJson.js:36](https://github.com/evmts/tevm-bundler/blob/main/packages/effect/src/parseJson.js#L36)
+
+**`Internal`**
 
 Parses a json string
 
@@ -22,13 +24,12 @@ Parses a json string
 
 `Effect`\<`unknown`, [`ParseJsonError`](../classes/ParseJsonError.md), `never`\>
 
-## Throws
-
-when the tevm.json file is not valid json
-
 ## Example
 
 ```ts
+import { parseJson } from '@tevm/effect'
+import { runSync } from 'effect/Effect'
+
 const jsonEffect = parseJson('{ "compilerOptions": { "plugins": [{ "name": "@tevm/ts-plugin" }] } }')
-````
-@internal
+console.log(runSync(jsonEffect))
+```

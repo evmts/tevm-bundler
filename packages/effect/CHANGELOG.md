@@ -1,5 +1,11 @@
 # @tevm/effect
 
+## Unreleased
+
+- Resolve modules from the working directory by default. Pass `basedir` to select a specific project directory.
+- Preserve failures when logging cyclic or nullish causes.
+- Preserve the literal `RequireError` tag and install the resolver types with the package.
+
 ## 1.0.0
 
 ## 1.0.0-rc.151

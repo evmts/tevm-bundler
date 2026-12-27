@@ -1,7 +1,7 @@
 import { all, logError } from 'effect/Effect'
 
 /**
- * Logs all errors and causes from effect
+ * Logs each cause once, starting with the deepest cause.
  * @param {unknown} e
  * @returns {import("effect/Effect").Effect<void, never, never>}
  * @internal
@@ -18,11 +18,22 @@ import { all, logError } from 'effect/Effect'
  * ```
  */
 export const logAllErrors = (e) => {
-	const errors = [e]
-	let nextError = /** @type {Error} */ (e)
-	while (nextError.cause) {
-		errors.unshift(nextError.cause)
-		nextError = /** @type {Error} */ (nextError.cause)
+	const errors = new Set([e])
+	let current = e
+	while (current !== null && typeof current === 'object') {
+		try {
+			current = /** @type {{ cause?: unknown }} */ (current).cause
+		} catch {
+			// A throwing getter must not replace the original failure.
+			break
+		}
+		if (current === undefined || errors.has(current)) break
+		errors.add(current)
 	}
-	return all(errors.map((e) => logError(e)))
+	return all(
+		Array.from(errors)
+			.reverse()
+			.map((error) => logError(error)),
+		{ discard: true },
+	)
 }
