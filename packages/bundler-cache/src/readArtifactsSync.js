@@ -14,14 +14,22 @@ const didSourceChange = (sourcePath, metadata, fs) => {
 		return true
 	}
 	const fileMetadata = /** @type {{ mtimeMs?: number, size?: number, contentHash?: string }} */ (metadata)
-	const stat = fs.statSync(sourcePath)
-	if (fileMetadata.mtimeMs !== stat.mtimeMs || fileMetadata.size !== stat.size) {
-		return true
+	try {
+		const stat = fs.statSync(sourcePath)
+		if (fileMetadata.mtimeMs !== stat.mtimeMs || fileMetadata.size !== stat.size) {
+			return true
+		}
+		if (fileMetadata.contentHash === undefined) {
+			return false
+		}
+		return fileMetadata.contentHash !== cacheHash(fs.readFileSync(sourcePath, 'utf8'))
+	} catch (error) {
+		// A previously recorded import can disappear between builds or between stat and read.
+		if (/** @type {NodeJS.ErrnoException} */ (error)?.code === 'ENOENT') {
+			return true
+		}
+		throw error
 	}
-	if (fileMetadata.contentHash === undefined) {
-		return false
-	}
-	return fileMetadata.contentHash !== cacheHash(fs.readFileSync(sourcePath, 'utf8'))
 }
 
 /**

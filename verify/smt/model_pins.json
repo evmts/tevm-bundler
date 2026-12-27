@@ -1,7 +1,7 @@
 {
 	"packages/bundler-cache/src/getArtifactsPath.js::getArtifactsPath": "7deb7a4e1d19e0ad",
 	"packages/bundler-cache/src/getCacheEntryDir.js::escapeReservedFirstSegment": "0b09e01318d87900",
-	"packages/bundler-cache/src/getCacheEntryDir.js::getCacheEntryDir": "69c078395705041b",
+	"packages/bundler-cache/src/getCacheEntryDir.js::getCacheEntryDir": "1eb6fbf1f27e9d17",
 	"packages/bundler-cache/src/getCacheEntryDir.js::reservedFirstSegment": "7f0adc2db26a600b",
 	"packages/bundler-cache/src/getMetadataPath.js::getMetadataPath": "9b31af0973b85611",
 	"packages/lsp/src/hashText.ts::hashText": "2e4724e9946f1a38",

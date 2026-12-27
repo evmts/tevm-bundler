@@ -77,6 +77,44 @@ describe('cache content hashes use the raw source bytes', () => {
 		expect(readArtifactsSync('.tevm', fao, dir, entry, 'fp')).toBeDefined()
 	})
 
+	it.each(['entry', 'dependency'])('misses after a deleted import with %s listed first', async (first) => {
+		const artifacts = build()
+		if (first === 'dependency') {
+			const sources = artifacts.solcInput.sources
+			artifacts.solcInput.sources = Object.fromEntries(Object.entries(sources).reverse())
+		}
+		await writeArtifacts(dir, '.tevm', entry, artifacts, fao, 'fp')
+		fs.writeFileSync(entry, 'contract A {}')
+		fs.unlinkSync(dep)
+		expect(await readArtifacts('.tevm', fao, dir, entry, 'fp')).toBeUndefined()
+		expect(readArtifactsSync('.tevm', fao, dir, entry, 'fp')).toBeUndefined()
+	})
+
+	it.each(['ENOENT', 'EACCES'])('handles %s between stat and reading a source', async (code) => {
+		writeArtifactsSync(dir, '.tevm', entry, build(), fao, 'fp')
+		const error = Object.assign(new Error(code), { code })
+		const files: FileAccessObject = {
+			...fao,
+			readFile: async (path, encoding) => {
+				if (path === dep) throw error
+				return fao.readFile(path, encoding)
+			},
+			readFileSync: (path, encoding) => {
+				if (path === dep) throw error
+				return fao.readFileSync(path, encoding)
+			},
+		}
+		const asyncRead = readArtifacts('.tevm', files, dir, entry, 'fp')
+		const syncRead = () => readArtifactsSync('.tevm', files, dir, entry, 'fp')
+		if (code === 'ENOENT') {
+			await expect(asyncRead).resolves.toBeUndefined()
+			expect(syncRead()).toBeUndefined()
+		} else {
+			await expect(asyncRead).rejects.toBe(error)
+			expect(syncRead).toThrow(error)
+		}
+	})
+
 	it('still misses when a source changes without changing its size or mtime', async () => {
 		await writeArtifacts(dir, '.tevm', entry, build(), fao, 'fp')
 		const { mtime, atime } = fs.statSync(dep)

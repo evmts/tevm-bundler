@@ -24,6 +24,7 @@ let tempDir: string
 let solPath: string
 let cache: ReturnType<typeof createCache>
 
+const source = 'pragma solidity ^0.8.20; contract Counter { uint256 public count; }'
 const sampleArtifacts = {
 	artifacts: {
 		Counter: {
@@ -34,20 +35,21 @@ const sampleArtifacts = {
 		},
 	},
 	modules: {} as Record<string, any>,
-	solcInput: { language: 'Solidity', sources: {} },
+	solcInput: { language: 'Solidity', sources: {} as Record<string, { content: string }> },
 	solcOutput: { contracts: {} },
 }
 
 beforeAll(() => {
 	tempDir = mkdtempSync(join(tmpdir(), 'tevm-bundler-cache-bench-'))
 	solPath = join(tempDir, 'Counter.sol')
-	writeFileSync(solPath, 'pragma solidity ^0.8.20; contract Counter { uint256 public count; }')
+	writeFileSync(solPath, source)
 	sampleArtifacts.modules[solPath] = {
 		id: solPath,
-		rawCode: 'pragma solidity ^0.8.20;',
-		code: 'pragma solidity ^0.8.20;',
+		rawCode: source,
+		code: source,
 		importedIds: [],
 	}
+	sampleArtifacts.solcInput.sources[solPath] = { content: source }
 	cache = createCache('.tevm', fao as any, tempDir)
 	cache.writeArtifactsSync(solPath, sampleArtifacts as any, 'bench-fp-1')
 	cache.writeDtsSync(solPath, 'export declare const Counter: unknown;\n')

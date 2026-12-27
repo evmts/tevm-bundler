@@ -31,7 +31,8 @@ const escapeReservedFirstSegment = (relativeEntryPath) => {
  * Every result stays inside `cacheRoot`, and two different resolved module paths never share
  * a directory:
  * - a module inside `cwd` is stored at `<cacheRoot>/<path relative to cwd>`
- * - a module outside `cwd` is stored at `<cacheRoot>/__external__/<absolute path>`
+ * - a module outside `cwd` is stored at `<cacheRoot>/__external__/<absolute path>`.
+ *   Windows paths start with the drive letter or with `unc` followed by the server and share.
  *
  * `cacheRoot` is `<cwd>/<cacheDir>` for a relative `cacheDir` and
  * `<cacheDir>/__projects__/<hash(cwd)>` for an absolute one.
@@ -55,7 +56,8 @@ export const getCacheEntryDir = (entryModuleId, cwd, cacheDir) => {
 		? path.join(
 				externalNamespace,
 				entryPath
-					.replace(/^[A-Za-z]:/, '')
+					.replace(/^([A-Za-z]):/, (_, drive) => drive.toUpperCase())
+					.replace(/^\\\\/, 'unc\\')
 					.split(path.sep)
 					.filter(Boolean)
 					.join(path.sep),

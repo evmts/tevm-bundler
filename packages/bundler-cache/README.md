@@ -32,9 +32,13 @@ try {
 ## Decide when to recompile
 
 - Pair `writeArtifacts` and `readArtifacts` with the same entry ID and compiler
-  fingerprint. A missing entry, changed source or mismatched fingerprint
-  yields `undefined`. Recompile on a miss. Filesystem errors or malformed
-  metadata can throw.
+  fingerprint. A missing entry, changed or deleted source, or mismatched
+  fingerprint yields `undefined`. Recompile on a miss. Other filesystem errors
+  or malformed metadata can throw.
+- Use resolved absolute filenames as entry IDs, as the base bundler does.
+  A bare package ID and a relative project path with the same spelling can
+  otherwise share a cache entry. For example, use the resolved filenames for
+  `pkg/Token.sol` and `./pkg/Token.sol` if both exist.
 - A bare package entry such as `pkg/Token.sol` records its project root.
   Copying the project and its cache to a different directory causes a miss,
   even if the original sources still exist. Older bare entries without a
@@ -44,5 +48,7 @@ try {
 - A relative cache directory resolves against the project root. An absolute
   cache directory gets a separate namespace per project. Let the cache map
   entry IDs to paths, including dependencies outside the project.
+- On Windows, external entries now keep the drive letter or UNC share in the
+  cache path. Clear old Windows caches once when upgrading, then recompile.
 
 [MIT license](./LICENSE)
