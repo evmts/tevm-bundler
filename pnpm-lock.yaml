@@ -865,6 +865,9 @@ importers:
 
   packages/webpack:
     dependencies:
+      '@tevm/solc':
+        specifier: workspace:^
+        version: link:../solc
       '@tevm/unplugin':
         specifier: workspace:^
         version: link:../unplugin

@@ -4,34 +4,31 @@
 
 # @tevm/webpack-plugin
 
-## Example
+## Examples
 
 ```javascript
-// webpack.config.js
-const { WebpackPluginTevm } = require('@tevm/webpack')
+// webpack.config.cjs
+const { WebpackPluginTevm } = require('@tevm/webpack-plugin')
 
 module.exports = {
-  entry: './src/index.js',
-  output: {
-    filename: 'bundle.js',
-    path: __dirname + '/dist',
-  },
-  plugins: [
-    new WebpackPluginTevm()
-  ]
+  target: 'node',
+  externalsType: 'commonjs',
+  externals: ['@tevm/contract', 'tevm/contract'],
+  entry: './src/main.mjs',
+  plugins: [new WebpackPluginTevm()],
 }
 ```
 
-Once configured, you can import Solidity files directly:
-```typescript
-// src/index.ts
-import { Counter } from './contracts/Counter.sol'
-import { createMemoryClient } from 'tevm'
+```javascript
+// src/main.mjs
+import { Counter } from './Counter.sol'
 
-// Use the contract with full type safety
-const client = createMemoryClient()
-// ... work with the contract
+console.log(Counter.name, Counter.read.count().functionName)
 ```
+
+## Interfaces
+
+- [WebpackPluginConstructor](interfaces/WebpackPluginConstructor.md)
 
 ## Variables
 

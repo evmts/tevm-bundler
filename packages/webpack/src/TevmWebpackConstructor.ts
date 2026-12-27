@@ -1,4 +1,5 @@
-import type { unplugin } from './unplugin.js'
+import type { SolcVersions } from '@tevm/solc'
+import type { WebpackPluginInstance } from 'webpack'
 
 /**
  * Constructor interface for the Tevm Webpack plugin.
@@ -10,18 +11,16 @@ import type { unplugin } from './unplugin.js'
  * @example
  * ```typescript
  * // webpack.config.ts
- * import { WebpackPluginTevm } from '@tevm/webpack'
- * import { Configuration } from 'webpack'
+ * import { WebpackPluginTevm } from '@tevm/webpack-plugin'
+ * import type { Configuration } from 'webpack'
  *
  * const config: Configuration = {
- *   entry: './src/index.ts',
- *   output: {
- *     filename: 'bundle.js',
- *     path: __dirname + '/dist',
- *   },
- *   plugins: [
- *     new WebpackPluginTevm()
- *   ]
+ *   target: 'node',
+ *   externalsType: 'commonjs',
+ *   externals: ['@tevm/contract', 'tevm/contract'],
+ *   entry: './src/main.mjs',
+ *   output: { filename: 'bundle.cjs' },
+ *   plugins: [new WebpackPluginTevm()],
  * }
  *
  * export default config
@@ -34,5 +33,5 @@ export interface TevmWebpackPluginConstructor {
 	 * @param options - Optional configuration options for the plugin
 	 * @returns A webpack plugin instance that handles Solidity imports
 	 */
-	new (options?: Parameters<typeof unplugin.webpack>[0]): ReturnType<typeof unplugin.webpack>
+	new (options?: { solc?: SolcVersions }): WebpackPluginInstance
 }

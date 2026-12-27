@@ -61,6 +61,7 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
+		"@tevm/solc": "workspace:^",
 		"@tevm/unplugin": "workspace:^"
 	},
 	"devDependencies": {

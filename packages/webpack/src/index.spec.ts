@@ -1,4 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { SolcVersions } from '@tevm/solc'
+import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
+import type { WebpackPluginInstance } from 'webpack'
 
 const mocks = vi.hoisted(() => ({
 	webpack: vi.fn((options) => ({
@@ -12,7 +14,15 @@ vi.mock('./unplugin.js', () => ({
 	unplugin: { webpack: mocks.webpack },
 }))
 
-import { WebpackPluginTevm } from './index.js'
+import { type WebpackPluginConstructor, WebpackPluginTevm } from './index.js'
+
+it('exposes Webpack types with an optional compiler release', () => {
+	expectTypeOf(WebpackPluginTevm).toEqualTypeOf<WebpackPluginConstructor>()
+	expectTypeOf<ConstructorParameters<typeof WebpackPluginTevm>[0]>().toEqualTypeOf<
+		{ solc?: SolcVersions } | undefined
+	>()
+	expectTypeOf<InstanceType<typeof WebpackPluginTevm>>().toEqualTypeOf<WebpackPluginInstance>()
+})
 
 describe('WebpackPluginTevm', () => {
 	beforeEach(() => {

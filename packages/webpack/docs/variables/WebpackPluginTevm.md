@@ -6,110 +6,43 @@
 
 # Variable: WebpackPluginTevm
 
-> `const` **WebpackPluginTevm**: `TevmWebpackPluginConstructor`
+> `const` **WebpackPluginTevm**: [`WebpackPluginConstructor`](../interfaces/WebpackPluginConstructor.md)
 
-Defined in: [WebpackPluginTevm.js:125](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/webpack/src/WebpackPluginTevm.js#L125)
+Defined in: [WebpackPluginTevm.js:60](https://github.com/evmts/tevm-bundler/blob/main/packages/webpack/src/WebpackPluginTevm.js#L60)
 
-Webpack plugin for Tevm that enables direct Solidity imports in JavaScript and TypeScript code.
+Compile Solidity imports into named Tevm contract exports with Webpack.
+Set `solc` to an exact release or omit it to use the bundled compiler.
 
-This plugin integrates with Webpack to transform imports of .sol files into JavaScript
-modules that export Tevm Contract instances. These instances include the contract's ABI,
-bytecode, and type information, allowing you to interact with Ethereum smart contracts
-in a type-safe way directly from your JavaScript/TypeScript code.
-
-## Example
-
-#### Basic Configuration
-
-Add the plugin to your webpack configuration:
+## Examples
 
 ```javascript
-// webpack.config.js
-const { WebpackPluginTevm } = require('@tevm/webpack')
+// webpack.config.cjs
+const { WebpackPluginTevm } = require('@tevm/webpack-plugin')
 
 module.exports = {
-  entry: './src/index.js',
-  output: {
-    filename: 'bundle.js',
-    path: __dirname + '/dist',
-  },
-  plugins: [
-    new WebpackPluginTevm()
-  ]
+  target: 'node',
+  externalsType: 'commonjs',
+  externals: ['@tevm/contract', 'tevm/contract'],
+  entry: './src/main.mjs',
+  plugins: [new WebpackPluginTevm({ solc: '0.8.39' })],
 }
 ```
 
-#### TypeScript Configuration
-
-For full TypeScript support including editor integration (code completion, type checking),
-add the Tevm TypeScript plugin to your tsconfig.json:
-
+For editor support, install the TypeScript plugin and add it to `tsconfig.json`.
 ```json
 {
   "compilerOptions": {
-    "plugins": [{ "name": "tevm/ts-plugin" }]
+    "plugins": [{ "name": "@tevm/ts-plugin" }]
   }
 }
 ```
 
-#### Using Imported Contracts
-
-Once configured, you can import Solidity files directly and use them with full type safety:
-
-```typescript
-// Import a Solidity contract directly
-import { ERC20 } from '@openzeppelin/contracts/token/ERC20/ERC20.sol'
-import { createMemoryClient } from 'tevm'
-
-// Access contract metadata
-console.log('ABI:', ERC20.abi)
-console.log('Human-readable ABI:', ERC20.humanReadableAbi)
-console.log('Bytecode:', ERC20.bytecode)
-
-// Create Tevm client and deploy the contract
-const client = createMemoryClient()
-const deployed = await client.deployContract(ERC20, ["WebpackDemo", "WDEMO"])
-
-// Interact with the contract
-const name = await deployed.read.name()
-console.log(`Token name: ${name}`)
-```
-
-#### How It Works
-
-Under the hood, the plugin transforms Solidity imports into JavaScript modules
-that create Tevm Contract instances. For example, importing ERC20.sol generates code like:
-
+For a Counter with a public count variable, inspect the call descriptor
+without deploying the contract or making a network request.
 ```javascript
-import { createContract } from '@tevm/contract'
+import { Counter } from './Counter.sol'
 
-export const ERC20 = createContract({
-  name: 'ERC20',
-  humanReadableAbi: [
-    'function name() view returns (string)',
-    'function symbol() view returns (string)',
-    'function decimals() view returns (uint8)',
-    // ... other functions
-  ],
-  bytecode: '0x...',
-  deployedBytecode: '0x...',
-})
-```
-
-#### Custom Configuration
-
-For custom configuration of the Tevm compiler, add a `tevm.config.json` file to your project root:
-
-```json
-{
-  "foundryProject": true,       // Is this a Foundry project?
-  "libs": ["lib"],              // Library directories
-  "remappings": {               // Import remappings (like in Foundry)
-    "foo": "vendored/foo"
-  },
-  "debug": true,                // Enable debug logging
-  "cacheDir": ".tevm"           // Cache directory
-}
+console.log(Counter.name, Counter.read.count().functionName)
 ```
 
 ## See
