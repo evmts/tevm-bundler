@@ -42,7 +42,8 @@ Each takes a module path, base directory, `includeAst` and `includeBytecode`.
 Append `Sync` to run synchronously. Asynchronous resolution can finish before
 the [cache](../bundler-cache/README.md) finishes writing.
 
-Use `getContractPath(absoluteProjectRoot)` to choose the generated import.
+Use `getContractPath(projectRoot)` to choose the generated import. Relative
+paths resolve from the current working directory.
 It checks `tevm/contract` before `@tevm/contract`. If neither resolves, it
 warns and returns `tevm/contract`. Ensure the consuming project can load
 the selected package before executing generated JavaScript.

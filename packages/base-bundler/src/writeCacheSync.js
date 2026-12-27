@@ -16,26 +16,6 @@
  * @param {string} [compileFingerprint] - Fingerprint of compiler/config inputs
  * @returns {void} - No return value
  * @throws {Error} - May throw if cache operations fail, also logs warnings for unsupported module types
- *
- * @example
- * ```javascript
- * import { writeCacheSync } from '@tevm/base-bundler'
- * import { createCache } from '@tevm/bundler-cache'
- *
- * const cache = createCache()
- * const logger = console
- *
- * // After compilation, write results to cache synchronously
- * writeCacheSync(
- *   logger,
- *   cache,
- *   compilationResult, // artifacts from solc compilation
- *   generatedTypeScript, // the generated code
- *   './contracts/Counter.sol',
- *   'dts', // writing .d.ts file
- *   true // write artifacts too
- * )
- * ```
  */
 export const writeCacheSync = (
 	logger,

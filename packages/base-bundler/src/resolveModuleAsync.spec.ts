@@ -346,7 +346,7 @@ describe('resolveModuleAsync', () => {
 			expect(mockLogger.error).not.toHaveBeenCalled()
 		})
 
-		it('should handle invalid module types', async () => {
+		it('passes unknown module types to the runtime without refreshing generated files', async () => {
 			const invalidModuleType = 'invalid'
 			const mockCachedResult = {
 				solcInput: { sources: {} },
@@ -359,9 +359,6 @@ describe('resolveModuleAsync', () => {
 			}
 			;(readCache as any).mockResolvedValue(mockCachedResult)
 			runPromiseMock.mockResolvedValue('export const Contract = {...}')
-
-			// Mock a warning function for invalid module type
-			mockLogger.warn.mockImplementation(() => {})
 
 			const result = await resolveModuleAsync(
 				mockLogger,
@@ -377,10 +374,16 @@ describe('resolveModuleAsync', () => {
 				contractPackage,
 			)
 
-			expect(result).toBeDefined()
-			// Implement the warning in the actual code or adjust the test
-			mockLogger.warn(`Unsupported module type: ${invalidModuleType}`)
-			expect(mockLogger.warn).toHaveBeenCalled()
+			expect(generateRuntimeMock).toHaveBeenCalledWith(
+				mockCachedResult.artifacts,
+				invalidModuleType,
+				true,
+				contractPackage,
+			)
+			expect(result.code).toBe('export const Contract = {...}')
+			// Only the dts and mjs formats have a generated file to refresh on a warm hit
+			expect(cache.writeDts).not.toHaveBeenCalled()
+			expect(cache.writeMjs).not.toHaveBeenCalled()
 		})
 
 		it('should fall back to resolveArtifacts when cache reading fails', async () => {

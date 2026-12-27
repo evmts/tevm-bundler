@@ -1,4 +1,7 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { join, relative, resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getContractPath } from './getContractPath.js'
 
@@ -70,6 +73,7 @@ describe('getContractPath', () => {
 		expect(result).toBe('tevm/contract')
 		expect(consoleWarnSpy).toHaveBeenCalled()
 		expect(consoleWarnSpy.mock.calls[0]?.[0]).toContain('Could not find tevm/contract or @tevm/contract')
+		expect(consoleWarnSpy.mock.calls[0]?.[0]).toContain('`yarn add @tevm/contract`')
 
 		consoleWarnSpy.mockRestore()
 	})
@@ -97,14 +101,33 @@ describe('getContractPath', () => {
 		getContractPath('/absolute/path')
 		expect(createRequire).toHaveBeenCalledWith('/absolute/path/')
 
+		getContractPath('file:///test/path')
+		expect(createRequire).toHaveBeenCalledWith('file:///test/path/')
+
 		getContractPath('relative/path')
-		expect(createRequire).toHaveBeenCalledWith('relative/path/')
+		expect(createRequire).toHaveBeenCalledWith(`${resolve('relative/path')}/`)
 
 		getContractPath('.')
-		expect(createRequire).toHaveBeenCalledWith('./')
+		expect(createRequire).toHaveBeenCalledWith(`${resolve('.')}/`)
 
 		getContractPath('')
 		expect(createRequire).toHaveBeenCalledWith('/')
+	})
+
+	it('should resolve relative paths from the current working directory', async () => {
+		const actual = await vi.importActual<typeof import('node:module')>('node:module')
+		;(createRequire as any).mockImplementation(actual.createRequire)
+
+		const project = mkdtempSync(join(tmpdir(), 'tevm-contract-path-'))
+		try {
+			const contractDir = join(project, 'node_modules/@tevm/contract')
+			mkdirSync(contractDir, { recursive: true })
+			writeFileSync(join(contractDir, 'index.js'), '')
+
+			expect(getContractPath(relative(process.cwd(), project))).toBe('@tevm/contract')
+		} finally {
+			rmSync(project, { recursive: true, force: true })
+		}
 	})
 
 	it('should handle errors thrown by require.resolve gracefully', () => {

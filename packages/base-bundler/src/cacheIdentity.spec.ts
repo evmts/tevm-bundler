@@ -152,6 +152,21 @@ describe.each([
 		}
 	})
 
+	it.each([
+		['interface', 'interface Entry { function id() external; }'],
+		['abstract contract', 'abstract contract Entry { function id() external virtual; }'],
+	])('reuses a cached %s when bytecode is requested', async (_name, source) => {
+		write('Entry.sol', source)
+
+		const cold = await open()(writer, { bytecode: true })
+		expect(cold.compiled).toBe(1)
+		// solc emits an empty bytecode string for contracts that cannot be deployed.
+		expect(cold.solcOutput?.contracts?.[entry]?.['Entry']).toMatchObject({ evm: { bytecode: { object: '' } } })
+		for (const mode of [reader, writer]) {
+			expect(await open()(mode, { bytecode: true })).toMatchObject({ compiled: 0, code: cold.code })
+		}
+	})
+
 	it.each(astOutputs)('rejects a pre-v2 async entry with %s', async (_name, outputs) => {
 		write('Entry.sol', ID_CONTRACT)
 		const seed = await open()(writer, outputs)

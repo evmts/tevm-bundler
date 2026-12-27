@@ -29,50 +29,6 @@ import { writeCache } from './writeCache.js'
  * @param {'tevm/contract' | '@tevm/contract'} contractPackage - Contract package name to import in generated code
  * @returns {Promise<import('./types.js').BundlerResult>} A promise that resolves to a bundler result object
  * @throws {Error} - Throws if compilation or code generation fails
- *
- * @example
- * ```javascript
- * import { resolveModuleAsync } from '@tevm/base-bundler'
- * import { createCache } from '@tevm/bundler-cache'
- * import { createSolc } from '@tevm/solc'
- * import { loadConfig } from '@tevm/config'
- * import { mkdir, readFile, writeFile } from 'fs/promises'
- * import { existsSync, statSync } from 'fs'
- *
- * // Setup dependencies
- * const config = await loadConfig()
- * const solc = await createSolc()
- * const cache = createCache()
- * const logger = console
- *
- * // File access object
- * const fao = {
- *   readFile: (path, encoding) => readFile(path, { encoding }),
- *   writeFile,
- *   exists: async (path) => existsSync(path),
- *   existsSync,
- *   statSync,
- *   mkdir
- *   // Include other required methods
- * }
- *
- * // Resolve a Solidity file to a TypeScript declaration file
- * const result = await resolveModuleAsync(
- *   logger,
- *   config,
- *   fao,
- *   solc,
- *   './contracts/Counter.sol',
- *   process.cwd(),
- *   true,  // include AST
- *   true,  // include bytecode
- *   'dts', // generate .d.ts file
- *   cache,
- *   '@tevm/contract'
- * )
- *
- * console.log(result.code) // Generated TypeScript declarations
- * ```
  */
 export const resolveModuleAsync = async (
 	logger,

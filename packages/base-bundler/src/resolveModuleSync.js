@@ -32,48 +32,6 @@ import { writeCacheSync } from './writeCacheSync.js'
  * @param {'tevm/contract' | '@tevm/contract'} contractPackage - Contract package name to import in generated code
  * @returns {import('./types.js').BundlerResult} A bundler result object
  * @throws {Error} - Throws if compilation or code generation fails
- *
- * @example
- * ```javascript
- * import { resolveModuleSync } from '@tevm/base-bundler'
- * import { createCache } from '@tevm/bundler-cache'
- * import { createSolc } from '@tevm/solc'
- * import { loadConfig } from '@tevm/config'
- * import { readFileSync, writeFileSync, existsSync, statSync, mkdirSync } from 'fs'
- *
- * // Setup dependencies
- * const config = loadConfigSync() // Hypothetical sync config loader
- * const solc = createSolcSync() // Hypothetical sync solc creator
- * const cache = createCache()
- * const logger = console
- *
- * // File access object
- * const fao = {
- *   readFileSync,
- *   writeFileSync,
- *   existsSync,
- *   statSync,
- *   mkdirSync,
- *   // Include other required methods
- * }
- *
- * // Resolve a Solidity file to a TypeScript declaration file
- * const result = resolveModuleSync(
- *   logger,
- *   config,
- *   fao,
- *   solc,
- *   './contracts/Counter.sol',
- *   process.cwd(),
- *   true,  // include AST
- *   true,  // include bytecode
- *   'dts', // generate .d.ts file
- *   cache,
- *   '@tevm/contract'
- * )
- *
- * console.log(result.code) // Generated TypeScript declarations
- * ```
  */
 export const resolveModuleSync = (
 	logger,

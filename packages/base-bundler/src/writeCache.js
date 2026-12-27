@@ -15,27 +15,7 @@
  *   want to cache error messages in the generated files.
  * @param {string} [compileFingerprint] - Fingerprint of compiler/config inputs
  * @returns {Promise<void>} - A promise that resolves when writing is complete
- * @throws {Error} - Doesn't directly throw, but logs warnings for unsupported module types
- *
- * @example
- * ```javascript
- * import { writeCache } from '@tevm/base-bundler'
- * import { createCache } from '@tevm/bundler-cache'
- *
- * const cache = createCache()
- * const logger = console
- *
- * // After compilation, write results to cache
- * await writeCache(
- *   logger,
- *   cache,
- *   compilationResult, // artifacts from solc compilation
- *   generatedTypeScript, // the generated code
- *   './contracts/Counter.sol',
- *   'dts', // writing .d.ts file
- *   true // write artifacts too
- * )
- * ```
+ * @throws {Error} - Rejects if a cache write fails
  */
 export const writeCache = async (
 	logger,

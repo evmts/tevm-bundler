@@ -98,6 +98,21 @@ describe('readCacheSync', () => {
 		expect(mockLogger.error).not.toHaveBeenCalled()
 	})
 
+	it('should return cached artifacts if the compiler emitted an empty bytecode object', () => {
+		const mockArtifacts = {
+			artifacts: {
+				Interface1: { evm: { bytecode: { object: '' }, deployedBytecode: { object: '' } } },
+			},
+		}
+		mockCache.readArtifactsSync.mockReturnValueOnce(mockArtifacts)
+
+		const result = readCacheSync(mockLogger, mockCache, 'test/path', false, true)
+
+		expect(result).toBe(mockArtifacts)
+		expect(mockCache.readArtifactsSync).toHaveBeenCalledWith('test/path', undefined)
+		expect(mockLogger.error).not.toHaveBeenCalled()
+	})
+
 	it('should handle case where artifacts is undefined when checking bytecode', () => {
 		const mockArtifacts = { asts: { 'test.sol': {} } }
 		mockCache.readArtifactsSync.mockReturnValueOnce(mockArtifacts)

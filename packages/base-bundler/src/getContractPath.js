@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module'
+import { isAbsolute, resolve } from 'node:path'
 
 /**
  * Array of possible contract package names to search for in the project
@@ -11,9 +12,9 @@ const contractPackages = ['tevm/contract', '@tevm/contract']
  * This function tries to resolve either 'tevm/contract' or '@tevm/contract'
  * from the given base path, and returns the first one it finds.
  *
- * @param {string} basePath - The base directory path to search from
+ * @param {string} basePath - The base directory path to search from. Relative paths resolve from `process.cwd()`
  * @returns {'tevm/contract' | '@tevm/contract'} - The resolved contract package name
- * @throws {Error} - Doesn't throw, but logs a warning if neither package is found
+ * @remarks Logs a warning and falls back to `tevm/contract` when neither package is available.
  *
  * @example
  * ```javascript
@@ -25,7 +26,10 @@ const contractPackages = ['tevm/contract', '@tevm/contract']
  * ```
  */
 export const getContractPath = (basePath) => {
-	const require = createRequire(basePath.endsWith('/') ? basePath : `${basePath}/`)
+	const directory = basePath.endsWith('/') ? basePath : `${basePath}/`
+	const require = createRequire(
+		isAbsolute(directory) || directory.startsWith('file:') ? directory : `${resolve(directory)}/`,
+	)
 	for (const contractPackage of contractPackages) {
 		try {
 			require.resolve(contractPackage)
@@ -33,7 +37,7 @@ export const getContractPath = (basePath) => {
 		} catch (_e) {}
 	}
 	console.warn(
-		`Could not find tevm/contract or @tevm/contract in ${basePath}!. Please install it with \`npm i @tevm/contract\` \`pnpm i @tevm/contract\` or \`yarn add tevm/contract\`
+		`Could not find tevm/contract or @tevm/contract in ${basePath}. Please install it with \`npm i @tevm/contract\` \`pnpm i @tevm/contract\` or \`yarn add @tevm/contract\`
 Falling back to attempting tevm/contract`,
 	)
 	return 'tevm/contract'

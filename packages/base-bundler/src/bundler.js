@@ -30,8 +30,8 @@ import { resolveModuleSync } from './resolveModuleSync.js'
  * import { readFile, writeFile } from 'fs/promises'
  * import { readFileSync, writeFileSync, existsSync, statSync, mkdirSync } from 'fs'
  * import { mkdir, stat } from 'fs/promises'
- * import { createSolc } from '@tevm/solc'
- * import { loadConfig } from '@tevm/config'
+ * import { defaultConfig } from '@tevm/config'
+ * import solc from 'solc'
  *
  * // Create a file access object with all required methods
  * const fao = {
@@ -52,16 +52,15 @@ import { resolveModuleSync } from './resolveModuleSync.js'
  *
  * async function setupBundler() {
  *   // Initialize dependencies
- *   const config = await loadConfig()
- *   const solcCompiler = await createSolc()
- *   const cacheInstance = createCache()
+ *   const config = { ...defaultConfig, cacheDir: '.tevm' }
+ *   const cacheInstance = createCache(config.cacheDir, fao, process.cwd())
  *
  *   // Create the bundler
  *   const tevmBundler = bundler(
  *     config,
  *     console,
  *     fao,
- *     solcCompiler,
+ *     solc,
  *     cacheInstance
  *   )
  *

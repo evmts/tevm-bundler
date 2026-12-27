@@ -10,7 +10,8 @@ const hasBytecodeObject = (bytecode) => {
 		return false
 	}
 	const object = /** @type {{ object?: unknown }} */ (bytecode).object
-	return typeof object === 'string' && object.length > 0
+	// solc emits an empty bytecode string for interfaces and abstract contracts.
+	return typeof object === 'string'
 }
 
 /**
@@ -26,30 +27,6 @@ const hasBytecodeObject = (bytecode) => {
  * @param {string} [compileFingerprint] - Fingerprint of compiler/config inputs
  * @returns {ReturnType<import('@tevm/bundler-cache').Cache['readArtifacts']>} - The cached artifacts if found and valid, otherwise undefined
  * @throws {Error} - Doesn't throw, but logs errors and returns undefined on failure
- *
- * @example
- * ```javascript
- * import { readCache } from '@tevm/base-bundler'
- * import { createCache } from '@tevm/bundler-cache'
- *
- * const cache = createCache()
- * const logger = console
- *
- * // Read artifacts for Counter.sol
- * const artifacts = await readCache(
- *   logger,
- *   cache,
- *   './contracts/Counter.sol',
- *   true, // include AST
- *   true  // include bytecode
- * )
- *
- * if (artifacts) {
- *   console.log('Cache hit! Using cached artifacts')
- * } else {
- *   console.log('Cache miss. Need to recompile')
- * }
- * ```
  */
 export const readCache = async (logger, cache, modulePath, includeAst, includeBytecode, compileFingerprint) => {
 	try {
