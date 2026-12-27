@@ -34,9 +34,18 @@ describe('VS Code extension activation', () => {
 		expect(createClient).toHaveBeenCalledWith(
 			'tevm-language-server',
 			'Tevm Language Server',
-			expect.objectContaining({
-				run: expect.objectContaining({ module: '/extension/dist/server.js', transport: 'ipc' }),
-			}),
+			{
+				run: {
+					module: '/extension/dist/server.js',
+					transport: 'ipc',
+					options: { execArgv: [] },
+				},
+				debug: {
+					module: '/extension/dist/server.js',
+					transport: 'ipc',
+					options: { execArgv: ['--nolazy', '--inspect=6009'] },
+				},
+			},
 			{
 				documentSelector: [{ language: 'solidity' }, { language: 'typescript' }, { language: 'javascript' }],
 				initializationOptions: {},

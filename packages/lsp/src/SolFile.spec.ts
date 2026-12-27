@@ -118,6 +118,18 @@ contract Alpha {}`
 		expect(textOf(file)).toContain('configured')
 	})
 
+	it('replaces the compiled view when an unsaved document is edited', () => {
+		const fileName = path.join(root, 'src/Draft.sol')
+		const text = contract('Draft', 'beforeRename')
+		const file = new SolFile(fileName, snapshot(text))
+		expect(textOf(file)).toContain('beforeRename')
+
+		file.update(snapshot(text.replace('beforeRename', 'afterRename')))
+		expect(textOf(file)).toContain('afterRename')
+		expect(textOf(file)).not.toContain('beforeRename')
+		expect(existsSync(fileName)).toBe(false)
+	})
+
 	it('compiles an unsaved document from its in-memory snapshot', () => {
 		const text = contract('Unsaved', 'unsaved')
 		const file = new SolFile(path.join(root, 'src/Unsaved.sol'), snapshot(text))

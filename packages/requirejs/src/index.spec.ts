@@ -3,8 +3,25 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { requirejsFileAccessObject, requirejsPluginTevm } from './index.js'
+import { requirejsFileAccessObject as definedFileAccessObject } from './requirejsFileAccessObject.js'
+import { requirejsPluginTevm as definedPlugin } from './requirejsPluginTevm.js'
 
 describe('@tevm/requirejs-plugin', () => {
+	it('exports exactly the public API from the entry point', async () => {
+		const entryPoint = await import('./index.js')
+		expect(Object.keys(entryPoint).sort()).toEqual(['requirejsFileAccessObject', 'requirejsPluginTevm'])
+	})
+
+	it('re-exports the bindings of the defining modules by identity', () => {
+		expect(requirejsPluginTevm).toBe(definedPlugin)
+		expect(requirejsFileAccessObject).toBe(definedFileAccessObject)
+	})
+
+	it('exposes a callable plugin factory and a file access object', () => {
+		expect(requirejsPluginTevm).toBeTypeOf('function')
+		expect(requirejsFileAccessObject).toBeTypeOf('object')
+	})
+
 	it('loads the README contract and prefers an executable sidecar on the next request', async () => {
 		using project = mkdtempDisposableSync(join(tmpdir(), 'tevm-requirejs-'))
 		const name = 'Counter.sol'

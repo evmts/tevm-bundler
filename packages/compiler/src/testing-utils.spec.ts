@@ -77,6 +77,45 @@ describe('testing-utils', () => {
 	})
 })
 
+describe('createMockFileAccessObject live file map', () => {
+	it('should reflect paths added, updated and deleted after creation', async () => {
+		const path = '/added.sol'
+		const fileMap: Record<string, string> = { '/original.sol': 'original content' }
+		const fao = createMockFileAccessObject(fileMap)
+
+		// Not mapped yet
+		expect(await fao.readFile(path)).toBe('')
+		expect(fao.readFileSync(path)).toBe('')
+		expect(await fao.exists(path)).toBe(false)
+		expect(fao.existsSync(path)).toBe(false)
+
+		// Added after creation
+		fileMap[path] = 'added content'
+		expect(await fao.readFile(path)).toBe('added content')
+		expect(fao.readFileSync(path)).toBe('added content')
+		expect(await fao.exists(path)).toBe(true)
+		expect(fao.existsSync(path)).toBe(true)
+
+		// Updated after creation
+		fileMap[path] = 'updated content'
+		expect(await fao.readFile(path)).toBe('updated content')
+		expect(fao.readFileSync(path)).toBe('updated content')
+
+		// Deleted after creation
+		expect(Reflect.deleteProperty(fileMap, path)).toBe(true)
+		expect(await fao.readFile(path)).toBe('')
+		expect(fao.readFileSync(path)).toBe('')
+		expect(await fao.exists(path)).toBe(false)
+		expect(fao.existsSync(path)).toBe(false)
+
+		// Untouched paths are unaffected
+		expect(await fao.readFile('/original.sol')).toBe('original content')
+		expect(fao.readFileSync('/original.sol')).toBe('original content')
+		expect(await fao.exists('/original.sol')).toBe(true)
+		expect(fao.existsSync('/original.sol')).toBe(true)
+	})
+})
+
 describe('createMockFileAccessObject empty files', () => {
 	it('should distinguish an existing empty file from a missing file', async () => {
 		const fao = createMockFileAccessObject({ '/empty.sol': '' })

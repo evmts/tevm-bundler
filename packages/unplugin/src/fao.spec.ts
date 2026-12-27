@@ -79,6 +79,22 @@ describe('File Access Object (fao)', () => {
 		expect(mockAccess).toHaveBeenCalledWith('path/to/file')
 	})
 
+	it('should return false if access rejects with null', async () => {
+		mockAccess.mockRejectedValueOnce(null)
+		const result = await fao.exists('missing-rejected.sol')
+		expect(result).toBe(false)
+		expect(mockAccess).toHaveBeenLastCalledWith('missing-rejected.sol')
+	})
+
+	it('should return false if access throws synchronously', async () => {
+		mockAccess.mockImplementationOnce(() => {
+			throw new Error('unavailable')
+		})
+		const result = await fao.exists('missing.sol')
+		expect(result).toBe(false)
+		expect(mockAccess).toHaveBeenLastCalledWith('missing.sol')
+	})
+
 	it('should read a file asynchronously', async () => {
 		const mockData = 'file content'
 		mockReadFile.mockResolvedValueOnce(Buffer.from(mockData))

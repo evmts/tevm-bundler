@@ -122,3 +122,19 @@ describe('bunFileAccessObject missing files', () => {
 		expect(text).not.toHaveBeenCalled()
 	})
 })
+
+describe('bunFileAccessObject read failures', () => {
+	it('rejects readFile with the exact error from the Bun file handle', async () => {
+		const unreadablePath = join(__dirname, 'does', 'not', 'Read.sol')
+		const error = new Error('read failed')
+		const exists = vi.fn()
+		const text = vi.fn().mockRejectedValueOnce(error)
+		mockFile.mockReturnValueOnce({ exists, text })
+
+		await expect(bunFileAccesObject.readFile(unreadablePath, 'utf8')).rejects.toBe(error)
+
+		expect(mockFile).toHaveBeenLastCalledWith(unreadablePath)
+		expect(text).toHaveBeenCalledTimes(1)
+		expect(exists).not.toHaveBeenCalled()
+	})
+})

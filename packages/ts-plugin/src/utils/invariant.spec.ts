@@ -15,7 +15,7 @@ describe(invariant.name, () => {
 	})
 
 	it('should handle falsy values correctly', () => {
-		const falsyValues = [false, 0, '', null, undefined]
+		const falsyValues = [false, 0, Number.NaN, '', null, undefined]
 
 		falsyValues.forEach((value) => {
 			expect(() => invariant(value, 'falsy value')).toThrowError('falsy value')
@@ -23,7 +23,7 @@ describe(invariant.name, () => {
 	})
 
 	it('should narrow union types when condition is truthy', () => {
-		const requireString = (value: string | null) => {
+		const requireString = (value: string | null | undefined) => {
 			invariant(value, 'String is null')
 			expectTypeOf(value).toBeString()
 			return value
