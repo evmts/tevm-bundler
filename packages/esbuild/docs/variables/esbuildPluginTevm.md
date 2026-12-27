@@ -8,7 +8,7 @@
 
 > `const` **esbuildPluginTevm**: (`options?`) => `Plugin`
 
-Defined in: [esbuild/src/esbuildPluginTevm.js:113](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/esbuild/src/esbuildPluginTevm.js#L113)
+Defined in: [esbuildPluginTevm.js:82](https://github.com/evmts/tevm-bundler/blob/main/packages/esbuild/src/esbuildPluginTevm.js#L82)
 
 Creates an esbuild plugin for Tevm that enables direct Solidity imports in JavaScript
 and TypeScript code.
@@ -34,97 +34,60 @@ An esbuild plugin that handles Solidity imports
 
 #### Basic Configuration
 
-Add the plugin to your esbuild configuration:
+Bundle the Counter example from the package README.
 
 ```javascript
-// esbuild.config.js
-import { esbuildPluginTevm } from '@tevm/esbuild'
+// build.mjs
+import { esbuildPluginTevm } from '@tevm/esbuild-plugin'
 import { build } from 'esbuild'
 
-build({
-  entryPoints: ['src/index.js'],
-  outdir: 'dist',
+await build({
+  entryPoints: ['src/main.js'],
   bundle: true,
+  platform: 'node',
+  format: 'esm',
+  external: ['@tevm/contract', 'tevm/contract'],
+  outfile: 'dist/main.mjs',
   plugins: [esbuildPluginTevm()],
 })
 ```
 
 #### TypeScript Configuration
 
-For full TypeScript support including editor integration, add the Tevm TypeScript plugin
-to your tsconfig.json:
+For editor support, install `@tevm/ts-plugin` as a development dependency
+and add it to `tsconfig.json`.
 
 ```json
 {
   "compilerOptions": {
-    "plugins": [{ "name": "tevm/ts-plugin" }]
+    "plugins": [{ "name": "@tevm/ts-plugin" }]
   }
 }
 ```
 
 #### Using Imported Contracts
 
-Once configured, you can import Solidity files directly and use them with full type safety:
+The plugin converts the Solidity import to a JavaScript module with a named
+export for each contract. Read the ABI or prepare a call without connecting
+to a network.
 
-```typescript
-// Import a Solidity contract directly
-import { ERC20 } from '@openzeppelin/contracts/token/ERC20/ERC20.sol'
-import { createMemoryClient } from 'tevm'
+```javascript
+// src/main.js
+import { Counter } from './Counter.sol'
 
-// Access contract metadata
-console.log('ABI:', ERC20.abi)
-console.log('Human-readable ABI:', ERC20.humanReadableAbi)
-console.log('Bytecode:', ERC20.bytecode)
-
-// Deploy and interact with the contract
-const client = createMemoryClient()
-
-// Deploy contract
-const deployed = await client.deployContract(ERC20, [
-  "My Token",  // name
-  "MTK"        // symbol
-])
-
-// Call contract methods with type safety
-const name = await deployed.read.name()
-const totalSupply = await deployed.read.totalSupply()
-
-// Write operations
-const tx = await deployed.write.transfer(
-  "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
-  1000n
-)
-```
-
-#### How It Works
-
-Under the hood, the plugin transforms Solidity imports into JavaScript modules.
-For example, importing ERC20.sol creates code like:
-
-```typescript
-import { createContract } from '@tevm/contract'
-
-export const ERC20 = createContract({
-  name: 'ERC20',
-  humanReadableAbi: [ 'function balanceOf(address): uint256', ... ],
-  bytecode: '0x...',
-  deployedBytecode: '0x...',
-})
+console.log(Counter.abi)
+console.log(Counter.read.count().functionName)
 ```
 
 #### Custom Configuration
 
-For custom configuration of the Tevm compiler, add a `tevm.config.json` file to your project root:
+Customize the compiler in `tevm.config.json` in your project root.
 
 ```json
 {
-  "foundryProject": true,       // Is this a Foundry project?
-  "libs": ["lib"],              // Library directories
-  "remappings": {               // Import remappings (like in Foundry)
-    "foo": "vendored/foo"
-  },
-  "debug": true,                // Enable debug logging
-  "cacheDir": ".tevm"           // Cache directory
+  "libs": ["lib"],
+  "remappings": { "foo": "vendored/foo" },
+  "cacheDir": ".tevm"
 }
 ```
 

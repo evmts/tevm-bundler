@@ -6,7 +6,7 @@ contract exports.
 
 ## Build and run a script
 
-[Build this workspace](../../README.md#development) at `../tevm-bundler`.
+[Build this workspace](https://github.com/evmts/tevm-bundler/blob/main/README.md#development) at `../tevm-bundler`.
 Run the following in your project directory.
 
 ```sh
@@ -61,4 +61,7 @@ Expect `count`. If esbuild rejects plugins in a synchronous call, switch from
 check that bundling is on and that the contract file is outside the
 `external` list.
 
-[Plugin options](./docs/variables/esbuildPluginTevm.md) · [MIT license](./LICENSE)
+If your build filters esbuild diagnostics by `pluginName`, match
+`@tevm/esbuild-plugin`. Earlier versions reported `@tevm/rollup-plugin`.
+
+[Plugin options](https://github.com/evmts/tevm-bundler/blob/main/packages/esbuild/docs/variables/esbuildPluginTevm.md) · [MIT license](./LICENSE)

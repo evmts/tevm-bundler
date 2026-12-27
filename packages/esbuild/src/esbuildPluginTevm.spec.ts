@@ -24,10 +24,27 @@ describe('esbuildPluginTevm', () => {
 		expect(result.outputFiles[0]?.text).toContain('function count() view returns (uint256)')
 	}, 30_000)
 
+	it('attributes Solidity compilation failures to the esbuild adapter', async () => {
+		await expect(
+			build({
+				stdin: {
+					contents: "import './Broken.sol'",
+					resolveDir: fileURLToPath(new URL('../test/', import.meta.url)),
+				},
+				bundle: true,
+				write: false,
+				logLevel: 'silent',
+				plugins: [esbuildPluginTevm()],
+			}),
+		).rejects.toMatchObject({
+			errors: [{ pluginName: '@tevm/esbuild-plugin', text: expect.stringContaining('Compilation failed') }],
+		})
+	}, 30_000)
+
 	it('should properly export the unplugin bundler from @tevm/base-bundler', async () => {
 		const plugin = esbuildPluginTevm()
 
-		expect(plugin.name).toMatchInlineSnapshot('"@tevm/rollup-plugin"')
+		expect(plugin.name).toMatchInlineSnapshot('"@tevm/esbuild-plugin"')
 
 		const initialOptions = {}
 		const resolve = vi.fn()

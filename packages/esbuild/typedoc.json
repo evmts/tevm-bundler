@@ -4,6 +4,7 @@
 	"entryPoints": ["./src/index.js"],
 	"plugin": ["typedoc-plugin-markdown"],
 	"gitRevision": "main",
+	"modulesFileName": "globals.md",
 	"parametersFormat": "table",
 	"propertiesFormat": "table"
 }

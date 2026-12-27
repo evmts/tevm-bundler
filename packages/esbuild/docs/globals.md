@@ -7,24 +7,26 @@
 ## Example
 
 ```javascript
-// esbuild.config.js
-import { esbuildPluginTevm } from '@tevm/esbuild'
+// build.mjs
+import { esbuildPluginTevm } from '@tevm/esbuild-plugin'
 import { build } from 'esbuild'
 
-build({
-  entryPoints: ['src/index.js'],
-  outdir: 'dist',
+await build({
+  entryPoints: ['src/main.js'],
   bundle: true,
+  platform: 'node',
+  format: 'esm',
+  external: ['@tevm/contract', 'tevm/contract'],
+  outfile: 'dist/main.mjs',
   plugins: [esbuildPluginTevm()],
 })
 ```
 
-Once configured, you can import Solidity files directly:
-```typescript
-// src/index.ts
-import { Counter } from './contracts/Counter.sol'
+Import the contract from the package README in your entry point.
+```javascript
+// src/main.js
+import { Counter } from './Counter.sol'
 
-// Use the contract with full type safety
 console.log(Counter.abi)
 console.log(Counter.bytecode)
 ```

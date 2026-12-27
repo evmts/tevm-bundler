@@ -15,7 +15,7 @@ describe('esbuild package index', () => {
 
 		// Check that it returns an esbuild plugin with the expected properties
 		expect(plugin).toHaveProperty('name')
-		expect(plugin.name).toBe('@tevm/rollup-plugin') // The name comes from unplugin
+		expect(plugin.name).toBe('@tevm/esbuild-plugin')
 		expect(plugin).toHaveProperty('setup')
 		expect(typeof plugin.setup).toBe('function')
 	})
