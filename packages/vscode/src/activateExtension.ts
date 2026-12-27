@@ -15,7 +15,7 @@ type LabsInfo = {
 type Dependencies = {
 	joinPath(base: Uri, ...segments: string[]): Uri
 	createClient(id: string, name: string, serverOptions: unknown, clientOptions: unknown): Client
-	activateAutoInsertion(selector: readonly { language: string }[], client: Client): void
+	activateAutoInsertion(selector: readonly { language: string }[], client: Client): { dispose(): void }
 	createLabsInfo(languageServerProtocol: unknown): LabsInfo
 	transportKindIpc: unknown
 	languageServerProtocol: unknown
@@ -43,11 +43,21 @@ export async function activateExtension(extensionUri: Uri, dependencies: Depende
 	}
 	const client = dependencies.createClient('tevm-language-server', 'Tevm Language Server', serverOptions, clientOptions)
 	await client.start()
-	dependencies.activateAutoInsertion(clientOptions.documentSelector, client)
-	const labsInfo = dependencies.createLabsInfo(dependencies.languageServerProtocol)
-	labsInfo.addLanguageClient(client)
-	return {
-		client,
-		exports: labsInfo.extensionExports,
+	try {
+		const labsInfo = dependencies.createLabsInfo(dependencies.languageServerProtocol)
+		labsInfo.addLanguageClient(client)
+		return {
+			client,
+			exports: labsInfo.extensionExports,
+			// Register listeners last so earlier setup failures cannot leave them attached.
+			autoInsertion: dependencies.activateAutoInsertion(clientOptions.documentSelector, client),
+		}
+	} catch (error) {
+		try {
+			await client.stop()
+		} catch {
+			// Preserve the original activation error if shutdown also fails.
+		}
+		throw error
 	}
 }

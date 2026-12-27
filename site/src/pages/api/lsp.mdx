@@ -111,11 +111,15 @@ The VS Code extension bundles the language server and a
 `vscode-languageclient` front end. It requires VS Code 1.82 or newer and
 activates on Solidity, JavaScript and TypeScript files.
 
-Build a `.vsix` from source:
+Build a local development VSIX from the repository root.
 
 ```bash
-pnpm --filter @tevm/vscode pack
+pnpm --filter @tevm/vscode run pack
 ```
+
+The script writes `packages/vscode/dist/tevm-language-features-dev.vsix`.
+See the [local installation guide](https://github.com/evmts/tevm-bundler/blob/main/packages/vscode/README.md#try-a-local-build)
+to try it in an isolated VS Code profile.
 
 The extension is not a replacement for [`@tevm/ts-plugin`](/api/ts-plugin) —
 the plugin integrates with the TypeScript language service you are already

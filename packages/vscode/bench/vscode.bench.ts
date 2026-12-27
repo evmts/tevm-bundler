@@ -11,7 +11,7 @@ const deps = {
 		start: async () => {},
 		stop: async () => {},
 	}),
-	activateAutoInsertion: () => {},
+	activateAutoInsertion: () => ({ dispose() {} }),
 	createLabsInfo: () => ({ extensionExports: {}, addLanguageClient: () => {} }),
 	transportKindIpc: 1,
 	languageServerProtocol: {},

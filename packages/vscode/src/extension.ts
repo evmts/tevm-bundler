@@ -4,7 +4,7 @@ import * as vscode from 'vscode'
 import * as lsp from 'vscode-languageclient/node'
 import { activateExtension } from './activateExtension.js'
 
-let client: lsp.BaseLanguageClient
+let client: lsp.BaseLanguageClient | undefined
 
 export async function activate(context: vscode.ExtensionContext) {
 	const activated = await activateExtension(context.extensionUri, {
@@ -23,10 +23,13 @@ export async function activate(context: vscode.ExtensionContext) {
 		transportKindIpc: lsp.TransportKind.ipc,
 		languageServerProtocol: serverProtocol,
 	})
+	context.subscriptions.push(activated.autoInsertion)
 	client = activated.client as lsp.BaseLanguageClient
 	return activated.exports as LabsInfo
 }
 
 export function deactivate(): Thenable<any> | undefined {
-	return client?.stop()
+	const active = client
+	client = undefined
+	return active?.stop()
 }

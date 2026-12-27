@@ -112,11 +112,15 @@ Solidity files refresh diagnostics without a restart.
 activates on Solidity, JavaScript and TypeScript files. It requires VS Code
 1.82 or newer.
 
-Install it from the marketplace, or build a `.vsix` from this repository:
+Build a local development VSIX from the repository root.
 
 ```bash
-pnpm --filter @tevm/vscode pack
+pnpm --filter @tevm/vscode run pack
 ```
+
+The script writes `packages/vscode/dist/tevm-language-features-dev.vsix`.
+See the [local installation guide](https://github.com/evmts/tevm-bundler/blob/main/packages/vscode/README.md#try-a-local-build)
+to try it in an isolated VS Code profile.
 
 The extension and the TypeScript plugin are complementary, not alternatives: the
 plugin integrates with the TypeScript language service you already use for

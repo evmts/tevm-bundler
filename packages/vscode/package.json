@@ -26,11 +26,24 @@
 		"onLanguage:javascript",
 		"onLanguage:typescript"
 	],
+	"contributes": {
+		"languages": [
+			{
+				"id": "solidity",
+				"aliases": [
+					"Solidity"
+				],
+				"extensions": [
+					".sol"
+				]
+			}
+		]
+	},
 	"main": "./dist/client.js",
 	"scripts": {
 		"bench": "vitest bench --run",
 		"build": "node scripts/build.js --minify",
-		"pack": "npm run build && vsce package --pre-release",
+		"pack": "npm run build && node scripts/pack-dev.js",
 		"release": "npm run build && vsce publish --pre-release",
 		"test:coverage": "vitest run --coverage",
 		"test:run": "vitest run",
