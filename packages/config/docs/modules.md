@@ -8,4 +8,4 @@
 
 - [defineConfig](defineConfig/README.md)
 - [loadConfig](loadConfig/README.md)
-- [types](types/README.md)
+- [Type definitions](../src/types.ts)

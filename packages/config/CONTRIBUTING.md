@@ -20,118 +20,23 @@ export default defineConfig(() => ({
 }))
 ```
 
-## Installing node modules
+## Install and build
 
-Install bun
+Run `pnpm install` from the repository root. Run the commands below from `packages/config`.
 
-```
-npm i bun --global
-```
-
-Upgrade bun
-
-```
-bun upgrade
-```
-
-```install node modules
-pnpm i
-```
-
-## Run everything
-
-## Building
-
-#### Building everything
-
-```bash
-bun build
-```
-
-By default tevm/config needs no build because it's written in JavaScript with jsdoc comments for types. It does build the following:
-
-`bun run build`
-
-#### ESM no build
-
-`@tevm` is written in javascript with jsdoc so it's `esm` build does not need to be built. This means any user using modern `esm` will be using the same src code in their node_modules as what is here.
-
-This means all tevm packages run without being built by default and the same src code is shipped to most users
-
-- [src/index.js](./src/index.js) - the entrypoint to the package
-
-#### Types
-
-The types are built to cache their result for end users.
-
-```
-bun build:types
-```
-
-- [tsconfig](./tsconfig.json) - @tevm/config tsconfig
-- [@tevm/tsconfig](../tsconfig/base.json) - base tsconfig inherited from
-
-## Running tests
-
-```
-bun run test
-```
-
-`@tevm/config` has >99% test coverage. Run the tests with `bun run test`
-
-Note `bun test` will run bun instead of [vitest](https://vitest.dev) resulting in errors
-
+- `pnpm run build` builds the ESM and CommonJS entry points and emits declarations. The source entry point is [src/index.js](./src/index.js).
+- `pnpm run build:types` builds declarations only. The [package configuration](./tsconfig.json) extends `@tevm/tsconfig/base.json`.
+- `pnpm run test:run` runs Vitest once. Use `pnpm run test` for coverage or `pnpm run test:fuzz` for the remapping properties.
 
 ## Fixtures
 
-Fixtures in [src/fixtures](./src/fixtures/) exist both for the vitest tests and also can be loaded in watch mode.
+Use `bun run dev` to watch the [fixtures](./src/fixtures/) or `bun run fixture basic` to run one. [The fixture runner](./scripts/runFixture.ts) lists the accepted names and expected failures.
 
-Best way to debug a bug or implement a new feature is to first add a new fixture to use in test or dev server
+To add a case, copy `src/fixtures/basic` to a new directory in `src/fixtures/`, edit the project, and register its name and expected result in the runner. Run it with `bun run fixture <name>`.
 
-Some fixtures are expected to error and the dev server will succeed if they do error. Which fixtures should error is configured in [scripts/runFixture.ts](./scripts/runFixture.ts)
+## Lint and format
 
-Fixtures run with debug logging turned on. Debug logging is added to every function along with strong error handling so most debugging tasks won't need to involve adding console.logs if you are using a fixture.
-
-#### Running all fixtures
-
-```bash
-bun dev
-```
-
-#### Running a specific fixtures
-
-```bash
-bun fixture basic
-```
-Valid names include any of the folder names in [src/fixtures](./fixtures). The default is basic
-
-#### Adding a fixture
-
-1. `cp -r src/fixtures/basic src/fixtures/myNewFixture`
-2. update your fixture
-3. Load your fixture `bun fixture myNewFixture`
-
-Now you can implement your feature or use your fixture to write a test.
-
-## Running linter
-
-By default the linter runs in --fix mode
-
-```basy
-bun lint && bun format
-```
-
-The linter used is biome not prettier or eslint
-
-#### Generating docs
-
-Docs are generated at [../docs/reference/config/](../docs/reference/config/). To generate them run the generate command:
-
-```
-bun generate:docs
-```
-
-Docs are generated based on the jsdoc and type errors
+Use `pnpm run lint:check` and `pnpm run format:check` for read-only checks. The `lint` and `format` scripts write changes.
 
 ## Code style
 
@@ -235,50 +140,10 @@ To import a type use the same import syntax used here. Generally types are impor
 
 TypeDoc generates the API documentation from JSDoc. Include an executable example with each public function. See [loadConfig](./src/loadConfig.js).
 
-## Generated docs
+Run `pnpm run generate:docs` from this package to regenerate [the API reference](./docs/README.md) using [typedoc.json](./typedoc.json).
 
-Docs are generated via the [typedoc.json](./typedoc.json)
+## Package checks
 
-```
-bun generate:docs
-```
+With Bun installed, `bun run all` applies lint and formatting fixes, builds the package and types, runs fixtures and tests, and regenerates documentation. Review the resulting diff before committing.
 
-## Doing everything
-
-To run everything including linter and tests run `bun all`
-
-```
-pnpm i  && bun build && bun all
-```
-
-Running bun all from context of repo will run all checks. It is recomended to run this before pushing your changes
-
-1. CD to root of repo if not there already
-
-```
-cd ..
-```
-
-2. Run install and bun all
-
-```
-pnpm i  && bun all
-```
-
-## Bun Clean
-
-If things are wierd try running bun clean and rebuilding the repo fresh
-
-1. Cd to root of repo if not there already
-
-```
-cd ..
-```
-
-2. Run bun clean and then fresh build and upgraded bun
-
-```
-bun upgrade && bun clean && pnpm i  && bun all
-```
-
-If it's still broken for you consider opening an issue.
+If build artifacts are stale, `pnpm run clean` removes the package's local dependencies, artifacts, distribution and cache. Run `pnpm install` from the repository root before rebuilding.

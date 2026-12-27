@@ -8,4 +8,4 @@
 
 - [resolveArtifacts](resolveArtifacts/README.md)
 - [resolveArtifactsSync](resolveArtifactsSync/README.md)
-- [types](types/README.md)
+- [Type definitions](../src/types.ts)
