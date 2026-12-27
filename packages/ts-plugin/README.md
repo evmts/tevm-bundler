@@ -27,6 +27,12 @@ configuration from the TypeScript project's working directory. It uses
 existing `.sol.ts` or `.sol.d.ts` files when available and refreshes generated
 types when the editor reports changes to imported Solidity sources.
 
+If the plugin cannot read the configuration, it uses defaults and writes
+`[tevm-ts-plugin] warning: Unable to read Tevm configuration. Using defaults.`
+to the TypeScript server log. Check that your project configuration is
+readable from the working directory, then restart the TypeScript server.
+Malformed configuration still fails to load.
+
 ## Generate TypeScript files
 
 The package also supplies `tevm-gen`. Its generated bindings import

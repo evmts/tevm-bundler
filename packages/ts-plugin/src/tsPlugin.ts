@@ -1,6 +1,8 @@
 import { createCache } from '@tevm/bundler-cache'
 import { defaultConfig, loadConfig } from '@tevm/config'
-import { catchTag, logWarning, map, runSync } from 'effect/Effect'
+import { catchTag, runSync, succeed } from 'effect/Effect'
+import { withMinimumLogLevel } from 'effect/Logger'
+import { None } from 'effect/LogLevel'
 import type typescript from 'typescript/lib/tsserverlibrary.js'
 import { getDefinitionServiceDecorator } from './decorators/getDefinitionAtPosition.js'
 import {
@@ -40,9 +42,12 @@ export const tsPlugin: typescript.server.PluginModuleFactory = (modules) => {
 
 			const config = runSync(
 				loadConfig(createInfo.project.getCurrentDirectory()).pipe(
-					catchTag('FailedToReadConfigError', () =>
-						logWarning('Unable to find tevm.config.json. Using default config.').pipe(map(() => defaultConfig)),
-					),
+					// loadConfig logs raw causes before recovery. Keep them off tsserver's output stream.
+					withMinimumLogLevel(None),
+					catchTag('FailedToReadConfigError', () => {
+						logger.warn('Unable to read Tevm configuration. Using defaults.')
+						return succeed(defaultConfig)
+					}),
 				),
 			)
 			// The service already belongs to tsserver and may be wrapped by earlier
