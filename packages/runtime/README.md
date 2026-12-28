@@ -33,4 +33,15 @@ generator omits the aggregate artifacts export.
 - The final argument is the import specifier in the emitted module. If that
   import fails, verify the consuming project can resolve the chosen package.
 
+## API reference
+
+The [API index](./docs/README.md) links to `generateRuntime` and `ModuleType`.
+To refresh it, run these commands from the workspace root after installing
+dependencies. The first builds the compiler declarations that TypeDoc needs.
+
+```sh
+pnpm --filter @tevm/compiler... run build
+pnpm --filter @tevm/runtime run generate:docs
+```
+
 [MIT license](./LICENSE)

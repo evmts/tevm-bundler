@@ -2,13 +2,13 @@
 
 ***
 
-[@tevm/runtime](../globals.md) / generateRuntime
+[@tevm/runtime](../README.md) / generateRuntime
 
 # Function: generateRuntime()
 
 > **generateRuntime**(`artifacts`, `moduleType`, `includeBytecode`, `tevmPackage`): `Effect`\<`string`, `never`, `never`\>
 
-Defined in: [generateRuntime.js:80](https://github.com/evmts/tevm-monorepo/blob/main/bundler-packages/runtime/src/generateRuntime.js#L80)
+Defined in: [generateRuntime.js:80](https://github.com/evmts/tevm-bundler/blob/main/packages/runtime/src/generateRuntime.js#L80)
 
 Generates a complete runtime module from Solidity compilation artifacts.
 
