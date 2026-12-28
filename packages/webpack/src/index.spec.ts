@@ -50,4 +50,21 @@ describe('WebpackPluginTevm', () => {
 		expect(plugin.apply).toBeTypeOf('function')
 		expect(plugin).toBe(mocks.webpack.mock.results[0]?.value)
 	})
+
+	it('forwards independent options and returns a distinct adapter for each construction', () => {
+		const firstOptions = { solc: '0.8.30' as const }
+		const secondOptions = {}
+
+		const firstPlugin = new WebpackPluginTevm(firstOptions)
+		const secondPlugin = new WebpackPluginTevm(secondOptions)
+
+		expect(mocks.webpack).toHaveBeenCalledTimes(2)
+		expect(mocks.webpack).toHaveBeenNthCalledWith(1, firstOptions)
+		expect(mocks.webpack).toHaveBeenNthCalledWith(2, secondOptions)
+		expect(firstPlugin).toBeDefined()
+		expect(secondPlugin).toBeDefined()
+		expect(firstPlugin).toBe(mocks.webpack.mock.results[0]?.value)
+		expect(secondPlugin).toBe(mocks.webpack.mock.results[1]?.value)
+		expect(firstPlugin).not.toBe(secondPlugin)
+	})
 })

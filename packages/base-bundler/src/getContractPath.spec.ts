@@ -114,6 +114,29 @@ describe('getContractPath', () => {
 		expect(createRequire).toHaveBeenCalledWith('/')
 	})
 
+	it('should stop lookup after tevm/contract resolves when both packages are available', () => {
+		mockRequire.resolve.mockReturnValue('/some/path')
+		const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+		try {
+			expect(getContractPath('/test/path')).toBe('tevm/contract')
+			expect(mockRequire.resolve.mock.calls).toEqual([['tevm/contract']])
+			expect(consoleWarnSpy).not.toHaveBeenCalled()
+		} finally {
+			consoleWarnSpy.mockRestore()
+		}
+	})
+
+	it('should append a forward slash to Windows-style base paths without rewriting backslashes', () => {
+		mockRequire.resolve.mockReturnValue('/some/path')
+
+		// Drive paths are only absolute on Windows, elsewhere they resolve as a relative segment
+		const expected = process.platform === 'win32' ? 'C:\\test\\path/' : `${resolve('C:\\test\\path')}/`
+
+		expect(getContractPath('C:\\test\\path')).toBe('tevm/contract')
+		expect((createRequire as any).mock.calls).toEqual([[expected]])
+	})
+
 	it('should resolve relative paths from the current working directory', async () => {
 		const actual = await vi.importActual<typeof import('node:module')>('node:module')
 		;(createRequire as any).mockImplementation(actual.createRequire)

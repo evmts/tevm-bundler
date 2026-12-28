@@ -12,6 +12,20 @@ describe('index.js', () => {
 		expect(typeof generateRuntime).toBe('function')
 	})
 
+	const bytecodeArtifacts = createTestArtifacts({
+		TestContract: {
+			abi: [{ type: 'function', name: 'test', inputs: [], outputs: [], stateMutability: 'nonpayable' }],
+			evm: { bytecode: { object: '1234' }, deployedBytecode: { object: '5678' } },
+			userdoc: { kind: 'user', version: 1 },
+		},
+	})
+	const runtimeModuleTypes: ModuleType[] = ['cjs', 'mjs', 'ts']
+
+	it.each(runtimeModuleTypes)('should import from the provided contract package for %s', (moduleType) => {
+		const result = runSync(generateRuntime(bytecodeArtifacts, moduleType, false, 'tevm/contract'))
+		expect(result).toMatch(moduleType === 'cjs' ? /require\(['"]tevm\/contract['"]\)/ : /from ['"]tevm\/contract['"]/)
+	})
+
 	it('should re-export the generateRuntime function that works correctly', () => {
 		const minimalArtifacts = createTestArtifacts({
 			TestContract: {

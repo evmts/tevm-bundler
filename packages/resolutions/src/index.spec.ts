@@ -6,4 +6,8 @@ describe('index exports', () => {
 		expect(indexExports.moduleFactory).toBeDefined()
 		expect(Object.keys(indexExports).sort()).toEqual(['moduleFactory'].sort())
 	})
+
+	it('should export moduleFactory as a function', () => {
+		expect(indexExports.moduleFactory).toBeTypeOf('function')
+	})
 })

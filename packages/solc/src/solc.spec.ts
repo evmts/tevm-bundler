@@ -175,3 +175,19 @@ it('should preserve an already parsed compiler result containing only diagnostic
 
 	expect(solcCompile({ compile: () => output }, input)).toBe(output)
 })
+
+it('should throw a SyntaxError when the compiler returns malformed JSON', () => {
+	const input: SolcInputDescription = {
+		language: 'Solidity',
+		sources: {
+			'test.sol': { content: 'contract Test {}' },
+		},
+		settings: {
+			outputSelection: { '*': { '*': ['abi'] } },
+		},
+	}
+	const compile = vi.fn((_input: string) => '{"contracts":')
+
+	expect(() => solcCompile({ compile }, input)).toThrow(SyntaxError)
+	expect(compile).toHaveBeenCalledTimes(1)
+})
