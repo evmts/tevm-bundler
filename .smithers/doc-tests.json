@@ -1,0 +1,6 @@
+{
+  "README.md": [
+    "bench/rounds.test.mjs",
+    "scripts/release-tags.test.mjs"
+  ]
+}

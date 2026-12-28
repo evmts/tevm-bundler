@@ -163,3 +163,16 @@ Packages are versioned and published from changesets after changes merge to
 ## License
 
 MIT
+
+## Tested behavior
+
+The [round count tests](bench/rounds.test.mjs) check the benchmark defaults of 30 measured rounds and 3 warmups. Set `BENCH_ROUNDS` to at least 5 and `BENCH_WARMUP` to at least 1. Empty strings and fractional values produce errors. The [release tests](scripts/release-tags.test.mjs) check the separate `legacy` tag for the Effect 1.x line.
+
+Run from the repository root.
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+node --test --test-concurrency=1 bench/rounds.test.mjs scripts/release-tags.test.mjs
+```
+
+If you change a linked test, update this guide in the same change. [How Smithers checks changes](https://github.com/smithersai/action/blob/201f5da6e2334d60b13ad220f33c391a5403cbab/docs/impact.md)
