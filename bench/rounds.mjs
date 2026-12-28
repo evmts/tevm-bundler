@@ -14,3 +14,12 @@ export function readRounds(env) {
 	}
 	return { rounds, warmup }
 }
+
+export function readSeed(env) {
+	const raw = env.BENCH_SEED ?? '0xbe7c4a11'
+	const seed = Number(raw)
+	if (!/^(?:[0-9]+|0x[0-9a-f]+)$/i.test(raw) || !Number.isSafeInteger(seed) || seed > 0xffffffff) {
+		throw new RangeError('BENCH_SEED must be an unsigned 32-bit decimal or hexadecimal integer')
+	}
+	return seed
+}
