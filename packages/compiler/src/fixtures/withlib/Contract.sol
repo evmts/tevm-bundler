@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity >0.8.0;
 
-import {BaseContract} from "mylib/BaseContract.sol"
+import {BaseContract} from "mylib/BaseContract.sol";
 
 // Derived contract that inherits from BaseContract
 contract DerivedContract is BaseContract {

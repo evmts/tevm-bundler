@@ -34,10 +34,14 @@ describe(isSolidity.name, () => {
 		expect(isSolidity('contract name with spaces.sol')).toBe(true)
 	})
 
-	// The current implementation accepts URL paths with .sol extensions
-	it.skip('should handle file paths according to implementation', () => {
-		// Skip this test as the implementation behavior is inconsistent between environments
-		expect(true).toBe(true)
+	it.each([
+		['https://example.org/contracts/Token.sol', true],
+		['file:///contracts/Token.sol', true],
+		['https://example.org/.sol', false],
+		['https://example.org/Token.sol?raw', false],
+		['https://example.org/Token.sol#L1', false],
+	] as const)('checks the literal suffix of %s', (path, expected) => {
+		expect(isSolidity(path)).toBe(expected)
 	})
 
 	it('should correctly handle edge cases', () => {

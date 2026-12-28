@@ -1,6 +1,6 @@
 import type { Logger } from '@tevm/logger'
 import type { Solc } from '@tevm/solc'
-import { assert, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SolcError } from './errors.js'
 import { clearSolcCache, getSolc } from './getSolc.js'
 
@@ -90,71 +90,38 @@ describe('getSolc', () => {
 	})
 
 	describe('error handling', () => {
-		it('should throw SolcError when createSolc fails', async () => {
-			const originalError = new Error('Network error')
-			mockCreateSolc.mockRejectedValue(originalError)
-
+		it('preserves the cause and version and logs the failed load once', async () => {
+			const cause = new Error('Network error')
+			mockCreateSolc.mockRejectedValueOnce(cause)
 			const version = '99.99.99'
-			// @ts-expect-error - Invalid version
-			await expect(getSolc(version, mockLogger)).rejects.toThrow(SolcError)
-		})
+			const message = 'Failed to load solc instance for version 99.99.99'
 
-		it('should include correct error message', async () => {
-			const originalError = new Error('Network error')
-			mockCreateSolc.mockRejectedValue(originalError)
-
-			const version = '99.99.99'
-			// @ts-expect-error - Invalid version
-			await expect(getSolc(version, mockLogger)).rejects.toThrow('Failed to load solc instance for version 99.99.99')
-		})
-
-		it('should include correct metadata in SolcError', async () => {
-			const originalError = new Error('Network error')
-			mockCreateSolc.mockRejectedValue(originalError)
-
-			const version = '99.99.99'
-			try {
-				// @ts-expect-error - Invalid version
-				await getSolc(version, mockLogger)
-				expect.fail('Should have thrown an error')
-			} catch (error) {
-				expect(error).toBeInstanceOf(SolcError)
-				const solcError = error as SolcError
-				expect(solcError.meta?.code).toBe('instantiation_failed')
-				expect(solcError.meta?.version).toBe(version)
-			}
-		})
-
-		it('should log error message on failure', async () => {
-			const originalError = new Error('Network error')
-			mockCreateSolc.mockRejectedValue(originalError)
-
-			const version = '99.99.99'
-
-			try {
-				// @ts-expect-error - Invalid version
-				await getSolc(version, mockLogger)
-			} catch {
-				assert(true)
-			}
-
-			expect(mockLogger.error).toHaveBeenCalledWith('Failed to load solc instance for version 99.99.99')
-		})
-
-		it('should not log debug message on failure', async () => {
-			const originalError = new Error('Network error')
-			mockCreateSolc.mockRejectedValue(originalError)
-
-			const version = '99.99.99'
-
-			try {
-				// @ts-expect-error - Invalid version
-				await getSolc(version, mockLogger)
-			} catch {
-				assert(true)
-			}
-
+			// @ts-expect-error - exercise an unsupported version
+			const load = getSolc(version, mockLogger)
+			await expect(load).rejects.toBeInstanceOf(SolcError)
+			await expect(load).rejects.toMatchObject({
+				name: 'SolcError',
+				_tag: 'SolcError',
+				message,
+				meta: { code: 'instantiation_failed', version },
+			})
+			await expect(load.catch((error: SolcError) => error.cause)).resolves.toBe(cause)
+			expect(mockLogger.error).toHaveBeenCalledExactlyOnceWith(message)
 			expect(mockLogger.debug).not.toHaveBeenCalled()
+		})
+
+		it('shares an in-flight download across callers requesting the same version', async () => {
+			const pending = Promise.withResolvers<Solc>()
+			const solc = { compile: vi.fn() } as unknown as Solc
+			mockCreateSolc.mockReturnValueOnce(pending.promise)
+
+			const first = getSolc('0.8.28', mockLogger)
+			const second = getSolc('0.8.28', mockLogger)
+			pending.resolve(solc)
+
+			expect(await first).toBe(solc)
+			expect(await second).toBe(solc)
+			expect(mockCreateSolc).toHaveBeenCalledExactlyOnceWith('0.8.28')
 		})
 
 		it('should retry after a failed load', async () => {
@@ -182,37 +149,6 @@ describe('getSolc', () => {
 			await expect(getSolc('0.8.28', mockLogger)).resolves.toBe(mockSolc)
 
 			expect(mockCreateSolc).toHaveBeenCalledTimes(2)
-		})
-
-		it('should have correct error name and tag', async () => {
-			const originalError = new Error('Network error')
-			mockCreateSolc.mockRejectedValue(originalError)
-
-			const version = '99.99.99'
-
-			try {
-				// @ts-expect-error - Invalid version
-				await getSolc(version, mockLogger)
-				expect.fail('Should have thrown an error')
-			} catch (error) {
-				expect((error as SolcError).name).toBe('SolcError')
-				expect((error as SolcError)._tag).toBe('SolcError')
-			}
-		})
-
-		it('should include cause in SolcError', async () => {
-			const originalError = new Error('Network error')
-			mockCreateSolc.mockRejectedValue(originalError)
-
-			const version = '99.99.99'
-
-			try {
-				// @ts-expect-error - Invalid version
-				await getSolc(version, mockLogger)
-				expect.fail('Should have thrown an error')
-			} catch (error) {
-				expect((error as SolcError).cause).toBe(originalError)
-			}
 		})
 	})
 
@@ -248,12 +184,8 @@ describe('getSolc', () => {
 
 			const version = '99.99.99'
 
-			try {
-				// @ts-expect-error - Invalid version
-				await getSolc(version, customLogger)
-			} catch {
-				assert(true)
-			}
+			// @ts-expect-error - exercise an unsupported version
+			await expect(getSolc(version, customLogger)).rejects.toThrow(SolcError)
 
 			expect(customLogger.error).toHaveBeenCalledWith('Failed to load solc instance for version 99.99.99')
 			expect(mockLogger.error).not.toHaveBeenCalled()

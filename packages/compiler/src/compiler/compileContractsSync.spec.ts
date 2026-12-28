@@ -6,6 +6,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { FileAccessObject } from '../types.js'
 import { compileContractSync } from './compileContractsSync.js'
 
+const config: ResolvedCompilerConfig = {
+	jsonAsConst: [],
+	cacheDir: '.tevm',
+	foundryProject: false,
+	libs: [],
+	remappings: {},
+}
+
 const absolutePathContext = join(__dirname, '..', '..', '..', '..')
 
 describe('compileContractSync', () => {
@@ -27,14 +35,7 @@ describe('compileContractSync', () => {
 		vi.clearAllMocks()
 	})
 
-	it('should successfully compile a contract without errors', async () => {
-		const config: ResolvedCompilerConfig = {
-			jsonAsConst: [],
-			cacheDir: '.tevm',
-			foundryProject: false,
-			libs: [],
-			remappings: {},
-		}
+	it('should successfully compile a contract without errors', () => {
 		expect(
 			JSON.stringify(
 				compileContractSync(
@@ -54,13 +55,6 @@ describe('compileContractSync', () => {
 	})
 
 	it('should successfully compile a contract with AST included', () => {
-		const config: ResolvedCompilerConfig = {
-			jsonAsConst: [],
-			cacheDir: '.tevm',
-			foundryProject: false,
-			libs: [],
-			remappings: {},
-		}
 		const result = compileContractSync(
 			'./Contract.sol',
 			join(__dirname, '..', 'fixtures', 'basic'),
@@ -78,13 +72,6 @@ describe('compileContractSync', () => {
 	})
 
 	it('should successfully compile a contract with bytecode included', () => {
-		const config: ResolvedCompilerConfig = {
-			jsonAsConst: [],
-			cacheDir: '.tevm',
-			foundryProject: false,
-			libs: [],
-			remappings: {},
-		}
 		const result = compileContractSync(
 			'./Contract.sol',
 			join(__dirname, '..', 'fixtures', 'basic'),
@@ -97,110 +84,10 @@ describe('compileContractSync', () => {
 		)
 
 		// Check if bytecode is included in the output
-		const artifacts = result.artifacts || {}
-		const contractNames = Object.keys(artifacts)
-		expect(contractNames.length).toBeGreaterThan(0)
-
-		if (contractNames.length > 0) {
-			const contractName = contractNames[0]
-			if (contractName && artifacts[contractName]) {
-				expect(artifacts[contractName].evm?.bytecode?.object).toBeDefined()
-			}
-		}
-	})
-
-	it('basic compilation works', () => {
-		const config: ResolvedCompilerConfig = {
-			jsonAsConst: [],
-			cacheDir: '.tevm',
-			foundryProject: false,
-			libs: [],
-			remappings: {},
-		}
-
-		const result = compileContractSync(
-			'./Contract.sol',
-			join(__dirname, '..', 'fixtures', 'basic'),
-			config,
-			false,
-			false,
-			fao,
-			mockLogger,
-			require('solc'),
-		)
-
-		expect(result).toBeDefined()
-		expect(result.artifacts).toBeDefined()
-	})
-
-	it('should handle warnings', () => {
-		// Test warning handling with a normal compilation
-		const config: ResolvedCompilerConfig = {
-			jsonAsConst: [],
-			cacheDir: '.tevm',
-			foundryProject: false,
-			libs: [],
-			remappings: {},
-		}
-
-		const result = compileContractSync(
-			'./Contract.sol',
-			join(__dirname, '..', 'fixtures', 'basic'),
-			config,
-			false,
-			false,
-			fao,
-			mockLogger,
-			require('solc'),
-		)
-
-		// Just verify that we get a valid result
-		expect(result).toBeDefined()
-	})
-
-	it('should handle errors', () => {
-		// Test error handling with normal compilation to get line coverage
-		const config: ResolvedCompilerConfig = {
-			jsonAsConst: [],
-			cacheDir: '.tevm',
-			foundryProject: false,
-			libs: [],
-			remappings: {},
-		}
-
-		const result = compileContractSync(
-			'./Contract.sol',
-			join(__dirname, '..', 'fixtures', 'basic'),
-			config,
-			false,
-			false,
-			fao,
-			mockLogger,
-			require('solc'),
-		)
-
-		expect(result).toBeDefined()
-	})
-
-	// SKIP: This test requires directories that don't exist in the test environment
-	it.skip('should compile a contract with library imports correctly', () => {
-		expect(true).toBe(true)
-	})
-
-	// SKIP: This test requires directories that don't exist in the test environment
-	it.skip('should use remappings from config correctly', () => {
-		expect(true).toBe(true)
+		expect(result.artifacts.WagmiMintExample?.evm?.bytecode?.object).toMatch(/^(?:[0-9a-f]{2})+$/i)
 	})
 
 	it('should handle file read errors appropriately', () => {
-		const config: ResolvedCompilerConfig = {
-			jsonAsConst: [],
-			cacheDir: '.tevm',
-			foundryProject: false,
-			libs: [],
-			remappings: {},
-		}
-
 		// Create a failing readFileSync that throws on certain paths
 		const failingFao: FileAccessObject = {
 			...fao,
@@ -233,14 +120,6 @@ describe('compileContractSync', () => {
 	})
 
 	it('should verify correct handling of compilation with different solc versions', () => {
-		const config: ResolvedCompilerConfig = {
-			jsonAsConst: [],
-			cacheDir: '.tevm',
-			foundryProject: false,
-			libs: [],
-			remappings: {},
-		}
-
 		// Create a mock solc with additional properties to ensure they're used
 		const mockSolc = {
 			...require('solc'),
@@ -261,6 +140,7 @@ describe('compileContractSync', () => {
 
 		expect(result).toBeDefined()
 		expect(result.artifacts).toBeDefined()
+		expect(mockSolc.compile).toHaveBeenCalled()
 	})
 
 	it('should reject malformed Solidity with the real compiler', () => {
