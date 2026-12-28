@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { Effect } from 'effect'
 import { describe, expect, expectTypeOf, it } from 'vitest'
 
-import { defaultConfig } from './index.js'
+import { defaultConfig, defineConfig } from './index.js'
 import type { CompilerConfig, ConfigFactory, DefineConfig, ResolvedCompilerConfig } from './types.js'
 
 describe('Types', () => {
@@ -87,36 +87,12 @@ describe('Types', () => {
 	})
 
 	it('should validate DefineConfig structure', () => {
-		// Create a mock DefineConfig function
-		const mockDefineConfig: DefineConfig = (_factory: ConfigFactory) => {
-			// Should accept a ConfigFactory and return the expected structure
-			return {
-				configFn: (_path: string) =>
-					Effect.succeed({
-						jsonAsConst: ['*.json'],
-						foundryProject: true,
-						libs: [],
-						remappings: {},
-						cacheDir: '.tevm',
-					}),
-			}
-		}
+		const define: DefineConfig = defineConfig
+		const factory: ConfigFactory = () => ({ foundryProject: false, jsonAsConst: ['*.json'] })
 
-		// Test the mock implementation with a dummy factory
-		const dummyFactory: ConfigFactory = () => ({ foundryProject: true })
-		const result = mockDefineConfig(dummyFactory)
-
-		// Verify the structure is correct
-		expect(result).toHaveProperty('configFn')
-		expect(typeof result.configFn).toBe('function')
-
-		// Verify the Effect returns properly
-		expect(Effect.runSync(result.configFn('test-path'))).toEqual({
+		expect(Effect.runSync(define(factory).configFn('.'))).toEqual({
+			...defaultConfig,
 			jsonAsConst: ['*.json'],
-			foundryProject: true,
-			libs: [],
-			remappings: {},
-			cacheDir: '.tevm',
 		})
 	})
 })

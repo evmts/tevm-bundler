@@ -54,6 +54,13 @@ describe('Tevm document loading', () => {
 		expect(error).toBeInstanceOf(FailedToReadConfigError)
 		expect(error.cause).toMatchObject({ code: 'EISDIR' })
 		expect(isMissingFile(error.cause)).toBe(false)
+		expect(error.message).toBe(`Failed to read ${join(root, primary)}`)
+	})
+
+	it.each(['tsconfig.json', 'jsconfig.json'])('names an unreadable %s', (name) => {
+		const root = project({})
+		mkdirSync(join(root, name))
+		expect(runSync(flip(loadTsConfig(root))).message).toBe(`Failed to read ${join(root, name)}`)
 	})
 
 	it('provides the missing legacy path when neither candidate is present', () => {
@@ -61,6 +68,7 @@ describe('Tevm document loading', () => {
 		const error = runSync(flip(loadJsonConfig(root)))
 		expect(error.cause).toMatchObject({ path: join(root, legacy) })
 		expect(isMissingFile(error.cause)).toBe(true)
+		expect(error.message).toBe(`Failed to find tevm.config.json ${root}`)
 	})
 
 	it('reads the chosen file at execution time', () => {

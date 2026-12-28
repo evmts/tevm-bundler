@@ -242,13 +242,19 @@ describe('generateRuntime', () => {
 	})
 
 	it('should handle mjs module type with includeBytecode', () => {
-		const result = runSync(generateRuntime(artifacts, 'mjs', true, '@tevm/contract'))
-		expect(result).toBeDefined()
-		expect(result).toContain('createContract')
-		expect(result).toContain('import { createContract } from') // Check import statement
+		const compiled = createTestArtifacts({
+			MyContract: {
+				...artifacts['MyContract'],
+				evm: { bytecode: { object: '420' }, deployedBytecode: { object: '421' } },
+			},
+		})
+		const generate = (includeBytecode: boolean) =>
+			runSync(generateRuntime(compiled, 'mjs', includeBytecode, '@tevm/contract'))
 
-		// The artifacts don't have properly structured bytecode object, so we're just checking the import
-		// We'll verify bytecode inclusion in the complex artifacts test
+		expect(generate(true)).toContain("import { createContract } from '@tevm/contract'")
+		expect(generate(true)).toContain('"bytecode": "0x420"')
+		expect(generate(true)).toContain('"deployedBytecode": "0x421"')
+		expect(generate(false)).not.toContain('"bytecode": "0x420"')
 	})
 
 	it('should generate runtime with alternative contract package', () => {

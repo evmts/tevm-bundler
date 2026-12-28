@@ -17,9 +17,11 @@ export class FailedToReadConfigError extends Error {
 	 * @param {string} configFilePath
 	 * @param {object} [options]
 	 * @param {unknown} [options.cause]
+	 * @param {string} [options.file] The file that exists but could not be read
 	 */
 	constructor(configFilePath, options) {
-		super(`Failed to find tevm.config.json ${configFilePath}`, options)
+		const unreadable = options?.file !== undefined && !isMissingFile(options.cause)
+		super(unreadable ? `Failed to read ${options.file}` : `Failed to find tevm.config.json ${configFilePath}`, options)
 	}
 }
 
@@ -54,7 +56,7 @@ export class InvalidJsonConfigError extends TypeError {
 /**
  * Synchronously loads a Tevm config from the given path
  * @param {string} configFilePath
- * @returns {import("effect/Effect").Effect<import('../types.js').CompilerConfig, LoadJsonConfigError, never>} the contents of the tsconfig.json file
+ * @returns {import("effect/Effect").Effect<import('../types.js').CompilerConfig, LoadJsonConfigError, never>} the validated contents of tevm.config.json, or of tevm.json when the first file is missing
  * @internal
  */
 export const loadJsonConfig = (configFilePath) => {
@@ -66,7 +68,7 @@ export const loadJsonConfig = (configFilePath) => {
 	const readConfig = (configPath) =>
 		tryEffect({
 			try: () => readFileSync(configPath, 'utf8'),
-			catch: (cause) => new FailedToReadConfigError(configFilePath, { cause }),
+			catch: (cause) => new FailedToReadConfigError(configFilePath, { cause, file: configPath }),
 		})
 	return readConfig(tevmConfigPath0).pipe(
 		catchTag('FailedToReadConfigError', (error) =>

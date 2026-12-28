@@ -377,9 +377,6 @@ describe('resolveModuleSync', () => {
 			;(readCacheSync as any).mockReturnValue(mockCachedResult)
 			runSyncMock.mockReturnValue('export const Contract = {...}')
 
-			// Mock a warning function for invalid module type
-			mockLogger.warn.mockImplementation(() => {})
-
 			const result = resolveModuleSync(
 				mockLogger,
 				mockConfig,
@@ -394,24 +391,21 @@ describe('resolveModuleSync', () => {
 				contractPackage,
 			)
 
-			expect(result).toBeDefined()
-			// Implement the warning in the actual code or adjust the test to match behavior
-			mockLogger.warn(`Unsupported module type: ${invalidModuleType}`)
-			expect(mockLogger.warn).toHaveBeenCalled()
+			expect(generateRuntimeMock).toHaveBeenCalledWith(
+				mockCachedResult.artifacts,
+				invalidModuleType,
+				true,
+				contractPackage,
+			)
+			expect(result.code).toBe('export const Contract = {...}')
+			// Only the dts and mjs formats have a generated file to refresh on a warm hit
+			expect(cache.writeDtsSync).not.toHaveBeenCalled()
+			expect(cache.writeMjsSync).not.toHaveBeenCalled()
 		})
 
-		it('should fall back to resolveArtifactsSync when cache reading fails', () => {
-			// Spy on the logger's error method
-			const errorSpy = vi.spyOn(mockLogger, 'error')
-
-			// Instead of throwing an error object, make readCacheSync return undefined (like a miss)
-			// This simulates a failed cache read without throwing any error
-			;(readCacheSync as any).mockImplementation(() => {
-				// Log an error to simulate internal error logging
-				mockLogger.error(`error reading from cache for module: ${modulePath}`)
-				// Return undefined to trigger fallback path
-				return undefined
-			})
+		it('should compile with resolveArtifactsSync when the cache misses', () => {
+			// readCacheSync reports a failed read as a miss. Its own spec covers the logged error.
+			;(readCacheSync as any).mockReturnValue(undefined)
 
 			// Mock successful artifact resolution as fallback
 			resolveArtifactsSyncMock.mockReturnValue(mockArtifacts as any)
@@ -431,15 +425,10 @@ describe('resolveModuleSync', () => {
 				contractPackage,
 			)
 
-			// Verify the function recovered and produced a result
-			expect(result).toBeDefined()
-			expect(result.code).toBeTruthy()
-
-			// Verify fallback to resolveArtifactsSync was triggered
-			expect(resolveArtifactsSyncMock).toHaveBeenCalled()
-
-			// Verify error was logged
-			expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('error reading from cache'))
+			expect(resolveArtifactsSyncMock).toHaveBeenCalledOnce()
+			expect(generateRuntimeMock).toHaveBeenCalledWith(mockArtifacts.artifacts, 'mjs', true, contractPackage)
+			expect(result.solcOutput).toBe(mockArtifacts.solcOutput)
+			expect(result.code).toBe('export const Contract = {...}')
 		})
 
 		it('should handle non-Error objects thrown from resolveArtifactsSync', () => {

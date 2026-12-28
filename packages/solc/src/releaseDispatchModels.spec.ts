@@ -26,12 +26,14 @@ it('only a callable exact version selects the bundled backend for every supporte
 			[() => `${suffix}0.Emscripten.clang`, false],
 			[() => exact, true],
 		]
+		let downloaded = false
 		for (const [metadata, local] of cases) {
 			backend.version = metadata
 			backend.loadRemoteVersion.mockClear()
 			const compiler = await createSolc(version)
 			expect(compiler.compile('{}'), version).toBe(local ? 'bundled' : id)
-			expect(backend.loadRemoteVersion).toHaveBeenCalledTimes(local ? 0 : 1)
+			expect(backend.loadRemoteVersion).toHaveBeenCalledTimes(local || downloaded ? 0 : 1)
+			downloaded ||= !local
 		}
 	}
 })

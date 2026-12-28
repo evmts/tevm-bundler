@@ -1,5 +1,6 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { access, readFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { runPromise } from 'effect/Effect'
 import { describe, expect, it } from 'vitest'
@@ -98,101 +99,30 @@ describe('moduleFactory', () => {
 		).toMatchSnapshot()
 	})
 
-	it.skip('should throw when importing a non-existent file', async () => {
-		const nonexistentFixture = new Fixture('nonexistent')
-		expect(
-			await moduleFactory(
-				nonexistentFixture.entrypoint(),
-				nonexistentFixture.rawCode(),
-				nonexistentFixture.remappings(),
-				nonexistentFixture.libs(),
-				fao,
-				true,
-			),
-		).rejects.toThrow()
+	it.each([true, false])('names the import that cannot be resolved (sync %s)', async (sync) => {
+		const missing = new Fixture('nonexistent')
+		await expect(
+			runPromise(moduleFactory(missing.entrypoint(), missing.rawCode(), {}, missing.libs(), fao, sync)),
+		).rejects.toThrow('Could not resolve import @non-existent-package/contracts/Token.sol')
 	})
 
-	it.skip('should throw when resolving absolute imports to non-existent files', async () => {
-		const absoluteFixture = new Fixture('absolute')
-		expect(
-			await moduleFactory(
-				absoluteFixture.entrypoint(),
-				absoluteFixture.rawCode(),
-				absoluteFixture.remappings(),
-				absoluteFixture.libs(),
-				fao,
-				true,
-			),
-		).rejects.toThrow()
-	})
+	it.each([true, false])('reads absolute imports into the graph (sync %s)', async (sync) => {
+		const dir = realpathSync(mkdtempSync(join(tmpdir(), 'tevm-graph-')))
+		try {
+			const entry = join(dir, 'src/Entry.sol')
+			const target = join(dir, 'other/Target.sol')
+			mkdirSync(join(dir, 'other'))
+			writeFileSync(target, 'pragma solidity ^0.8.17;\ncontract Target {}')
+			const source = `pragma solidity ^0.8.17;\nimport "${target}";\ncontract Entry is Target {}`
 
-	it.skip('should handle absolute imports with custom fs function', async () => {
-		const absoluteFixture = new Fixture('absolute')
-		const customFao: FileAccessObject = {
-			...fao,
-			readFileSync: (path: string, encoding: BufferEncoding) => {
-				if (path === '/Users/williamcory/absolute/path/to/some/contract.sol') {
-					return '// SPDX-License-Identifier: MIT\npragma solidity ^0.8.17;\n\ncontract AbsoluteContract {}'
-				}
-				return readFileSync(path, encoding)
-			},
-			readFile: async (path: string, encoding: BufferEncoding) => {
-				if (path === '/Users/williamcory/absolute/path/to/some/contract.sol') {
-					return '// SPDX-License-Identifier: MIT\npragma solidity ^0.8.17;\n\ncontract AbsoluteContract {}'
-				}
-				return readFile(path, encoding)
-			},
-			existsSync: (path: string) => {
-				if (path === '/Users/williamcory/absolute/path/to/some/contract.sol') {
-					return true
-				}
-				return existsSync(path)
-			},
-			exists: async (path: string) => {
-				if (path === '/Users/williamcory/absolute/path/to/some/contract.sol') {
-					return true
-				}
-				try {
-					await access(path)
-					return true
-				} catch (_e) {
-					return false
-				}
-			},
+			const modules = await runPromise(moduleFactory(entry, source, {}, [], fao, sync))
+
+			expect([...modules.keys()]).toEqual([entry, target])
+			expect(modules.get(entry)?.importedIds).toEqual([target])
+			expect(modules.get(target)?.rawCode).toContain('contract Target {}')
+		} finally {
+			rmSync(dir, { recursive: true, force: true })
 		}
-
-		const modules = await runPromise(
-			moduleFactory(
-				absoluteFixture.entrypoint(),
-				absoluteFixture.rawCode(),
-				absoluteFixture.remappings(),
-				absoluteFixture.libs(),
-				customFao,
-				false,
-			),
-		)
-
-		// Should successfully resolve both imports
-		expect(modules.size).toBeGreaterThan(1)
-		expect(modules.has('/Users/williamcory/absolute/path/to/some/contract.sol')).toBeTruthy()
-	})
-
-	it.skip('should handle basic fixture correctly', async () => {
-		const basicFixture = new Fixture('basic')
-
-		const modules = await runPromise(
-			moduleFactory(
-				basicFixture.entrypoint(),
-				basicFixture.rawCode(),
-				basicFixture.remappings(),
-				basicFixture.libs(),
-				fao,
-				false,
-			),
-		)
-
-		const mainModule = modules.get(basicFixture.entrypoint())
-		expect(mainModule?.code).toContain('pragma solidity >=0.8.0;')
 	})
 })
 

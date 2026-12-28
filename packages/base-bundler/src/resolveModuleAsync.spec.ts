@@ -386,19 +386,12 @@ describe('resolveModuleAsync', () => {
 			expect(cache.writeMjs).not.toHaveBeenCalled()
 		})
 
-		it('should fall back to resolveArtifacts when cache reading fails', async () => {
-			// Instead of rejecting the Promise, mock readCache to return undefined
-			// This simulates a cache miss without throwing any error
-			;(readCache as any).mockImplementation(async () => {
-				// Log the error message that the real implementation would log
-				mockLogger.error(
-					`there was an error in tevm plugin reading cache for ${modulePath}. Continuing without cache. This may hurt performance`,
-				)
-				return undefined
-			})
+		it('should compile with resolveArtifacts when the cache misses', async () => {
+			// readCache reports a failed read as a miss. Its own spec covers the logged error.
+			;(readCache as any).mockResolvedValue(undefined)
 
 			// Mock successful artifact resolution as fallback
-			resolveArtifactsMock.mockResolvedValue({
+			const compiled = {
 				solcInput: { sources: {} },
 				solcOutput: { contracts: {} },
 				asts: { 'Contract.sol': {} },
@@ -406,7 +399,8 @@ describe('resolveModuleAsync', () => {
 					Contract: { abi: [], evm: { deployedBytecode: { object: '0x123' } } },
 				},
 				modules: {},
-			} as any)
+			}
+			resolveArtifactsMock.mockResolvedValue(compiled as any)
 
 			// Execute the function
 			const result = await resolveModuleAsync(
@@ -423,15 +417,10 @@ describe('resolveModuleAsync', () => {
 				contractPackage,
 			)
 
-			// Verify the function recovered and produced a result
-			expect(result).toBeDefined()
-			expect(result.code).toBeTruthy()
-
-			// Verify fallback to resolveArtifacts was triggered
-			expect(resolveArtifactsMock).toHaveBeenCalled()
-
-			// Verify the error was logged
-			expect(mockLogger.error).toHaveBeenCalledWith(expect.stringContaining('plugin reading cache'))
+			expect(resolveArtifactsMock).toHaveBeenCalledOnce()
+			expect(generateRuntimeMock).toHaveBeenCalledWith(compiled.artifacts, 'mjs', true, contractPackage)
+			expect(result.solcOutput).toBe(compiled.solcOutput)
+			expect(result.code).toBe('export const Contract = {...}')
 		})
 
 		it('should handle non-Error objects thrown from resolveArtifacts', async () => {

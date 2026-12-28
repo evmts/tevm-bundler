@@ -183,11 +183,38 @@ const bundledSolcFor = (release) => {
 }
 
 /**
+ * Downloaded compilers by release id. A pending download is shared, and a failed one is forgotten so callers can retry.
+ * @type {Map<string, Promise<any>>}
+ */
+const remoteCompilers = new Map()
+
+/**
+ * @param {string} id
+ * @returns {Promise<any>}
+ */
+const loadRemoteSolc = (id) => {
+	const known = remoteCompilers.get(id)
+	if (known !== undefined) return known
+	const loading = new Promise((resolve, reject) =>
+		_solc.loadRemoteVersion(id, (/** @type {any}*/ e, /** @type {any}*/ s) => {
+			if (e) {
+				reject(e)
+			} else {
+				resolve(s)
+			}
+		}),
+	)
+	remoteCompilers.set(id, loading)
+	loading.catch(() => remoteCompilers.delete(id))
+	return loading
+}
+
+/**
  * Loads a specific Solidity compiler release.
  *
  * The release that matches the bundled `solc` package loads locally. Every other
  * release downloads `soljson-<id>.js` from binaries.soliditylang.org on first use,
- * so that call requires network access. The returned instance's `compile`
+ * so that call requires network access. Later calls in the process reuse it. The returned instance's `compile`
  * accepts either a {@link SolcInputDescription} object
  * (returning a parsed output object) or a JSON string (returning a JSON string).
  * Both forms accept optional solc-js callbacks such as `{ import: readSource }`.
@@ -214,17 +241,7 @@ export const createSolc = async (release) => {
 	if (typeof id !== 'string') {
 		throw new Error(`Unknown solc release ${String(release)}`)
 	}
-	const s =
-		bundledSolcFor(id) ??
-		(await new Promise((resolve, reject) =>
-			_solc.loadRemoteVersion(id, (/** @type {any}*/ e, /** @type {any}*/ s) => {
-				if (e) {
-					reject(e)
-				} else {
-					resolve(s)
-				}
-			}),
-		))
+	const s = bundledSolcFor(id) ?? (await loadRemoteSolc(id))
 	return {
 		...s,
 		compile: (

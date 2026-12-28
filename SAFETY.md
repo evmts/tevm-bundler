@@ -8,14 +8,14 @@ This document is the CI-enforced safety audit of the TEVM bundler workspace. It 
 | --- | ---: |
 | Production source files scanned | **207** |
 | Audited files (registry entries) | **46** |
-| Tracked safety-relevant operations | **171** |
+| Tracked safety-relevant operations | **170** |
 | Entries backed by `[FV]` formal verification | **8** |
 | Entries backed by `[FUZZ]` property or differential fuzzing | **25** |
 | Entries backed by `[TEST]` deterministic tests | **46** |
 | Entries with an `[ARG]` safety argument | **46** |
 | Defects found and fixed during this audit | **2** |
 
-Operations by category: `fs-probe` 43, `fs-read` 35, `fs-write` 21, `cwd-read` 20, `dynamic-load` 11, `panic-site` 11, `json-parse` 9, `napi-export` 8, `fs` (Rust) 2, `loader-patch` 2, `process-exit` 2, `process-spawn` 2, `unsafe` 1.
+Operations by category: `fs-probe` 43, `fs-read` 34, `fs-write` 21, `cwd-read` 20, `dynamic-load` 11, `panic-site` 11, `json-parse` 9, `napi-export` 8, `fs` (Rust) 2, `loader-patch` 2, `process-exit` 2, `process-spawn` 2, `unsafe` 1.
 
 The scanner found no `eval`, no `new Function`, no `process.env` read, and no network call in production source.
 
@@ -91,7 +91,7 @@ One row per production file with at least one safety-relevant operation. The ope
 | `packages/config/src/foundry/loadFoundryConfig.js` | `json-parse:1, process-spawn:1` | [FUZZ] `packages/config/src/remappings.fuzz.spec.ts` [TEST] `packages/config/src/foundry/loadFoundryConfig.spec.ts` | [ARG] Runs `forge config --json` with `execFileSync`, which passes an argument array and starts no shell, so no config text is interpreted as shell syntax. It runs only when the project sets `foundryProject`, and the executable name comes from that same project-owned config. Output is parsed in a `try` that returns a typed `FoundryConfigError`. |
 | `packages/config/src/json/loadJsonConfig.js` | `fs-read:1` | [TEST] `packages/config/src/loadConfig.spec.ts` | [ARG] Reads `tevm.config.json` from the config directory inside an Effect `try`. A missing or unreadable file becomes a typed error that `loadConfig` handles by falling back to defaults. |
 | `packages/config/src/json/loadRemappingstxt.js` | `fs-read:1` | [FUZZ] `packages/config/src/remappings.fuzz.spec.ts` [TEST] `packages/config/src/json/loadRemappingstxt.spec.ts` | [ARG] Reads `remappings.txt` from the config directory inside an Effect `try`. The text is parsed as `prefix=target` lines only. Targets are later confined by `isWithinRemappingTarget`. |
-| `packages/config/src/tsconfig/loadTsConfig.js` | `fs-probe:1, fs-read:2` | [TEST] `packages/config/src/tsconfig/loadTsConfig.spec.ts`, `packages/config/src/tsconfig/loadTsConfig.mocks.spec.ts` | [ARG] Reads `jsconfig.json` when it exists and `tsconfig.json` otherwise, both in the config directory, inside an Effect `try` that yields a typed error. The text is parsed as JSON with comments and never evaluated. |
+| `packages/config/src/tsconfig/loadTsConfig.js` | `fs-probe:1, fs-read:1` | [TEST] `packages/config/src/tsconfig/loadTsConfig.spec.ts`, `packages/config/src/tsconfig/loadTsConfig.mocks.spec.ts` | [ARG] Reads `jsconfig.json` when it exists and `tsconfig.json` otherwise, both in the config directory, inside an Effect `try` that yields a typed error. The text is parsed as JSON with comments and never evaluated. |
 | `packages/effect/src/createRequireEffect.js` | `dynamic-load:1` | [TEST] `packages/effect/src/createRequireEffect.spec.ts` | [ARG] Wraps `createRequire` in an Effect. Creation and each `require` call run inside `try`, so a bad URL or a missing module becomes a typed `CreateRequireError` or `RequireError` instead of an exception. |
 | `packages/effect/src/fileExists.js` | `fs-probe:1` | [TEST] `packages/effect/src/fileExists.spec.ts` | [ARG] Probes one path with `access(path, F_OK)` and maps failure to `false`. It reads no content and changes nothing. |
 | `packages/effect/src/resolve.js` | `cwd-read:2` | [TEST] `packages/effect/src/effect.integration.spec.ts` | [ARG] Uses `process.cwd()` as the default `basedir` for module resolution and its failure message when no base directory is supplied. |

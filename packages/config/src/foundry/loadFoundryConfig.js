@@ -20,7 +20,7 @@ export class FoundryNotFoundError extends Error {
 	constructor(forgeCommand, options) {
 		super(
 			`Failed to resolve forge config using "${forgeCommand} config --json" command. Make sure forge is installed and accessible and forge config --json works.
-note: forge is used to fetch remappings only if forgeConfig is set. If you would prefer to not use forge you can set remappings
+note: forge is used to fetch remappings only if foundryProject is set. If you would prefer to not use forge you can set remappings
 or lib directly in your Tevm compiler config and then Tevm will run without forge`,
 			options,
 		)
@@ -100,6 +100,14 @@ export const loadFoundryConfig = (foundryProject, configFilePath) => {
 		return fail(new FoundryConfigError(forgeCommand, { cause }))
 	}
 
+	if (typeof forgeConfig !== 'object' || forgeConfig === null || Array.isArray(forgeConfig)) {
+		return fail(new FoundryConfigError(forgeCommand))
+	}
+	const libs = forgeConfig.libs ?? undefined
+	if (libs !== undefined && !(Array.isArray(libs) && libs.every((lib) => typeof lib === 'string'))) {
+		return fail(new FoundryConfigError(forgeCommand))
+	}
+
 	const remappings = forgeConfig.remappings ?? []
 	if (!Array.isArray(remappings)) {
 		return fail(new InvalidRemappingsError(String(remappings)))
@@ -111,7 +119,7 @@ export const loadFoundryConfig = (foundryProject, configFilePath) => {
 
 	return tap(
 		succeed({
-			libs: forgeConfig?.libs,
+			libs,
 			remappings: parsed.remappings,
 		}),
 		(config) => {

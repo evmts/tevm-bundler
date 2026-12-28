@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
-import { runSync } from 'effect/Effect'
+import { flip, runSync } from 'effect/Effect'
 import { beforeEach, describe, expect, it, type MockedFunction, vi } from 'vitest'
 import {
 	FoundryConfigError,
@@ -61,7 +61,7 @@ describe(loadFoundryConfig.name, () => {
 		})
 		expect(() => runSync(loadFoundryConfig('notforgecommand', foundryFixture))).toThrowErrorMatchingInlineSnapshot(`
 			[(FiberFailure) Error: Failed to resolve forge config using "notforgecommand config --json" command. Make sure forge is installed and accessible and forge config --json works.
-			note: forge is used to fetch remappings only if forgeConfig is set. If you would prefer to not use forge you can set remappings
+			note: forge is used to fetch remappings only if foundryProject is set. If you would prefer to not use forge you can set remappings
 			or lib directly in your Tevm compiler config and then Tevm will run without forge]
 		`)
 	})
@@ -107,6 +107,11 @@ describe('loadFoundryConfig shared remapping parsing', () => {
 			['prototype', '/project/lib/t/'],
 		])
 		expect(Object.getPrototypeOf(res.remappings)).toBe(Object.prototype)
+	})
+
+	it.each(['null', '[]', '1', '{"libs":5}', '{"libs":[{"path":"lib"}]}'])('rejects forge output %s', (stdout) => {
+		mockExecFileSync.mockReturnValueOnce(Buffer.from(stdout))
+		expect(runSync(flip(loadFoundryConfig(true, '/project')))).toBeInstanceOf(FoundryConfigError)
 	})
 
 	it('rejects a non-array remappings value', () => {

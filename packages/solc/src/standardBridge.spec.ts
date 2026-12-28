@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { createSolc, type SolcInputDescription, solcCompile } from './index.js'
+import { type SolcInputDescription, solcCompile } from './index.js'
 
 const stub = vi.hoisted(() => ({
 	version: vi.fn<() => string>(),
@@ -8,7 +8,11 @@ const stub = vi.hoisted(() => ({
 	features: { multipleInputs: true, importCallback: true },
 }))
 vi.mock('solc', () => ({ default: stub }))
-beforeEach(() => {
+let createSolc: typeof import('./index.js').createSolc
+beforeEach(async () => {
+	// Each test starts with no downloaded compiler.
+	vi.resetModules()
+	createSolc = (await import('./index.js')).createSolc
 	stub.version.mockReturnValue('0.8.39+commit.ce47f2c8.Emscripten.clang')
 	stub.compile.mockReturnValue('{"sources":{}}')
 	stub.loadRemoteVersion.mockImplementation((_, done) => done(null, { compile: stub.compile, origin: 'fixture' }))

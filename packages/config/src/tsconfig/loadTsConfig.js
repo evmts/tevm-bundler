@@ -13,6 +13,7 @@ import {
 import { parseJson } from '@tevm/effect'
 import { catchTag, fail, flatMap, logDebug, succeed, tap, try as tryEffect } from 'effect/Effect'
 import { match } from 'effect/Either'
+import { isMissingFile } from '../json/loadJsonConfig.js'
 
 /**
  * Expected shape of tsconfig.json or jsconfig.json
@@ -29,9 +30,11 @@ export class FailedToReadConfigError extends Error {
 	 * @param {string} configFilePath
 	 * @param {object} [options]
 	 * @param {unknown} [options.cause]
+	 * @param {string} [options.file] The file that exists but could not be read
 	 */
 	constructor(configFilePath, options) {
-		super(`Failed to find ${configFilePath}/tsconfig.json`, options)
+		const unreadable = options?.file !== undefined && !isMissingFile(options.cause)
+		super(unreadable ? `Failed to read ${options.file}` : `Failed to find ${configFilePath}/tsconfig.json`, options)
 	}
 }
 
@@ -81,17 +84,21 @@ const STsConfig = Struct({
 /**
  * Syncronously loads an Tevm config from the given path
  * @param {string} configFilePath
- * @returns {import("effect/Effect").Effect<TsConfig, LoadTsConfigError, never>} the contents of the tsconfig.json file
+ * @returns {import("effect/Effect").Effect<TsConfig, LoadTsConfigError, never>} the decoded contents of jsconfig.json when it exists, otherwise of tsconfig.json
  * @internal
  */
 export const loadTsConfig = (configFilePath) => {
 	const tsConfigPath = path.join(configFilePath, 'tsconfig.json')
 	const jsConfigPath = path.join(configFilePath, 'jsconfig.json')
 
+	let file = tsConfigPath
 	return /** @type {import("effect/Effect").Effect<TsConfig, LoadTsConfigError, never>} */ (
 		tryEffect({
-			try: () => (existsSync(jsConfigPath) ? readFileSync(jsConfigPath, 'utf8') : readFileSync(tsConfigPath, 'utf8')),
-			catch: (cause) => new FailedToReadConfigError(configFilePath, { cause }),
+			try: () => {
+				file = existsSync(jsConfigPath) ? jsConfigPath : tsConfigPath
+				return readFileSync(file, 'utf8')
+			},
+			catch: (cause) => new FailedToReadConfigError(configFilePath, { cause, file }),
 		}).pipe(
 			// parse the json
 			flatMap(parseJson),
