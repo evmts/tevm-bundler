@@ -5,7 +5,7 @@
 	"type": "module",
 	"scripts": {
 		"dev": "vocs dev",
-		"build": "vocs build",
+		"build": "vocs build && node --experimental-vm-modules ../bench/frontend.mjs",
 		"build:app": "vocs build",
 		"preview": "vocs preview"
 	},
