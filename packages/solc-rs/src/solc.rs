@@ -45,13 +45,6 @@ pub fn solc_compile(solc: &Solc, input: &SolcInputDescription) -> Result<SolcOut
 
     let output = exchange_standard_json(child, input_json.as_bytes())?;
 
-    // Check if the command executed successfully
-    if !output.status.success() {
-        return Err(SolcError::CompilationError(
-            String::from_utf8_lossy(&output.stderr).to_string(),
-        ));
-    }
-
     parse_output(&output.stdout)
 }
 
@@ -79,6 +72,15 @@ fn exchange_standard_json(mut child: Child, input: &[u8]) -> Result<Output, Solc
                     "Failed to write solc standard JSON input: {e}"
                 ))
             })?;
+        }
+        // solc can die without a diagnostic, for example when killed by a signal.
+        if !output.status.success() {
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            return Err(SolcError::CompilationError(if stderr.trim().is_empty() {
+                format!("solc failed ({})", output.status)
+            } else {
+                stderr.into_owned()
+            }));
         }
         Ok(output)
     })
@@ -165,6 +167,19 @@ mod tests {
         assert!(ps.stdout.is_empty(), "child {pid} still exists");
     }
 
+    #[cfg(unix)]
+    #[test]
+    fn failed_exit_always_has_a_reason() {
+        for (script, expected) in [
+            ("cat >/dev/null; exit 3", "exit status: 3"),
+            ("cat >/dev/null; kill -9 $$", "signal: 9"),
+            ("cat >/dev/null; echo boom >&2; exit 3", "boom"),
+        ] {
+            let err = exchange_standard_json(shell_child(script), b"{}").unwrap_err();
+            assert!(err.to_string().contains(expected), "{script}: {err}");
+        }
+    }
+
     fn get_solc_path() -> Option<PathBuf> {
         // Try to get solc path from environment variable
         if let Ok(path) = env::var("SOLC_PATH") {
@@ -241,6 +256,7 @@ mod tests {
                 keccak256: None,
                 urls: None,
                 content: Some(contract.to_string()),
+                ast: None,
             },
         );
 

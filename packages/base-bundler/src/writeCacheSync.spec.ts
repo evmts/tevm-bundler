@@ -80,13 +80,13 @@ describe('writeCacheSync', () => {
 		expect(mockLogger.warn).not.toHaveBeenCalled()
 	})
 
-	it('should log a warning for unsupported module types', () => {
-		writeCacheSync(mockLogger, mockCache, mockArtifacts, mockCode, modulePath, 'cjs', true)
+	it.each(['cjs', 'ts'])('should log a warning for unsupported module type %s', (moduleType) => {
+		writeCacheSync(mockLogger, mockCache, mockArtifacts, mockCode, modulePath, moduleType, true)
 
 		expect(mockCache.writeArtifactsSync).toHaveBeenCalledWith(modulePath, mockArtifacts, undefined)
 		expect(mockCache.writeDts).not.toHaveBeenCalled()
 		expect(mockCache.writeMjs).not.toHaveBeenCalled()
-		expect(mockLogger.warn).toHaveBeenCalledWith(expect.stringContaining('No caching for module type cjs'))
+		expect(mockLogger.warn).toHaveBeenCalledWith(`No caching for module type ${moduleType} implemented yet`)
 	})
 
 	it('should handle errors from cache writeArtifactsSync', () => {

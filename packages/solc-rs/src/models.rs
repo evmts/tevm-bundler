@@ -24,6 +24,9 @@ pub struct SolcInputSource {
     pub urls: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub content: Option<String>,
+    /// Source unit AST, used instead of `content` for `SolcLanguage::SolidityAST`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ast: Option<serde_json::Value>,
 }
 
 // Map of file names to source content
@@ -99,6 +102,7 @@ pub struct SolcModelChecker {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub invariants: Option<Vec<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "showProvedSafe", alias = "showProved")]
     pub show_proved: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub show_unproved: Option<bool>,
@@ -232,7 +236,15 @@ pub struct SolcContractOutput {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ir: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub ir_ast: Option<serde_json::Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ir_optimized: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ir_optimized_ast: Option<serde_json::Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub storage_layout: Option<SolcStorageLayout>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub transient_storage_layout: Option<SolcStorageLayout>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub evm: Option<SolcEVMOutput>,
     #[serde(skip_serializing_if = "Option::is_none")]

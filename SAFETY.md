@@ -15,7 +15,7 @@ This document is the CI-enforced safety audit of the TEVM bundler workspace. It 
 | Entries with an `[ARG]` safety argument | **46** |
 | Defects found and fixed during this audit | **2** |
 
-Operations by category: `fs-probe` 43, `fs-read` 35, `fs-write` 21, `cwd-read` 20, `dynamic-load` 11, `panic-site` 11, `json-parse` 9, `napi-export` 8, `fs` (Rust) 2, `loader-patch` 2, `process-exit` 2, `process-spawn` 2, `unsafe` 1.
+Operations by category: `fs-probe` 44, `fs-read` 37, `fs-write` 21, `cwd-read` 21, `dynamic-load` 11, `panic-site` 11, `json-parse` 9, `napi-export` 8, `fs` (Rust) 2, `loader-patch` 2, `process-exit` 2, `process-spawn` 2, `unsafe` 1.
 
 The scanner found no `eval`, no `new Function`, no `process.env` read, and no network call in production source.
 
@@ -52,6 +52,7 @@ Every registry entry lists its proof artifacts from highest assurance to baselin
 
 - The Lean and SMT models describe POSIX path semantics. Windows drive-letter handling in `getCacheEntryDir` is covered by `[FUZZ]` and `[TEST]` only.
 - The scanner is lexical. It counts call sites by name after blanking comments and string contents. It does not follow aliases, so a renamed import of `writeFileSync` would not be counted. Use `python3 scripts/check-safety-audit.py --explain <file>` to list what it sees in one file.
+- `exec` and `fork` count as process spawns when called bare or on a receiver named `childProcess`, `child_process`, or `cp`. Other receivers are skipped because `RegExp#exec` and `Effect.fork` share those names.
 - Files that only pass a `FileAccessObject` through, without calling it, have no operations and no entry.
 - The `[FV]` tag means a theorem covers the stated property of the modeled function. `model_pins.json` ties each model to the source text. It does not prove the JavaScript engine or Node `path` module correct. The differential fuzzer checks that link empirically.
 

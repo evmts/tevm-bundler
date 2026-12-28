@@ -32,6 +32,7 @@ proptest! {
                 keccak256: None,
                 urls: None,
                 content: Some(content),
+                ast: None,
             },
         );
         let desc = SolcInputDescription {
@@ -256,6 +257,37 @@ fn metadata_append_cbor_uses_solc_wire_spelling() {
         json!({"language":"Solidity","sources":{},"settings":{"metadata":{"appendCBOR":false}}});
     let typed: SolcInputDescription = serde_json::from_value(input.clone()).unwrap();
     assert_eq!(serde_json::to_value(typed).unwrap(), input);
+}
+
+#[test]
+fn solidity_ast_sources_are_preserved() {
+    let input = json!({"language":"SolidityAST","sources":{"A.sol":{"ast":{"nodeType":"SourceUnit"}}}});
+    let typed: SolcInputDescription = serde_json::from_value(input.clone()).unwrap();
+    assert_eq!(serde_json::to_value(typed).unwrap(), input);
+}
+
+#[test]
+fn model_checker_uses_show_proved_safe_wire_key() {
+    let wire = json!({"showProvedSafe":true});
+    for input in [wire.clone(), json!({"showProved":true})] {
+        let typed: crate::models::SolcModelChecker = serde_json::from_value(input).unwrap();
+        assert_eq!(typed.show_proved, Some(true));
+        assert_eq!(serde_json::to_value(typed).unwrap(), wire);
+    }
+}
+
+#[test]
+fn optional_contract_artifacts_are_preserved() {
+    for (key, artifact) in [
+        ("irAst", json!({"nodeType":"YulObject"})),
+        ("irOptimized", json!("object \"A\" {}")),
+        ("irOptimizedAst", json!({"nodeType":"YulObject"})),
+        ("transientStorageLayout", json!({"storage":[],"types":null})),
+    ] {
+        let wire = json!({"contracts":{"A.sol":{"A":{key:artifact}}}});
+        let parsed = parse_output(&serde_json::to_vec(&wire).unwrap()).unwrap();
+        assert_eq!(serde_json::to_value(parsed).unwrap(), wire);
+    }
 }
 
 #[test]

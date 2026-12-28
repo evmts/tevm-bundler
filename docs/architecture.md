@@ -79,7 +79,7 @@ After file and fingerprint checks, `@tevm/base-bundler` runs `resolveImports` on
 
 ### 6. Editor & TypeScript Integration (`@tevm/ts-plugin`, `@tevm/lsp`, `packages/vscode`)
 
-- **`@tevm/ts-plugin`** decorates the TypeScript Language Service (`getScriptSnapshot`, `getScriptKind`, `resolveModuleNameLiterals`, `getDefinitionAtPosition`) so `.sol` imports type-check natively in `tsserver` and jump directly to Solidity contract definitions via `solc` AST source maps. It also ships the `tevm-gen` CLI for ahead-of-time `.sol.d.ts` generation.
+- **`@tevm/ts-plugin`** decorates the TypeScript Language Service (`getScriptSnapshot`, `getScriptKind`, `resolveModuleNameLiterals`, `getDefinitionAtPosition`) so `.sol` imports type-check natively in `tsserver` and jump directly to Solidity contract definitions via `solc` AST source maps. It also ships the `tevm-gen` CLI for ahead-of-time `.sol.ts` generation. Each generated file is a runtime sidecar, so the bundler plugins load it instead of compiling the contract.
 - **`@tevm/lsp`** implements a Volar-based language server (`SolFile`, `language.ts`, `plugin.ts`) mapping virtual TypeScript snapshots back to `.sol` files.
 - **`packages/vscode`** packages the editor extension consuming `@tevm/lsp` and `@tevm/ts-plugin`.
 

@@ -57,6 +57,7 @@ fn main() {
             content: Some("pragma solidity ^0.8.20;\ncontract Counter { uint256 public count; }\n".to_string()),
             urls: None,
             keccak256: None,
+            ast: None,
         },
     );
     let input = SolcInputDescription {

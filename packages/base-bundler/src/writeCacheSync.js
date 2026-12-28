@@ -39,6 +39,6 @@ export const writeCacheSync = (
 	} else if (moduleType === 'mjs') {
 		cache.writeMjsSync(modulePath, code)
 	} else {
-		logger.warn(`No caching for module type ${moduleType}} implemented yet`)
+		logger.warn(`No caching for module type ${moduleType} implemented yet`)
 	}
 }

@@ -24,7 +24,8 @@ What this linter enforces
      - no stale or duplicate entries,
      - at least one `[FV]`, `[FUZZ]`, or `[TEST]` proof artifact, each an existing path,
      - a substantive `[ARG]` safety argument of at least 40 characters.
-4. The counts in the `SAFETY.md` executive summary must equal the scanned counts.
+4. The counts in the `SAFETY.md` executive summary, including the per-category line, must equal
+   the scanned counts.
 """
 
 from __future__ import annotations
@@ -60,7 +61,7 @@ JS_PATTERNS = collections.OrderedDict(
         ("fs-write", re.compile(rf"\b(?:writeFile|writeFileSync|mkdir|mkdirSync|rm|rmSync|unlink|unlinkSync|rename|renameSync|copyFile|copyFileSync){CALL}")),
         ("fs-read", re.compile(rf"\b(?:readFile|readFileSync|readdir|readdirSync|file){CALL}")),
         ("fs-probe", re.compile(rf"\b(?:exists|existsSync|stat|statSync|access|accessSync|realpath|realpathSync){CALL}")),
-        ("process-spawn", re.compile(rf"{BARE}(?:spawn|spawnSync|exec|execSync|execFile|execFileSync|fork){CALL}")),
+        ("process-spawn", re.compile(rf"\b(?:spawn|spawnSync|execSync|execFile|execFileSync){CALL}|{BARE}(?:exec|fork){CALL}|\b(?:child_?[pP]rocess|cp)\.(?:exec|fork){CALL}")),
         ("dynamic-load", re.compile(rf"\bcreateRequire{CALL}|{BARE}require{CALL}|\brequire\.resolve{CALL}|{BARE}import{CALL}")),
         ("code-eval", re.compile(rf"{BARE}eval{CALL}|\bnew\s+Function\b|\bvm\.\w+{CALL}")),
         ("loader-patch", re.compile(r"\brequire\.extensions\b|\bModule\._\w+|\b_compile\s*\(|\bonload\.fromText\s*\(")),
@@ -95,16 +96,35 @@ REGEX_KEYWORDS = ("return", "typeof", "case", "in", "of", "void", "throw")
 def blank_js(src: str) -> str:
     """Blanks comments and the contents of string, template, and regex literals.
 
-    Newlines are preserved so offsets map to the same lines.
+    Code inside `${...}` is kept. Newlines are preserved so offsets map to the same lines.
     """
     out: list[str] = []
     i = 0
     n = len(src)
     last_significant = ""
     last_word = ""
+    template_depths: list[int] = []  # open braces inside each active `${...}`
 
     def blank(text: str) -> str:
         return "".join("\n" if ch == "\n" else " " for ch in text)
+
+    def template_text(start: int) -> int:
+        """Blanks template text through the closing backtick or next `${`. Returns the offset after it."""
+        j = start
+        while j < n:
+            if src[j] == "\\":
+                j += 2
+            elif src[j] == "`":
+                out.append(blank(src[start:j]) + "`")
+                return j + 1
+            elif src.startswith("${", j):
+                out.append(blank(src[start:j]) + "${")
+                template_depths.append(0)
+                return j + 2
+            else:
+                j += 1
+        out.append(blank(src[start:]))
+        return n
 
     while i < n:
         ch = src[i]
@@ -121,12 +141,22 @@ def blank_js(src: str) -> str:
             out.append(blank(src[i:end]))
             i = end
             continue
-        if ch in "'\"`":
+        closes_interpolation = ch == "}" and template_depths[-1:] == [0]
+        if ch == "`" or closes_interpolation:
+            if closes_interpolation:
+                template_depths.pop()
+            out.append(ch)
+            i = template_text(i + 1)
+            last_significant, last_word = out[-1][-1:], ""
+            continue
+        if template_depths and ch in "{}":
+            template_depths[-1] += 1 if ch == "{" else -1
+        if ch in "'\"":
             j = i + 1
             while j < n and src[j] != ch:
                 if src[j] == "\\":
                     j += 1
-                elif src[j] == "\n" and ch != "`":
+                elif src[j] == "\n":
                     break
                 j += 1
             j = min(j, n - 1)
@@ -155,7 +185,8 @@ def blank_js(src: str) -> str:
         out.append(ch)
         if not ch.isspace():
             if ch.isalnum() or ch in "_$":
-                last_word = last_word + ch if (last_significant.isalnum() or last_significant in "_$") and last_word else ch
+                continues_word = last_word and (src[i - 1].isalnum() or src[i - 1] in "_$")
+                last_word = last_word + ch if continues_word else ch
             else:
                 last_word = ""
             last_significant = ch
@@ -371,6 +402,16 @@ def check(root: pathlib.Path, safety_text: str) -> tuple[list[str], dict[str, ob
             errors.append(f"executive summary: missing row `{label}`")
         elif int(match.group(1)) != value:
             errors.append(f"executive summary: `{label}` says {match.group(1)}, scan says {value}")
+    category_line = re.search(r"^Operations by category: (.+)$", safety_text, re.MULTILINE)
+    if not category_line:
+        errors.append("executive summary: missing `Operations by category` line")
+    else:
+        listed = {name: int(count) for name, count in re.findall(r"`([\w-]+)`(?: \(Rust\))? (\d+)", category_line.group(1))}
+        for category in sorted(set(listed) | set(categories)):
+            if listed.get(category, 0) != categories[category]:
+                errors.append(
+                    f"executive summary: category `{category}` says {listed.get(category, 0)}, scan says {categories[category]}"
+                )
     return errors, stats
 
 
@@ -390,9 +431,22 @@ class SelfTest(unittest.TestCase):
         src = "const q = /['\"\\\\]/g\nprocess.cwd()\n"
         self.assertEqual(scan_source(pathlib.PurePath("a.js"), src), {"cwd-read": 1})
 
+    def test_regex_literal_after_keyword_on_a_new_line(self) -> None:
+        src = "const a = b\nreturn /'/.test(a) && existsSync(a)\n"
+        self.assertEqual(scan_source(pathlib.PurePath("a.js"), src), {"fs-probe": 1})
+
+    def test_template_interpolations_are_scanned(self) -> None:
+        src = "const p = `${process.cwd()}/x`\n"
+        self.assertEqual(scan_source(pathlib.PurePath("a.js"), src), {"cwd-read": 1})
+        nested = "`a ${ok({ a: 1 }) ? `b ${readFileSync(p)}` : '}'} writeFile(x)` + existsSync(q)\n"
+        self.assertEqual(scan_source(pathlib.PurePath("a.js"), nested), {"fs-read": 1, "fs-probe": 1})
+
     def test_method_exec_is_not_a_spawn(self) -> None:
         self.assertEqual(scan_source(pathlib.PurePath("a.js"), "pattern.exec(text)\n"), {})
         self.assertEqual(scan_source(pathlib.PurePath("a.js"), "execSync('ls')\n"), {"process-spawn": 1})
+        self.assertEqual(scan_source(pathlib.PurePath("a.js"), "childProcess.execFileSync('ls')\n"), {"process-spawn": 1})
+        self.assertEqual(scan_source(pathlib.PurePath("a.js"), "cp.exec('ls')\n"), {"process-spawn": 1})
+        self.assertEqual(scan_source(pathlib.PurePath("a.js"), "Effect.fork(task)\n"), {})
 
     def test_dynamic_load(self) -> None:
         src = "const r = createRequire(import.meta.url)\nr.resolve('x')\nawait import(p)\nimport x from 'y'\n"
@@ -429,6 +483,7 @@ class SelfTest(unittest.TestCase):
                 "| Tracked safety-relevant operations | **2** |\n| Entries backed by `[FV]` | **0** |\n"
                 "| Entries backed by `[FUZZ]` | **0** |\n| Entries backed by `[TEST]` | **1** |\n"
                 "| Entries with an `[ARG]` safety argument | **1** |\n"
+                "\nOperations by category: `fs-read` 2.\n"
             )
             argument = "[ARG] Reads only the two paths the caller passes and returns their text unchanged."
             row = "| `packages/p/src/a.js` | `{sig}` | [TEST] `packages/p/src/a.spec.ts` | " + argument + " |"
@@ -444,6 +499,8 @@ class SelfTest(unittest.TestCase):
             self.assertTrue(any("substantive" in error for error in check(root, thin)[0]))
             wrong_summary = good.replace("operations | **2**", "operations | **3**")
             self.assertTrue(any("executive summary" in error for error in check(root, wrong_summary)[0]))
+            wrong_category = good.replace("`fs-read` 2", "`fs-read` 3")
+            self.assertTrue(any("category `fs-read`" in error for error in check(root, wrong_category)[0]))
 
 
 def main() -> int:

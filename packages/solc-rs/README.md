@@ -51,4 +51,6 @@ Request `abi` and `evm.bytecode.object` in the output selection to get
 both fields. See [the compiler interface](src/solc.rs) and
 [the public types](src/lib.rs).
 
+For `SolcLanguage::SolidityAST`, set each source's `ast` instead of `content`.
+
 [MIT license](../../LICENSE)

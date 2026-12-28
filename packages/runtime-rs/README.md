@@ -35,4 +35,18 @@ For an invalid module type or contract package, check the second and fourth
 arguments. If Node cannot load the binding, rebuild on the target platform
 with `pnpm run build:napi`. The Rust tests run separately with `cargo test --locked`.
 
+## Find the exports
+
+Each contract is exported under its own name. The generated module also exports
+`artifacts`, an object keyed by the original contract names.
+
+A name that cannot be used as an export is exported as `Tevm$` followed by the
+lowercase hex of its UTF-8 bytes. This applies to names that are not JavaScript
+identifiers, strict-mode reserved words, `eval`, `arguments`, `artifacts`,
+`createContract` and `__proto__`. For example, a contract named `artifacts` is
+exported as `Tevm$617274696661637473`. If another contract already has the
+encoded name, `$` is appended until the export is unique.
+
+Names in an array of pairs must be unique. A repeated name is an error.
+
 [MIT license](../../LICENSE)

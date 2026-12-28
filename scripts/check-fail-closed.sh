@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Proves every verification gate fails closed: each case mutates one file, runs the gate that
 # must notice, requires a non-zero exit, and restores the file.
+# Each gate must first pass unmutated, so a broken setup is an error and not a rejection.
 #
 #   scripts/check-fail-closed.sh                      # all cases
 #   scripts/check-fail-closed.sh --only pins,safety   # cases that need only python3
@@ -15,8 +16,16 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-only="pins,safety,hygiene,lean,differential,bench"
-if [[ "${1:-}" == "--only" ]]; then only="$2"; fi
+suites="pins,safety,hygiene,lean,differential,bench"
+only="$suites"
+if [[ "${1:-}" == "--only" ]]; then only="${2:-}"; fi
+IFS=',' read -r -a selected <<<"${only:-,}"
+for name in "${selected[@]}"; do
+	if [[ ",$suites," != *",$name,"* ]]; then
+		echo "ERROR: unknown case '$name' in --only '$only'; expected a comma-separated list of: $suites" >&2
+		exit 2
+	fi
+done
 wants() { [[ ",$only," == *",$1,"* ]]; }
 
 backup_dir="$(mktemp -d)"
@@ -29,11 +38,24 @@ restore() {
 }
 trap 'restore; rm -rf "$backup_dir"' EXIT
 
+baselines=""
+# require_baseline <gate command...>: exits unless the gate passes unmutated. Runs each gate once.
+require_baseline() {
+	case "$baselines" in *"|$*|"*) return 0 ;; esac
+	if ! "$@" >"$backup_dir/output" 2>&1; then
+		echo "ERROR: the gate fails without a mutation, so a rejection would prove nothing: $*" >&2
+		tail -n 5 "$backup_dir/output" >&2
+		exit 2
+	fi
+	baselines="$baselines|$*|"
+}
+
 passed=0
 # expect_fail <label> <file> <python expression mapping source text `s` to mutated text> <gate command...>
 expect_fail() {
 	local label="$1" file="$2" mutation="$3"
 	shift 3
+	require_baseline "$@"
 	cp "$file" "$backup_dir/original"
 	mutated="$file"
 	python3 - "$file" "$mutation" <<'PY'

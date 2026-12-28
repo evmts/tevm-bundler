@@ -773,13 +773,13 @@ mod tests {
             contracts,
             ModuleType::Ts,
             ContractPackage::TevmContractScoped,
-            false,
+            true,
         );
 
-        // The contract should be included without bytecode
+        // Empty bytecode is still available bytecode, encoded as "0x"
         assert!(result.contains("EmptyBytecodeContract"));
-        assert!(!result.contains("\"bytecode\""));
-        assert!(!result.contains("\"deployedBytecode\""));
+        assert!(result.contains("\"bytecode\": \"0x\""));
+        assert!(result.contains("\"deployedBytecode\": \"0x\""));
     }
 
     #[test]
@@ -805,6 +805,15 @@ mod tests {
 
 // NAPI bindings for JS/TS interop
 
+/// Returns the first contract name that repeats an earlier one.
+fn duplicate_name(contracts: &[(String, Contract)]) -> Option<&str> {
+    let mut seen = HashSet::new();
+    contracts
+        .iter()
+        .map(|(name, _)| name.as_str())
+        .find(|name| !seen.insert(*name))
+}
+
 /// Generate the JavaScript runtime code for a Solidity contract
 /// Now using Foundry Contract type
 #[napi(catch_unwind)]
@@ -814,9 +823,20 @@ pub fn generate_runtime_js(
     include_bytecode: bool,
     contract_package: String,
 ) -> napi::Result<String> {
-    let contracts = match serde_json::from_str::<BTreeMap<String, Contract>>(&contracts_json) {
-        Ok(contracts) => contracts.into_iter().collect(),
-        Err(_) => serde_json::from_str::<Vec<(String, Contract)>>(&contracts_json)?,
+    // Pick the parser from the top-level shape so errors describe the caller's input.
+    let contracts: Vec<(String, Contract)> = if contracts_json.trim_start().starts_with('[') {
+        let pairs: Vec<(String, Contract)> = serde_json::from_str(&contracts_json)?;
+        if let Some(name) = duplicate_name(&pairs) {
+            return Err(napi::Error::new(
+                napi::Status::InvalidArg,
+                format!("Duplicate contract name: {name}"),
+            ));
+        }
+        pairs
+    } else {
+        serde_json::from_str::<BTreeMap<String, Contract>>(&contracts_json)?
+            .into_iter()
+            .collect()
     };
 
     // Parse module type

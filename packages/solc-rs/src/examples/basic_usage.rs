@@ -11,6 +11,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // Create a simple contract
     let contract = r#"
+        // SPDX-License-Identifier: MIT
         pragma solidity ^0.8.20;
         
         contract SimpleStorage {
@@ -34,6 +35,7 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
             keccak256: None,
             urls: None,
             content: Some(contract.to_string()),
+            ast: None,
         },
     );
 
@@ -64,10 +66,10 @@ pub fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Compile the contract
     let output = solc.compile(&input)?;
 
-    // Check for errors
+    // Compilation errors returned above; print warnings and other diagnostics
     if let Some(errors) = &output.errors {
         for error in errors {
-            println!("Error: {} - {}", error.severity, error.message);
+            println!("{}: {}", error.severity, error.message);
         }
     }
 
