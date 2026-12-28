@@ -188,6 +188,32 @@ describe('resolveModuleSync', () => {
 		expect(result).toBeDefined()
 	})
 
+	it.each(['writeArtifactsSync', 'writeMjsSync', 'writeDtsSync'] as const)(
+		'returns compiled output when a cold %s fails',
+		(method) => {
+			cache[method].mockImplementationOnce(() => {
+				throw new Error('read-only cache')
+			})
+			const result = resolveModuleSync(
+				mockLogger,
+				mockConfig,
+				mockFao,
+				mockSolc,
+				modulePath,
+				basedir,
+				true,
+				true,
+				method === 'writeDtsSync' ? 'dts' : 'mjs',
+				cache,
+				contractPackage,
+			)
+			expect(result.code).toBe('export const Contract = {...}')
+			expect(result.solcOutput).toBe(mockArtifacts.solcOutput)
+			expect(mockLogger.error).toHaveBeenCalledWith(expect.stringContaining('read-only cache'))
+			expect(mockLogger.error).toHaveBeenCalledTimes(1)
+		},
+	)
+
 	it('should handle the case when no artifacts are present', () => {
 		// Mock a case where artifacts are empty
 		resolveArtifactsSyncMock.mockReturnValue({

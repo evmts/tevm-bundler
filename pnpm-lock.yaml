@@ -242,6 +242,9 @@ importers:
       '@tevm/config':
         specifier: workspace:^
         version: link:../config
+      '@tevm/resolutions':
+        specifier: workspace:^
+        version: link:../resolutions
       '@tevm/runtime':
         specifier: workspace:^
         version: link:../runtime

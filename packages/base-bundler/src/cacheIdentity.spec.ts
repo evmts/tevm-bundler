@@ -334,6 +334,49 @@ describe.each([
 		expect(after.contract.humanReadableAbi).toEqual(['function fromSecond()'])
 	})
 
+	it('picks up a newly available earlier library without changing the search order', async () => {
+		write('Entry.sol', 'import "dep/Token.sol";\ncontract Entry is Token {}')
+		const config = { libs: [join(workspace, 'first'), join(workspace, 'second')] }
+		write('second/dep/Token.sol', 'contract Token { function fromSecond() external {} }')
+		const before = await open(config)(writer)
+		expect(before.contract.humanReadableAbi).toEqual(['function fromSecond()'])
+		expect(await open(config)(reader)).toMatchObject({ compiled: 0, code: before.code })
+
+		// Every source tracked by the cache is still present and unchanged.
+		const first = write('first/dep/Token.sol', 'contract Token { function fromFirst() external {} }')
+		const after = await open(config)(reader)
+		expect(after.compiled).toBe(1)
+		expect(after.contract.humanReadableAbi).toEqual(['function fromFirst()'])
+		expect(after.modules[entry]?.importedIds).toEqual([first])
+		expect(await open(config)(writer)).toMatchObject({ compiled: 0, code: after.code })
+	})
+
+	it('checks transitive package imports relative to the importing module', async () => {
+		write('Entry.sol', 'import "./sub/Base.sol";\ncontract Entry is Base {}')
+		const base = write('sub/Base.sol', 'import "dep/Token.sol";\ncontract Base is Token {}')
+		write('node_modules/dep/Token.sol', 'contract Token { function outer() external {} }')
+		const before = await open()(writer)
+		expect(before.contract.humanReadableAbi).toEqual(['function outer()'])
+
+		const inner = write('sub/node_modules/dep/Token.sol', 'contract Token { function inner() external {} }')
+		const after = await open()(reader)
+		expect(after.compiled).toBe(1)
+		expect(after.contract.humanReadableAbi).toEqual(['function inner()'])
+		expect(after.modules[base]?.importedIds).toEqual([inner])
+		expect(await open()(writer)).toMatchObject({ compiled: 0, code: after.code })
+	})
+
+	it('reports an unresolved import even when the previous package entry still exists', async () => {
+		write('Entry.sol', 'import "dep";\ncontract Entry is Token {}')
+		write('node_modules/dep/Token.sol', 'contract Token { function fromPackage() external {} }')
+		const manifest = join(workspace, 'node_modules/dep/package.json')
+		writeFileSync(manifest, JSON.stringify({ main: 'Token.sol' }))
+		expect((await open()(writer)).contract.humanReadableAbi).toEqual(['function fromPackage()'])
+
+		rmSync(manifest)
+		await expect(open()(reader)).rejects.toThrow('Could not resolve import dep')
+	})
+
 	it('returns exactly the requested outputs when the cache was warmed with different ones', async () => {
 		write('Entry.sol', 'contract Entry { function id() external pure returns (uint32) { return 0x11223344; } }')
 		const resolve = open()

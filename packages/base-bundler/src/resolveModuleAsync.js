@@ -46,7 +46,15 @@ export const resolveModuleAsync = async (
 	const cacheModulePath =
 		resolveCacheKey(modulePath, basedir) ?? (await resolveEntryPath(modulePath, basedir, fao, logger))
 	const compileFingerprint = createCompileFingerprint(config, solc, includeAst, includeBytecode)
-	const cachedResult = await readCache(logger, cache, cacheModulePath, includeAst, includeBytecode, compileFingerprint)
+	const cachedResult = await readCache(
+		logger,
+		cache,
+		cacheModulePath,
+		includeAst,
+		includeBytecode,
+		compileFingerprint,
+		config,
+	)
 	try {
 		const { solcInput, solcOutput, asts, artifacts, modules } =
 			cachedResult ??
@@ -74,8 +82,7 @@ export const resolveModuleAsync = async (
 				logger.error(`Unable to refresh generated code in the cache: ${String(error)}`)
 			}
 		} else {
-			// The `writeCache` function is intentionally not awaited to allow non-blocking cache writes.
-			// This enables the rest of the module resolution to proceed without waiting for the cache operation to complete.
+			// Persist in the background. Cache failures must not discard a successful compilation.
 			writeCache(
 				logger,
 				cache,
@@ -83,15 +90,10 @@ export const resolveModuleAsync = async (
 				code,
 				cacheModulePath,
 				moduleType,
-				// This is kinda quick and dirty but works for now
-				// We are skipping writing artifacts if there is an error
-				// But still write dts and mjs files since they always
-				// fall back to generating an empty file with error messages
 				artifactsExist,
 				compileFingerprint,
-			).catch((e) => {
-				logger.error(e)
-				logger.error('there was an error writing to the cache. This may cause peformance issues')
+			).catch((error) => {
+				logger.error(`Unable to write cache for ${cacheModulePath}: ${String(error)}`)
 			})
 		}
 

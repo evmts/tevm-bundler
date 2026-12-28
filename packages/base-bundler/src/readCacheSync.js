@@ -1,3 +1,6 @@
+import { runSync } from 'effect/Effect'
+import { hasCurrentImports } from './hasCurrentImports.js'
+
 /**
  * @param {unknown} bytecode
  * @returns {boolean}
@@ -26,10 +29,11 @@ const hasBytecodeObject = (bytecode) => {
  * @param {boolean} includeAst - Whether to include AST in the result
  * @param {boolean} includeBytecode - Whether to include bytecode in the result
  * @param {string} [compileFingerprint] - Fingerprint of compiler/config inputs
+ * @param {import('@tevm/config').ResolvedCompilerConfig} [config] - Current import resolution settings
  * @returns {ReturnType<import('@tevm/bundler-cache').Cache['readArtifactsSync']>} - The cached artifacts if found and valid, otherwise undefined
  * @throws {Error} - Doesn't throw, but logs errors and returns undefined on failure
  */
-export const readCacheSync = (logger, cache, modulePath, includeAst, includeBytecode, compileFingerprint) => {
+export const readCacheSync = (logger, cache, modulePath, includeAst, includeBytecode, compileFingerprint, config) => {
 	try {
 		const cachedArtifacts = cache.readArtifactsSync(modulePath, compileFingerprint)
 
@@ -46,6 +50,9 @@ export const readCacheSync = (logger, cache, modulePath, includeAst, includeByte
 			return undefined
 		}
 		if (includeBytecode && !isCachedBytecode()) {
+			return undefined
+		}
+		if (config && !runSync(hasCurrentImports(cachedArtifacts.modules, config, true))) {
 			return undefined
 		}
 		return cachedArtifacts

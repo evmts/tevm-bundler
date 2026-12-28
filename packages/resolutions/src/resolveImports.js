@@ -22,7 +22,7 @@ class ImportDoesNotExistError extends Error {
  */
 
 /**
- * Returns a the import resolutions for the given code
+ * Resolves the direct imports in a Solidity source in declaration order.
  * @param {string} absolutePath
  * @param {string} code
  * @param {Record<string, string>} remappings
@@ -35,7 +35,7 @@ class ImportDoesNotExistError extends Error {
  * import { readFile } from 'node:fs/promises'
  * import { resolve } from 'node:path'
  * import { runPromise } from 'effect/Effect'
- * import { resolveImports } from './resolveImports.js'
+ * import { resolveImports } from '@tevm/resolutions'
  *
  * const entry = resolve('Contract.sol')
  * const code = await readFile(entry, 'utf8')

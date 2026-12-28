@@ -40,7 +40,14 @@ try {
 Use `resolveEsmModule`, `resolveCjsModule`, `resolveTsModule` or `resolveDts`.
 Each takes a module path, base directory, `includeAst` and `includeBytecode`.
 Append `Sync` to run synchronously. Asynchronous resolution can finish before
-the [cache](../bundler-cache/README.md) finishes writing.
+the [cache](../bundler-cache/README.md) finishes writing. Both modes log
+cache write failures and return the generated module. Compilation and code
+generation errors still fail resolution.
+
+Before reusing cached artifacts, the bundler checks whether each source's
+imports still resolve to the same files. Installing a nearer package or adding
+a file to an earlier `libs` directory triggers recompilation even if the old
+files are unchanged. Existing cache entries need no manual migration.
 
 Use `getContractPath(projectRoot)` to choose the generated import. Relative
 paths resolve from the current working directory.

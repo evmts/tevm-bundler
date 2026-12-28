@@ -45,6 +45,8 @@ export const moduleFactory = (absolutePath, rawCode, remappings, libs, fao, sync
 		const readFile = sync ? safeFao(fao).readFileSync : safeFao(fao).readFile
 		const entryId = absolutePath
 		const normalizedEntry = formatPath(resolve(formatPath(entryId)))
+		// Keep one source per graph ID, including pending modules and the caller's unsaved entry.
+		const sources = new Map([[entryId, rawCode]])
 		const stack = [{ absolutePath, rawCode }]
 		const modules =
 			/** @type{Map<string, import("./types.js").ModuleInfo>} */
@@ -70,12 +72,14 @@ export const moduleFactory = (absolutePath, rawCode, remappings, libs, fao, sync
 				code: yield* _(updatePragma(yield* _(updateImportPaths(rawCode, resolvedImports)))),
 			})
 
-			for (const resolvedImport of resolvedImports) {
-				const depRawCode = yield* _(readFile(resolvedImport.absolute, 'utf8'))
-				stack.push({
-					absolutePath: resolvedImport.updated,
-					rawCode: depRawCode,
-				})
+			for (const { absolute, updated } of resolvedImports) {
+				let source = sources.get(updated)
+				if (source === undefined) {
+					source = yield* _(readFile(absolute, 'utf8'))
+					sources.set(updated, source)
+				}
+				// Push every edge so repeated imports retain their position in the LIFO traversal.
+				stack.push({ absolutePath: updated, rawCode: source })
 			}
 		}
 		return modules

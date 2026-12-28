@@ -28,10 +28,18 @@ The third and fourth arguments are remappings and library directories from
 [@tevm/config](https://github.com/evmts/tevm-bundler/blob/main/packages/config/README.md). The last flag selects synchronous reads
 when `true`. Use `rawCode` for the original text, `code` for the rewritten
 import paths and `importedIds` for direct dependencies. A cycle terminates
-after each path has one entry. Imports back to the entry point use the original
-key supplied to `moduleFactory`, even if it contains redundant path segments.
+after each path has one entry. Each run uses the supplied entry text, even
+when a cycle points back to an unsaved file, and reads every other source
+once. Imports back to the entry point use the original key supplied to
+`moduleFactory`, even if it contains redundant path segments.
 Use `./` or `../` for relative imports. Names such as `.deps/Token.sol` resolve
 through the configured libraries.
+
+For just the direct imports, import `resolveImports` from `@tevm/resolutions`
+and run `await runPromise(resolveImports(entry, source, {}, [], false))`.
+The result lists each original specifier and its absolute target in declaration
+order, including duplicates. This also lets a cache recheck package locations
+without reading the dependency sources again.
 
 If resolution fails, check the longest matching remapping prefix and verify
 that the import stays inside its target directory. Every source, including

@@ -52,7 +52,7 @@ Loads `tevm.config.json`, `tsconfig.json` compiler options, and Foundry `remappi
 - **`resolveImports` / `resolveImportPath`**: Scans Solidity source while ignoring line comments (`//`), block comments (`/* ... */`), NatSpec (`///`), and string literals.
 - **Longest-Prefix Remappings**: When multiple remapping prefixes match an import specifier, the longest matching prefix always wins. Remapping targets are substituted literally (`$&`, `$1`, `$$` are never interpreted as regex replacement tokens).
 - **Path-Traversal Confinement**: Remapped specifiers that attempt to climb above their remapping target via `..` are rejected with `CouldNotResolveImportError`.
-- **`moduleFactory`**: Traverses DAGs, diamonds, self-imports, and cycles with visited-set termination guarantees, returning a deterministic `Map<string, ModuleInfo>` with identical sync and async results.
+- **`moduleFactory`** traverses DAGs, diamonds, self-imports, and cycles. A per-run map holds the supplied entry text and the first read of each dependency. Every import still enters the stack in source order, preserving duplicate edges and identical sync and async traversal order.
 
 ### 3. Compilation & Codegen (`@tevm/solc`, `@tevm/compiler`, `@tevm/runtime`)
 
@@ -67,6 +67,8 @@ Loads `tevm.config.json`, `tsconfig.json` compiler options, and Foundry `remappi
 - Paths inside `cwd` are stored at `<cacheRoot>/<relativePath>/{artifacts.json,contract.mjs,contract.d.ts,metadata.json}`.
 - Paths outside `cwd` (including `..` traversal attempts or external absolute library paths) are stripped of leading drive prefixes and isolated under `<cacheRoot>/__external__/...`.
 - Both `dir` and `path` are strictly guaranteed to remain inside `cacheRoot`—no crafted module ID can escape to overwrite arbitrary filesystem paths.
+
+After file and fingerprint checks, `@tevm/base-bundler` runs `resolveImports` on the original source of every cached importer and compares the ordered targets to `importedIds`. A changed or missing target triggers a fresh compilation. This covers newly installed packages and higher-priority library files that were absent when the cache was written. Both modes log persistence errors and return the compiled result.
 
 ### 5. Bundler Adapters (`@tevm/unplugin` & Tool-Specific Plugins)
 

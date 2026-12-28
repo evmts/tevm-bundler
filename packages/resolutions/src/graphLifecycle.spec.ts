@@ -89,7 +89,24 @@ describe('module identity and graph edges', () => {
 		})
 		const graph = runSync(build(imports('./A.sol', './B.sol')))
 		expect(graph.get(shared)?.importedIds).toEqual([tail])
+		expect(reads.filter(([name]) => name === shared)).toHaveLength(1)
 		expect(reads.filter(([name]) => name === tail)).toHaveLength(1)
+	})
+
+	it.each(['sync', 'async'])('reads each dependency once across cycles to an unsaved entry (%s)', async (mode) => {
+		const { build, reads } = fixture({ [a]: imports('./App.sol'), [b]: imports('./A.sol') })
+		const draft = imports('./A.sol', './B.sol', 'lib/A.sol', './App.sol')
+		const task = build(draft, mode === 'sync', { 'lib/': '/workspace/' })
+		const graph = mode === 'sync' ? runSync(task) : await runPromise(task)
+
+		expect(graph.get(root)).toMatchObject({ rawCode: draft, importedIds: [a, b, a, root] })
+		expect(graph.get(a)?.importedIds).toEqual([root])
+		expect(graph.get(b)?.importedIds).toEqual([a])
+		expect([...graph.keys()]).toEqual([root, a, b])
+		expect(reads).toEqual([
+			[a, mode, 'utf8'],
+			[b, mode, 'utf8'],
+		])
 	})
 
 	it('a cycle back to the entry never replaces an unsaved entry with disk contents', () => {

@@ -48,7 +48,15 @@ export const resolveModuleSync = (
 ) => {
 	const cacheModulePath = resolveCacheKey(modulePath, basedir) ?? resolveEntryPathSync(modulePath, basedir, fao)
 	const compileFingerprint = createCompileFingerprint(config, solc, includeAst, includeBytecode)
-	const cachedResult = readCacheSync(logger, cache, cacheModulePath, includeAst, includeBytecode, compileFingerprint)
+	const cachedResult = readCacheSync(
+		logger,
+		cache,
+		cacheModulePath,
+		includeAst,
+		includeBytecode,
+		compileFingerprint,
+		config,
+	)
 	try {
 		const { solcInput, solcOutput, asts, artifacts, modules } =
 			cachedResult ??
@@ -65,31 +73,27 @@ export const resolveModuleSync = (
 
 		// The compile fingerprint covers artifacts, not the requested output format.
 		// On warm hits only repair a missing or outdated generated file.
-		if (cachedResult) {
-			try {
+		try {
+			if (cachedResult) {
 				if (moduleType === 'dts' && cache.readDtsSync(cacheModulePath) !== code) {
 					cache.writeDtsSync(cacheModulePath, code)
 				} else if (moduleType === 'mjs' && cache.readMjsSync(cacheModulePath) !== code) {
 					cache.writeMjsSync(cacheModulePath, code)
 				}
-			} catch (error) {
-				logger.error(`Unable to refresh generated code in the cache: ${String(error)}`)
+			} else {
+				writeCacheSync(
+					logger,
+					cache,
+					{ solcInput, solcOutput, asts, artifacts, modules },
+					code,
+					cacheModulePath,
+					moduleType,
+					artifactsExist,
+					compileFingerprint,
+				)
 			}
-		} else {
-			writeCacheSync(
-				logger,
-				cache,
-				{ solcInput, solcOutput, asts, artifacts, modules },
-				code,
-				cacheModulePath,
-				moduleType,
-				// This is kinda quick and dirty but works for now
-				// We are skipping writing artifacts if there is an error
-				// But still write dts and mjs files since they always
-				// fall back to generating an empty file with error messages
-				artifactsExist,
-				compileFingerprint,
-			)
+		} catch (error) {
+			logger.error(`Unable to write cache for ${cacheModulePath}: ${String(error)}`)
 		}
 
 		return {

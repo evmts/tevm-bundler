@@ -437,10 +437,8 @@ describe('resolutions import graph fuzz', { timeout: graphTimeout }, () => {
 				expect([...modules.keys()].sort()).toEqual([...expected].sort())
 				expect([...modules.keys()][0]).toBe(entryFile)
 
-				let importStatements = 0
 				for (const [id, module] of modules) {
 					const targets = rendered.imports.get(id) as string[]
-					importStatements += targets.length
 					expect(module.id).toBe(id)
 					expect(module.rawCode).toBe(rendered.sources.get(id))
 					expect(module.importedIds).toEqual(targets)
@@ -450,10 +448,9 @@ describe('resolutions import graph fuzz', { timeout: graphTimeout }, () => {
 						expect(importedId).toBe(posix.normalize(importedId))
 					}
 				}
-				// termination bound: every reachable module is processed once, so the number of
-				// file reads equals the number of import statements in reachable modules
-				expect(reads).toHaveLength(importStatements)
-				expect(reads.every((file) => expected.has(file))).toBe(true)
+				// The caller supplies the entry, even on a back edge. Read every other
+				// reachable source exactly once, including when a diamond shares it.
+				expect([...reads].sort()).toEqual([...expected].filter((file) => file !== entryFile).sort())
 			},
 			shrinkGraph,
 		)
