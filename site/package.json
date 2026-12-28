@@ -6,7 +6,7 @@
 	"scripts": {
 		"dev": "vocs dev",
 		"build": "vocs build && node --experimental-vm-modules ../bench/frontend.mjs",
-		"build:app": "vocs build",
+		"build:app": "pnpm run build",
 		"preview": "vocs preview"
 	},
 	"dependencies": {
