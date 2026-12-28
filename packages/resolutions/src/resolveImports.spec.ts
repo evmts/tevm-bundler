@@ -1,6 +1,7 @@
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { runSync } from 'effect/Effect'
+import { runPromise, runSync } from 'effect/Effect'
 import { describe, expect, it } from 'vitest'
 import { resolveImports } from './resolveImports.js'
 import type { ResolvedImport } from './types.js'
@@ -196,31 +197,29 @@ import { ERC20 } from "@openzeppelin/contracts/token/ERC20/ERC20.sol"
 			expect(importedResult).toContain('pragma solidity ^0.7.6')
 		})
 
-		it('should throw when importing a non-existent file', () => {
+		it('names the import that cannot be resolved', () => {
 			const filePath = join(__dirname, './fixtures/nonexistent/Contract.sol')
 			const source = readFileSync(filePath, 'utf8')
-			expect(() => runSync(resolveImports(filePath, source, {}, [], true))).toThrow()
+			expect(() => runSync(resolveImports(filePath, source, {}, [], true))).toThrow(
+				'Could not resolve import @non-existent-package/contracts/Token.sol',
+			)
 		})
 
-		it('should attempt to resolve absolute imports', () => {
-			const filePath = join(__dirname, './fixtures/absolute/Contract.sol')
-			const source = readFileSync(filePath, 'utf8')
+		it.each([true, false])('resolves absolute imports (sync %s)', async (sync) => {
+			const dir = realpathSync(mkdtempSync(join(tmpdir(), 'tevm-absolute-')))
+			try {
+				const target = join(dir, 'Target.sol')
+				writeFileSync(target, 'contract Target {}')
+				const resolve = (path: string) =>
+					runPromise(resolveImports('/project/src/C.sol', `import "${path}";`, {}, [], sync))
 
-			// This will throw on the second import which doesn't exist
-			expect(() => runSync(resolveImports(filePath, source, {}, [], true))).toThrow()
-
-			// Mock the filesystem to handle the absolute import
-			const mockFs = (path: string): string => {
-				if (path === '/Users/williamcory/absolute/path/to/some/contract.sol') {
-					return '// Mock content for absolute import'
-				}
-				return readFileSync(path, 'utf8')
+				expect(await resolve(target)).toEqual([{ original: target, absolute: target, updated: target }])
+				await expect(resolve(join(dir, 'Missing.sol'))).rejects.toThrow(
+					`Could not resolve import ${join(dir, 'Missing.sol')} from /project/src/C.sol`,
+				)
+			} finally {
+				rmSync(dir, { recursive: true, force: true })
 			}
-
-			// Verify mock function works instead of trying to run the whole resolution process
-			expect(mockFs('/Users/williamcory/absolute/path/to/some/contract.sol')).toContain('Mock content')
-			// expect(result).toHaveLength(2)
-			// expect(result[1]?.original).toBe('/Users/williamcory/absolute/path/to/some/contract.sol')
 		})
 	})
 })

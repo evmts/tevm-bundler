@@ -147,11 +147,23 @@ describe('solc release ids', () => {
 		expect(solc.loadRemoteVersion).toHaveBeenCalledWith('v0.8.30+commit.73712a01', expect.any(Function))
 	})
 
-	it('propagates compiler download errors', async () => {
+	it('downloads a release once for concurrent and later calls', async () => {
+		const solc = (await import('solc')).default
+		vi.mocked(solc.loadRemoteVersion).mockClear()
+		const [first, second] = await Promise.all([createSolc('0.8.31'), createSolc('0.8.31')])
+		await createSolc('0.8.31')
+		expect(solc.loadRemoteVersion).toHaveBeenCalledTimes(1)
+		expect(first).not.toBe(second)
+	})
+
+	it('propagates compiler download errors and downloads again on the next call', async () => {
 		const solc = (await import('solc')).default
 		const error = new Error('offline')
+		vi.mocked(solc.loadRemoteVersion).mockClear()
 		vi.mocked(solc.loadRemoteVersion).mockImplementationOnce((_id, callback) => callback(error))
-		await expect(createSolc('0.8.28')).rejects.toBe(error)
+		await expect(createSolc('0.8.29')).rejects.toBe(error)
+		expect((await createSolc('0.8.29')).license()).toBe('MIT')
+		expect(solc.loadRemoteVersion).toHaveBeenCalledTimes(2)
 	})
 
 	it('rejects unknown releases', async () => {

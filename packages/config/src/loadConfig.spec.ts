@@ -40,7 +40,21 @@ describe(loadConfig.name, () => {
 	})
 
 	it('should work with jsconfig', () => {
-		expect(() => runSync(loadConfig(join(__dirname, 'fixtures/jsconfig')))).toMatchInlineSnapshot('[Function]')
+		const dir = mkdtempSync(join(tmpdir(), 'tevm-jsconfig-'))
+		try {
+			writeFileSync(
+				join(dir, 'jsconfig.json'),
+				JSON.stringify({ compilerOptions: { plugins: [{ name: '@tevm/ts-plugin', cacheDir: '.from-jsconfig' }] } }),
+			)
+			// jsconfig.json wins over tsconfig.json
+			writeFileSync(
+				join(dir, 'tsconfig.json'),
+				JSON.stringify({ compilerOptions: { plugins: [{ name: '@tevm/ts-plugin', cacheDir: '.from-tsconfig' }] } }),
+			)
+			expect(runSync(loadConfig(dir)).cacheDir).toBe('.from-jsconfig')
+		} finally {
+			rmSync(dir, { recursive: true, force: true })
+		}
 	})
 
 	it('should work with jsonc (json with comments)', () => {

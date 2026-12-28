@@ -609,9 +609,7 @@ describe('generateTevmBody', () => {
 		expect(result).toContain('function setValue(uint256 newValue)')
 
 		// Missing method notices should not be rendered as the literal string "undefined".
-		if (result.includes('* @property setValue(uint256)')) {
-			expect(result).not.toContain('* @property setValue(uint256) undefined')
-		}
+		expect(result).toMatch(/^ \* @property setValue\(uint256\) *$/m)
 	})
 })
 
