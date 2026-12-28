@@ -1,12 +1,22 @@
 import { existsSync, readFileSync } from 'node:fs'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
+import { MANAGERS } from '../../../site/src/components/installCommands.js'
 
 const root = new URL('../', import.meta.url)
 const repo = new URL('../../', root)
 const sourceBase = 'https://github.com/evmts/tevm-bundler/blob/main/'
 const manifest = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'))
 const optionsPage = 'docs/variables/vitePluginTevm.md'
+
+it.each(['npm', 'pnpm', 'yarn', 'bun'] as const)('copies a separate runtime install for %s', (manager) => {
+	const install = manager === 'npm' ? 'npm install' : `${manager} add`
+	const dev = manager === 'npm' || manager === 'pnpm' ? '--save-dev' : '--dev'
+	expect(MANAGERS[manager].split('\n')).toEqual([
+		`${install} ${dev} @tevm/vite-plugin @tevm/ts-plugin`,
+		`${install} @tevm/contract`,
+	])
+})
 
 describe.each(['README.md', 'docs/README.md', 'docs/globals.md', optionsPage])('%s', (page) => {
 	const url = new URL(page, root)

@@ -55,21 +55,29 @@ To make this the default for everyone on the project:
 
 ### Command-line type checking
 
-Language service plugins are loaded by `tsserver`, **not** by `tsc`. Plain
-`tsc --noEmit` will therefore still report `Cannot find module './Counter.sol'`.
-Use a `tsc` wrapper that loads plugins:
+The editor loads language service plugins through `tsserver`. Plain `tsc`
+doesn't load them, so it can report `Cannot find module './Counter.sol'`
+even when editor completion and the Vite build work.
+
+With the plugin configured above, run the following from the project root.
+The [`tevm-gen` binary](https://github.com/evmts/tevm-bundler/blob/main/packages/ts-plugin/README.md#generate-typescript-files)
+ships with `@tevm/ts-plugin`. Its output imports `@tevm/contract` at runtime.
 
 ```bash
-npm install --save-dev typescript-plugin-css-modules-free tsc-alias
+npm install @tevm/contract
+npx tevm-gen . 'src/**/*.sol'
+npx tsc --noEmit
 ```
 
-The pragmatic options, in order of how much people actually use them:
+For example, `src/Counter.s.sol` produces `src/Counter.s.sol.ts`. Keep importing
+`./Counter.s.sol`. TypeScript can infer the contract types from the generated
+module. The generator overwrites matching `.sol.ts` files, so narrow the glob
+if you maintain any by hand.
 
-1. **Let the bundler type-check.** Vite/Vitest report real type errors through
-   `vue-tsc`-style runners, and CI usually runs the build anyway.
-2. **Generate sidecar `.d.ts` files** with the `tevm` CLI codegen and commit
-   them or produce them in a CI step before `tsc`. The bundler plugins defer to
-   sidecar modules automatically, so this changes nothing at build time.
+These bindings contain executable code. Vite uses them before compiling the
+Solidity file. Regenerate them after Solidity edits and before CI checks, or
+remove them after checking to restore on-demand compilation. A declaration-only
+`.sol.d.ts` file also supplies types to `tsc` and leaves Vite compilation enabled.
 
 ## `@tevm/lsp` — the standalone language server
 

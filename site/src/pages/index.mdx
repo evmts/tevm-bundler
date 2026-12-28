@@ -15,18 +15,16 @@ Import a Solidity file the same way you import a TypeScript module, and get a
 fully typed contract object back.
 
 ```ts
-import { Counter } from './contracts/Counter.sol'
+import { Counter } from './contracts/Counter.s.sol'
 
 Counter.abi
 Counter.humanReadableAbi
 Counter.deployedBytecode
 ```
 
-There is no code generation step to run, no `artifacts/` directory to check in,
-and no hand-written ABI constant that silently drifts from the contract it is
-supposed to describe. Your build tool compiles `Counter.sol` on demand, caches
-the result, and hands your application a `Contract` object with types derived
-from the real ABI.
+Your build tool compiles `Counter.s.sol` on demand and caches the result.
+The editor plugin derives types from the compiled ABI. If you also run
+`tsc` in CI, [generate TypeScript bindings before checking](/guides/editor-setup#command-line-type-checking).
 
 ## Why this exists
 
@@ -76,6 +74,7 @@ See [Ecosystem & repo layout](/ecosystem) for how this repository relates to
 
 ```bash
 npm install --save-dev @tevm/vite-plugin @tevm/ts-plugin
+npm install @tevm/contract
 ```
 
 ```ts [vite.config.ts]

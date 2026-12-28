@@ -5,35 +5,30 @@ description: Install a Tevm bundler plugin, configure TypeScript, and import you
 
 # Getting started
 
-This page takes you from an empty project to importing a Solidity contract with
-full type safety. It uses Vite; every other build tool follows the same three
-steps and is covered in its own [guide](/guides/vite).
+Import a Solidity contract into a Vite TypeScript app and inspect its ABI in
+the browser. You can do this without a wallet, RPC endpoint, or Tevm client.
 
 ## 1. Install
 
-You need two things: a bundler plugin so the build understands `.sol` imports,
-and the TypeScript plugin so your editor and `tsc` understand them too.
+Start with Node.js 24.24 or 26.15.1. If you already have a Vite 7 or 8
+TypeScript app, skip the first two commands and work from your app's root.
 
 ```bash
+npm create vite@8 counter-app -- --template vanilla-ts
+cd counter-app
 npm install --save-dev @tevm/vite-plugin @tevm/ts-plugin
 npm install @tevm/contract
+mkdir -p src/contracts
 ```
 
-`@tevm/contract` is a runtime dependency: the modules generated from your
-Solidity files import `createContract` from it. It ships from
-[`evmts/tevm-contract`](https://github.com/evmts/tevm-contract), not from this
-repository. If your project already depends on `tevm`, that is enough — the generated
-code will import from `tevm/contract` instead.
-
-All packages in this repository are published under the `@tevm` scope and are
-versioned together. A lockfile gives applications reproducible installs; to
-inspect the currently published version before upgrading, ask npm:
-
-```bash
-npm view @tevm/vite-plugin version
-```
+The Vite plugin compiles Solidity imports. The TypeScript plugin provides
+editor support. Keep `@tevm/contract` in `dependencies` because the generated
+modules import `createContract` at runtime.
 
 ## 2. Configure the build
+
+Create `vite.config.ts` in the project root. In an existing config, add
+`vitePluginTevm()` alongside the other plugins.
 
 ```ts [vite.config.ts]
 import { vitePluginTevm } from '@tevm/vite-plugin'
@@ -44,42 +39,32 @@ export default defineConfig({
 })
 ```
 
-The plugin takes an optional `solc` version:
+This uses the bundled Solidity compiler. See the [Vite guide](/guides/vite)
+to select a different `solc` version.
 
-```ts [vite.config.ts]
-import { vitePluginTevm } from '@tevm/vite-plugin'
-import { defineConfig } from 'vite'
+## 3. Enable editor support
 
-export default defineConfig({
-	plugins: [vitePluginTevm({ solc: '0.8.30' })],
-})
-```
-
-## 3. Configure TypeScript
-
-Add the language service plugin to `tsconfig.json`:
+Add `plugins` to the existing `compilerOptions` in `tsconfig.json`. Keep the
+template's other settings.
 
 ```json [tsconfig.json]
 {
 	"compilerOptions": {
-		"target": "ES2022",
-		"module": "ESNext",
-		"moduleResolution": "bundler",
-		"strict": true,
 		"plugins": [{ "name": "@tevm/ts-plugin" }]
-	},
-	"include": ["src"]
+	}
 }
 ```
 
-In VS Code you must then select the workspace TypeScript version, or the editor
-will keep using its bundled copy of `tsc` which does not load your plugins:
-open the command palette and run **TypeScript: Select TypeScript Version →
-Use Workspace Version**. See [Editor & TypeScript setup](/guides/editor-setup)
-for the full story, including the standalone language server and the VS Code
-extension.
+In VS Code, open a TypeScript file and run **TypeScript: Select TypeScript
+Version → Use Workspace Version**. The language service provides completion
+and definitions. Plain `tsc` does not load editor plugins. We'll generate
+[TypeScript bindings for command-line checks](/guides/editor-setup#command-line-type-checking)
+after the first build.
 
 ## 4. Write a contract
+
+Create `src/contracts/Counter.s.sol`. The `.s.sol` suffix requests creation
+and deployed bytecode in addition to the ABI. Use `.sol` for ABI-only imports.
 
 ```solidity [src/contracts/Counter.s.sol]
 // SPDX-License-Identifier: MIT
@@ -98,56 +83,45 @@ contract Counter {
 }
 ```
 
-The `.s.sol` extension matters. A plain `.sol` import gives you the ABI only; an
-`.s.sol` import ("script") also carries `bytecode` and `deployedBytecode`, which
-is what you need in order to deploy the contract. If you only ever call an
-already-deployed contract, plain `.sol` is smaller and is the right choice.
+## 5. Inspect the ABI
 
-## 5. Import it
+Replace the contents of `src/main.ts` with the following code.
 
 ```ts [src/main.ts]
-import { createMemoryClient } from 'tevm'
 import { Counter } from './contracts/Counter.s.sol'
 
-const client = createMemoryClient()
-
-const deployed = await client.deployContract(Counter)
-await client.mine({ blocks: 1 })
-
-await client.writeContract(deployed.write.increment())
-await client.mine({ blocks: 1 })
-
-const count = await client.readContract(deployed.read.count())
-console.log(count) // 1n
+console.log(Counter.abi)
+console.log(Counter.write.increment().functionName) // 'increment'
 ```
 
-`Counter` is a Tevm `Contract`. Its `abi`, `humanReadableAbi`, `bytecode`,
-`deployedBytecode`, `read` and `write` members are all typed from the real
-compiled ABI — rename `increment` in the Solidity file and this module stops
-type-checking on the next build.
+Build with Vite directly, then start the development server.
 
-The same contract object works with viem or wagmi against a real chain:
-
-```ts [src/read-mainnet.ts]
-import { createPublicClient, http } from 'viem'
-import { mainnet } from 'viem/chains'
-import { Counter } from './contracts/Counter.sol'
-
-const client = createPublicClient({
-	chain: mainnet,
-	transport: http(),
-})
-
-const counter = Counter.withAddress('0x1234567890123456789012345678901234567890')
-
-const count = await client.readContract(counter.read.count())
-console.log(count)
+```bash
+npx vite build
+npm run dev
 ```
 
-## 6. Ignore the cache directory
+Open the local URL and check the browser console. The ABI includes `count`,
+`increment`, and `set`. The second line prints `increment` because the write
+helper builds a description of the call. Stop the server with **Ctrl+C**.
 
-Compilation artifacts are written to `.tevm/` in your project root. Add it to
-`.gitignore`:
+## 6. Check types on the command line
+
+The template's `npm run build` runs TypeScript before Vite. Generate bindings
+with the `tevm-gen` binary from `@tevm/ts-plugin` first.
+
+```bash
+npx tevm-gen . 'src/contracts/Counter.s.sol'
+npx tsc --noEmit
+npm run build
+```
+
+This writes `src/contracts/Counter.s.sol.ts`. TypeScript resolves the same
+import to that file. Vite also uses it in preference to the Solidity source,
+so rerun `tevm-gen` after edits or remove the generated file to resume
+on-demand compilation. See [command-line type checking](/guides/editor-setup#command-line-type-checking).
+
+Add the compiler cache to your project's `.gitignore`.
 
 ```bash [.gitignore]
 .tevm/
@@ -155,11 +129,39 @@ Compilation artifacts are written to `.tevm/` in your project root. Add it to
 
 See [Caching](/guides/caching) for what lives in there and when to delete it.
 
-## Optional: `tevm.config.json`
+## Optional local execution
+
+To run the counter in memory, follow the [Tevm client setup](https://contract.tevm.sh/getting-started#executing-an-action)
+in this same project. Apply the npm overrides for `@ethereumjs/vm` and
+`@ethereumjs/evm` (both `10.1.2`) and `@tevm/actions` (`1.0.0-next.149`)
+before installing the client.
+
+```bash
+npm install --save-exact tevm@1.0.0-next.149 viem@2.46.0
+```
+
+Save this as `run.mjs` in the project root and run `node run.mjs`. Node loads
+the TypeScript file generated in step 6 directly, outside Vite.
+
+```js [run.mjs]
+import { createMemoryClient } from 'tevm'
+import { Counter } from './src/contracts/Counter.s.sol.ts'
+
+const client = createMemoryClient()
+await client.tevmReady()
+const { createdAddress } = await client.tevmDeploy({ ...Counter.deploy(), addToBlockchain: true })
+if (!createdAddress) throw new Error('Deployment failed')
+
+const counter = Counter.withAddress(createdAddress)
+await client.tevmContract({ ...counter.write.increment(), addToBlockchain: true })
+console.log((await client.tevmContract(counter.read.count())).data) // 1n
+```
+
+## Optional project configuration
 
 Project-wide compiler settings — Foundry integration, library paths, import
 remappings, the cache location — live in a `tevm.config.json` next to your
-`package.json`. It is optional; without it the defaults apply.
+`package.json`. The example above uses the defaults.
 
 ```json [tevm.config.json]
 {
