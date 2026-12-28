@@ -166,6 +166,8 @@ MIT
 
 ## Tested behavior
 
+The benchmark uses `BENCH_SEED` to shuffle the workload order. The default is `0xbe7c4a11`. Both zero and `0xffffffff` are valid. Empty, fractional or out-of-range seeds fail before the benchmark runs.
+
 The [round count tests](bench/rounds.test.mjs) check the benchmark defaults of 30 measured rounds and 3 warmups. Set `BENCH_ROUNDS` to at least 5 and `BENCH_WARMUP` to at least 1. Empty strings and fractional values produce errors. The [release tests](scripts/release-tags.test.mjs) check the separate `legacy` tag for the Effect 1.x line.
 
 Run from the repository root.
