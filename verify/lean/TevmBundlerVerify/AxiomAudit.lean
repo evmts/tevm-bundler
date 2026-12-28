@@ -5,6 +5,7 @@ import TevmBundlerVerify.ImportGraph
 import TevmBundlerVerify.Scanner
 import TevmBundlerVerify.VirtualModule
 import TevmBundlerVerify.Lsp
+import TevmBundlerVerify.Rebuild
 
 /-! Axiom audit of every headline theorem. -/
 
@@ -24,3 +25,6 @@ open TevmBundler
 #audit_proof Graph.resolve_grows Graph.resolve_same_edges Graph.resolve_unrelated_edit Graph.resolve_subgraph
 #audit_proof virtual_auto_iff declaration_routing compiled_uses_editor sidecar_editor_split
 #audit_proof select_miss_iff select_extended select_preserve_key select_override
+#audit_proof compiled_missing_runtime no_runtime_compiles editor_only_runtime runtime_growth
+#audit_proof published_runtime outside_runtime_edits Graph.watch_covers Graph.new_module_boundary
+#audit_proof Graph.common_edges_suffice Graph.editing_own_imports Graph.cycle_entries Graph.shared_subtree
