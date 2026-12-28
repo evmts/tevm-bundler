@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import type { CompileBaseOptions } from '../CompileBaseOptions.js'
 import { AstParseError } from './errors.js'
 import { validateBaseOptions } from './validateBaseOptions.js'
+import { validateSolcVersion } from './validateSolcVersion.js'
 
 vi.mock('./validateSolcVersion.js', () => ({
 	validateSolcVersion: vi.fn(),
@@ -15,14 +16,10 @@ describe('validateBaseOptions', () => {
 		warn: vi.fn(),
 		error: vi.fn(),
 	} as unknown as Logger
-	let mockValidateSolcVersion: ReturnType<typeof vi.fn>
+	const mockValidateSolcVersion = vi.mocked(validateSolcVersion)
 
-	beforeEach(async () => {
+	beforeEach(() => {
 		vi.clearAllMocks()
-		const validateSolcVersionModule = await import('./validateSolcVersion.js')
-		mockValidateSolcVersion = validateSolcVersionModule.validateSolcVersion as unknown as ReturnType<typeof vi.fn>
-
-		// Default mock return value
 		mockValidateSolcVersion.mockReturnValue('0.8.20')
 	})
 
@@ -85,41 +82,6 @@ describe('validateBaseOptions', () => {
 
 			expect(result.loggingLevel).toBe('warn')
 		})
-
-		it('should call validateSolcVersion with correct arguments', () => {
-			const source = 'pragma solidity ^0.8.0; contract Test {}'
-			const options = {}
-
-			validateBaseOptions(source, options, mockLogger)
-
-			expect(mockValidateSolcVersion).toHaveBeenCalledWith(
-				source,
-				{ throwOnVersionMismatch: true, ...options },
-				mockLogger,
-			)
-		})
-
-		it('should return solcVersion from validateSolcVersion', () => {
-			const source = 'pragma solidity ^0.8.0; contract Test {}'
-			const options = {}
-			mockValidateSolcVersion.mockReturnValue('0.8.25')
-
-			const result = validateBaseOptions(source, options, mockLogger)
-
-			expect(result.solcVersion).toBe('0.8.25')
-		})
-
-		it('should log final validation debug message', () => {
-			const source = 'pragma solidity ^0.8.0; contract Test {}'
-			const options = {}
-			mockValidateSolcVersion.mockReturnValue('0.8.20')
-
-			validateBaseOptions(source, options, mockLogger)
-
-			expect(mockLogger.debug).toHaveBeenCalledWith(
-				'Validated source code with language: Solidity, hardfork: cancun, solc version: 0.8.20',
-			)
-		})
 	})
 
 	describe('valid base options with provided values', () => {
@@ -178,19 +140,6 @@ describe('validateBaseOptions', () => {
 			const result = validateBaseOptions(source, options, mockLogger)
 
 			expect(result.loggingLevel).toBe('debug')
-		})
-
-		it('should use provided solcVersion', () => {
-			const source = 'pragma solidity ^0.8.0; contract Test {}'
-			const options = { solcVersion: '0.8.19' as const }
-
-			validateBaseOptions(source, options, mockLogger)
-
-			expect(mockValidateSolcVersion).toHaveBeenCalledWith(
-				source,
-				{ throwOnVersionMismatch: true, ...options },
-				mockLogger,
-			)
 		})
 
 		it('should preserve all provided options in result', () => {
@@ -570,7 +519,6 @@ describe('validateBaseOptions', () => {
 		it('should always log final validation message', () => {
 			const source = 'pragma solidity ^0.8.0; contract Test {}'
 			const options = {}
-			mockValidateSolcVersion.mockReturnValue('0.8.20')
 
 			validateBaseOptions(source, options, mockLogger)
 
@@ -669,60 +617,39 @@ describe('validateBaseOptions', () => {
 	})
 
 	describe('validateSolcVersion integration', () => {
-		it('should pass source to validateSolcVersion', () => {
+		it.each([
+			{ label: 'default options', options: {}, expected: { throwOnVersionMismatch: true } },
+			{
+				label: 'a pinned version',
+				options: { solcVersion: '0.8.19' },
+				expected: { solcVersion: '0.8.19', throwOnVersionMismatch: true },
+			},
+			{
+				label: 'disabled mismatch errors',
+				options: { throwOnVersionMismatch: false },
+				expected: { throwOnVersionMismatch: false },
+			},
+			{
+				label: 'an undefined mismatch policy',
+				options: { throwOnVersionMismatch: undefined },
+				expected: { throwOnVersionMismatch: true },
+			},
+		] as const)('checks the version once with $label', ({ options, expected }) => {
 			const source = 'pragma solidity ^0.8.0; contract Test {}'
-			const options = {}
-
-			validateBaseOptions(source, options, mockLogger)
-
-			expect(mockValidateSolcVersion).toHaveBeenCalledWith(
-				source,
-				{ throwOnVersionMismatch: true, ...options },
-				mockLogger,
-			)
-		})
-
-		it('should pass options to validateSolcVersion', () => {
-			const source = 'pragma solidity ^0.8.0; contract Test {}'
-			const options = { solcVersion: '0.8.19' as const }
-
-			validateBaseOptions(source, options, mockLogger)
-
-			expect(mockValidateSolcVersion).toHaveBeenCalledWith(
-				source,
-				{ throwOnVersionMismatch: true, ...options },
-				mockLogger,
-			)
-		})
-
-		it('should pass logger to validateSolcVersion', () => {
-			const source = 'pragma solidity ^0.8.0; contract Test {}'
-			const options = {}
-
-			validateBaseOptions(source, options, mockLogger)
-
-			expect(mockValidateSolcVersion).toHaveBeenCalledWith(
-				source,
-				{ throwOnVersionMismatch: true, ...options },
-				mockLogger,
-			)
-		})
-
-		it('should use solcVersion returned by validateSolcVersion', () => {
-			const source = 'pragma solidity ^0.8.0; contract Test {}'
-			const options = {}
 			mockValidateSolcVersion.mockReturnValue('0.8.25')
 
 			const result = validateBaseOptions(source, options, mockLogger)
 
+			expect(mockValidateSolcVersion).toHaveBeenCalledExactlyOnceWith(source, expected, mockLogger)
 			expect(result.solcVersion).toBe('0.8.25')
+			expect(result.throwOnVersionMismatch).toBe(expected.throwOnVersionMismatch)
 		})
 
 		it('should propagate errors from validateSolcVersion', () => {
 			const source = 'pragma solidity ^0.8.0; contract Test {}'
 			const options = {}
 			const error = new Error('Version validation failed')
-			mockValidateSolcVersion.mockImplementation(() => {
+			mockValidateSolcVersion.mockImplementationOnce(() => {
 				throw error
 			})
 

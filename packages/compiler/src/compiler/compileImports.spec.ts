@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { defaultConfig } from '@tevm/config'
 import { describe, expect, it, vi } from 'vitest'
-import remappings from '../fixtures/withremappings/remappings.json'
+import remappings from '../fixtures/withremappings/remappings.json' with { type: 'json' }
 import { compileContract } from './compileContracts.js'
 import { compileContractSync } from './compileContractsSync.js'
 
@@ -28,7 +28,7 @@ describe.each([
 			join(root, 'Contract.sol').replaceAll('\\', '/'),
 			join(root, 'lib', 'mylib', 'BaseContract.sol').replaceAll('\\', '/'),
 		])
-		expect(result.artifacts.DerivedContract?.abi).toEqual(
+		expect(result.artifacts?.['DerivedContract']?.abi).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({ type: 'function', name: 'setValue' }),
 				expect.objectContaining({ type: 'function', name: 'setName' }),
@@ -57,7 +57,7 @@ describe.each([
 			solc,
 		)
 
-		expect(result.artifacts.Unlicensed?.abi).toEqual([])
+		expect(result.artifacts?.['Unlicensed']?.abi).toEqual([])
 		expect(logger.error).not.toHaveBeenCalled()
 		expect(logger.warn.mock.calls.flat()).toContainEqual(
 			expect.arrayContaining([

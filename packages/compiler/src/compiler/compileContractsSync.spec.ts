@@ -84,7 +84,7 @@ describe('compileContractSync', () => {
 		)
 
 		// Check if bytecode is included in the output
-		expect(result.artifacts.WagmiMintExample?.evm?.bytecode?.object).toMatch(/^(?:[0-9a-f]{2})+$/i)
+		expect(result.artifacts?.['WagmiMintExample']?.evm?.bytecode?.object).toMatch(/^(?:[0-9a-f]{2})+$/i)
 	})
 
 	it('should handle file read errors appropriately', () => {

@@ -37,59 +37,25 @@ describe(getTevmConfigFromTsConfig, () => {
 		}
 		expect(runSync(getTevmConfigFromTsConfig(config, '/path/to/config'))).toEqual({ ...tevmConfig, remappings: {} })
 	})
-	it('should add paths to lib if it exists', async () => {
-		const tevmConfig = {
-			name: '@tevm/ts-plugin',
-			libs: ['lib1', 'lib2'],
-		}
+	it.each([
+		{ label: 'absent from', libs: ['lib1', 'lib2'] },
+		{ label: 'already in', libs: ['lib1', '/path/to/config/src', 'lib2'] },
+	])('resolves aliases and puts baseUrl first when it is $label libs', ({ libs }) => {
+		const configPath = '/path/to/config'
+		const baseDir = `${configPath}/src`
+		const tevmConfig = { name: '@tevm/ts-plugin', libs }
 		const config = {
 			compilerOptions: {
 				baseUrl: './src',
-				paths: {
-					'@/*': ['./*'],
-				},
-				plugins: [
-					{
-						name: 'css-modules-typescript-loader',
-					},
-					tevmConfig,
-				],
+				paths: { '@/*': ['./*'] },
+				plugins: [{ name: 'css-modules-typescript-loader' }, tevmConfig],
 			},
 		}
-		const configPath = '/path/to/config'
+
 		expect(runSync(getTevmConfigFromTsConfig(config, configPath))).toEqual({
 			...tevmConfig,
-			remappings: {
-				'@/': `${configPath}/src/`,
-			},
-			libs: [`${configPath}/src`, ...tevmConfig.libs],
-		})
-	})
-	it('should add paths to lib if it exists', async () => {
-		const tevmConfig = {
-			name: '@tevm/ts-plugin',
-			libs: ['lib1', 'lib2'],
-		}
-		const config = {
-			compilerOptions: {
-				baseUrl: './src',
-				paths: {
-					'@/*': ['./*'],
-				},
-				plugins: [
-					{
-						name: 'css-modules-typescript-loader',
-					},
-					tevmConfig,
-				],
-			},
-		}
-		expect(runSync(getTevmConfigFromTsConfig(config, '/path/to/config'))).toEqual({
-			...tevmConfig,
-			remappings: {
-				'@/': '/path/to/config/src/',
-			},
-			libs: ['/path/to/config/src', ...tevmConfig.libs],
+			remappings: { '@/': `${baseDir}/` },
+			libs: [baseDir, 'lib1', 'lib2'],
 		})
 	})
 
@@ -229,42 +195,20 @@ describe(getTevmConfigFromTsConfig, () => {
 		}
 		expect(runSync(flip(getTevmConfigFromTsConfig(config, '/path/to/config')))).toBeInstanceOf(InvalidConfigError)
 	})
-	it(`should throw a ${NoPluginInTsConfigFoundError} if there is no plugins`, async () => {
-		const config = {
-			compilerOptions: {
-				baseUrl: '.',
-			},
-		}
-		expect(() =>
-			runSync(getTevmConfigFromTsConfig(config as any, '/path/to/config')),
-		).toThrowErrorMatchingInlineSnapshot('[(FiberFailure) Error: No compilerOptions.plugins in tsconfig]')
+	it.each([
+		{ label: 'missing', compilerOptions: { baseUrl: '.' } },
+		{ label: 'empty', compilerOptions: { plugins: [] } },
+	])('reports a $label plugin list', ({ compilerOptions }) => {
+		const error = runSync(flip(getTevmConfigFromTsConfig({ compilerOptions }, '/path/to/config')))
+		expect(error).toBeInstanceOf(NoPluginInTsConfigFoundError)
+		expect(error.message).toBe('No compilerOptions.plugins in tsconfig')
 	})
-	it('should handle foundry returning an invalid json', async () => {
-		const config = {
-			compilerOptions: {
-				plugins: [
-					{
-						name: 'css-modules-typescript-loader',
-					},
-				],
-			},
-		}
-		expect(() => runSync(getTevmConfigFromTsConfig(config, '/path/to/config'))).toThrowErrorMatchingInlineSnapshot(
-			'[(FiberFailure) Error: An error has occurred]',
-		)
-	})
-	it(`should throw a ${NoPluginInTsConfigFoundError} if there is no plugin matching @tevm/ts-plugin`, async () => {
-		const config = {
-			compilerOptions: {
-				plugins: [
-					{
-						name: 'css-modules-typescript-loader',
-					},
-				],
-			},
-		}
-		expect(() => runSync(getTevmConfigFromTsConfig(config, '/path/to/config'))).toThrowErrorMatchingInlineSnapshot(
-			'[(FiberFailure) Error: An error has occurred]',
+
+	it('rejects a similarly named plugin instead of treating it as @tevm/ts-plugin', () => {
+		const plugins = [{ name: 'css-modules-typescript-loader' }, { name: '@tevm/ts-plugin-extra' }]
+		const config = { compilerOptions: { plugins } }
+		expect(runSync(flip(getTevmConfigFromTsConfig(config, '/path/to/config')))).toBeInstanceOf(
+			NoPluginInTsConfigFoundError,
 		)
 	})
 })

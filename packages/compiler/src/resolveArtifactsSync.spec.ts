@@ -49,11 +49,15 @@ describe('resolveArtifactsSync', () => {
 		vi.clearAllMocks()
 	})
 
-	it('should throw an error if the file is not a solidity file', () => {
-		expect(() =>
-			resolveArtifactsSync('test.txt', basedir, logger, config, false, false, fao, require('solc')),
-		).toThrowErrorMatchingInlineSnapshot('[Error: Not a solidity file]')
-	})
+	it.each(['test.txt', 'test.sol.bak', 'contracts.sol/Test', 'testsol'])(
+		'rejects %s before invoking the compiler',
+		(file) => {
+			expect(() => resolveArtifactsSync(file, basedir, logger, config, false, false, fao, require('solc'))).toThrow(
+				/^Not a solidity file$/,
+			)
+			expect(mockCompileContractSync).not.toHaveBeenCalled()
+		},
+	)
 
 	it('should throw an error if the compilation failed', () => {
 		// throw a compilation error
@@ -132,12 +136,6 @@ describe('resolveArtifactsSync', () => {
 		expect(() =>
 			resolveArtifactsSync(solFile, basedir, logger, config, false, false, fao, require('solc')),
 		).toThrowErrorMatchingInlineSnapshot('[Error: Compilation failed]')
-	})
-
-	it('should throw an error if file doesnt end in .sol', () => {
-		expect(() =>
-			resolveArtifactsSync('test.txt', basedir, logger, config, false, false, fao, require('solc')),
-		).toThrowErrorMatchingInlineSnapshot('[Error: Not a solidity file]')
 	})
 
 	it('should correctly transform complex artifact structures', () => {
