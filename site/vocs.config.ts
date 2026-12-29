@@ -10,6 +10,21 @@ export default defineConfig({
 	logoUrl: { light: '/tevm-logo-light.png', dark: '/tevm-logo-dark.png' },
 	iconUrl: { light: '/tevm-logo-light.png', dark: '/tevm-logo-dark.png' },
 	baseUrl: 'https://bundler.tevm.sh',
+	ogImageUrl: 'https://bundler.tevm.sh/social.png',
+	head: (path, { frontmatter }) => ({
+		meta: {
+			...(path === '/404' ? { robots: 'noindex' } : {}),
+			...(frontmatter?.title && !frontmatter.title.includes('Tevm Bundler')
+				? {
+						ogTitle: `${frontmatter.title} · Tevm Bundler`,
+						twitterTitle: `${frontmatter.title} · Tevm Bundler`,
+					}
+				: {}),
+			ogImageWidth: '1200',
+			ogImageHeight: '630',
+			ogImageAlt: 'Tevm Bundler — Import Solidity into TypeScript',
+		},
+	}),
 	// Prerender pages at build time so Vercel serves static HTML.
 	renderStrategy: 'partial-static',
 	topNav: [
