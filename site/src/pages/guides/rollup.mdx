@@ -6,8 +6,9 @@ description: Import Solidity files in a Rollup build with @tevm/rollup-plugin.
 # Rollup
 
 ```bash
-npm install --save-dev @tevm/rollup-plugin @tevm/ts-plugin
+npm install --save-dev @tevm/rollup-plugin @tevm/ts-plugin rollup @rollup/plugin-node-resolve rollup-plugin-esbuild esbuild
 npm install @tevm/contract
+npm install --save-exact viem@2.46.0
 ```
 
 ## Configuration
@@ -15,6 +16,7 @@ npm install @tevm/contract
 ```ts [rollup.config.ts]
 import { rollupPluginTevm } from '@tevm/rollup-plugin'
 import nodeResolve from '@rollup/plugin-node-resolve'
+import esbuild from 'rollup-plugin-esbuild'
 import { defineConfig } from 'rollup'
 
 export default defineConfig({
@@ -23,7 +25,7 @@ export default defineConfig({
 		dir: 'dist',
 		format: 'esm',
 	},
-	plugins: [rollupPluginTevm({ solc: '0.8.30' }), nodeResolve()],
+	plugins: [rollupPluginTevm({ solc: '0.8.30' }), nodeResolve(), esbuild()],
 })
 ```
 
@@ -74,8 +76,8 @@ graph changes.
 
 ## Notes
 
-- The plugin only claims a `.sol` file when there is no sidecar module beside it
-  (`Counter.sol.ts`, `.js`, `.mjs`, `.cjs` or `.d.ts`). If you generate modules
-  ahead of time, those win.
+- Executable sidecars (`Counter.sol.ts`, `.js`, `.mjs` or `.cjs`) take
+  precedence over Solidity compilation. A declaration-only `Counter.sol.d.ts`
+  supplies types and leaves compilation enabled.
 - Output is ESM. For a CommonJS bundle, let Rollup do the conversion via its
   `output.format` rather than asking the plugin for CJS.

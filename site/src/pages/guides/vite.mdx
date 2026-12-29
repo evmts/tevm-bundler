@@ -5,9 +5,14 @@ description: Import Solidity files in a Vite project with @tevm/vite-plugin.
 
 # Vite
 
+Before installing the client, apply the [npm overrides from Getting started](/getting-started#optional-local-execution)
+for `@ethereumjs/vm` and `@ethereumjs/evm` (both `10.1.2`) and `@tevm/actions`
+(`1.0.0-next.149`). The example uses these versions together.
+
 ```bash
-npm install --save-dev @tevm/vite-plugin @tevm/ts-plugin
-npm install @tevm/contract
+npm install --save-dev @tevm/vite-plugin @tevm/ts-plugin vite @vitejs/plugin-react vitest
+npm install @tevm/contract react react-dom
+npm install --save-exact tevm@1.0.0-next.149 viem@2.46.0
 ```
 
 ## Configuration
@@ -126,7 +131,9 @@ export default defineConfig({
 
 Solidity modules are generated at load time and must not be pre-bundled as
 external dependencies. If you import `.sol` files from a package in
-`node_modules`, exclude that package from dependency optimisation:
+`node_modules`, exclude that package from dependency optimisation. For SSR, also
+list it in `ssr.noExternal`; otherwise Vite can leave the package external and
+Node.js will try to load its `.sol` imports directly:
 
 ```ts [vite.config.ts]
 import { vitePluginTevm } from '@tevm/vite-plugin'
@@ -136,6 +143,9 @@ export default defineConfig({
 	plugins: [vitePluginTevm()],
 	optimizeDeps: {
 		exclude: ['@my-org/contracts'],
+	},
+	ssr: {
+		noExternal: ['@my-org/contracts'],
 	},
 })
 ```

@@ -4,6 +4,7 @@
 	"version": "0.0.0",
 	"type": "module",
 	"scripts": {
+		"test:run": "node --test test/*.test.mjs",
 		"dev": "vocs dev",
 		"build": "vocs build && node --experimental-vm-modules ../bench/frontend.mjs",
 		"build:app": "pnpm run build",

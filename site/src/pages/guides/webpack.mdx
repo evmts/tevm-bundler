@@ -5,9 +5,14 @@ description: Import Solidity files in a webpack build with @tevm/webpack-plugin.
 
 # webpack
 
+Before installing the client, apply the [npm overrides from Getting started](/getting-started#optional-local-execution)
+for `@ethereumjs/vm` and `@ethereumjs/evm` (both `10.1.2`) and `@tevm/actions`
+(`1.0.0-next.149`). The example uses these versions together.
+
 ```bash
-npm install --save-dev @tevm/webpack-plugin @tevm/ts-plugin
+npm install --save-dev @tevm/webpack-plugin @tevm/ts-plugin webpack webpack-cli ts-loader typescript
 npm install @tevm/contract
+npm install --save-exact tevm@1.0.0-next.149 viem@2.46.0
 ```
 
 ## Configuration
@@ -25,7 +30,15 @@ module.exports = {
 		path: `${__dirname}/dist`,
 	},
 	module: {
-		rules: [{ test: /\.tsx?$/, use: 'ts-loader', exclude: /node_modules/ }],
+		rules: [
+			{
+				test: /\.tsx?$/,
+				loader: 'ts-loader',
+				// ts-loader's own type check cannot see .sol modules.
+				options: { transpileOnly: true },
+				exclude: /node_modules/,
+			},
+		],
 	},
 	resolve: {
 		extensions: ['.ts', '.tsx', '.js'],
@@ -41,9 +54,24 @@ import { WebpackPluginTevm } from '@tevm/webpack-plugin'
 
 export default {
 	entry: './src/index.ts',
+	module: {
+		rules: [
+			{
+				test: /\.tsx?$/,
+				loader: 'ts-loader',
+				options: { transpileOnly: true },
+				exclude: /node_modules/,
+			},
+		],
+	},
 	plugins: [new WebpackPluginTevm()],
 }
 ```
+
+`transpileOnly` is needed because `ts-loader` type-checks by default without
+loading `@tevm/ts-plugin`, so it would report `.sol` imports as missing modules.
+Type-check separately; see
+[Editor & TypeScript setup](/guides/editor-setup#command-line-type-checking).
 
 The only option is `solc`, the Solidity compiler version. Remappings, library
 paths and Foundry integration come from
@@ -93,19 +121,24 @@ Next.js runs its own type check over the whole project during `next build`, and
 that type check does not load TypeScript language service plugins. `.sol`
 imports therefore type-check in your editor but fail in `next build`.
 
-Two options:
+Use one of these approaches.
 
-1. Generate real `.ts` modules ahead of time with the `tevm` CLI's codegen, so
-   there is nothing exotic left for Next's type check to see. The plugin defers
-   to sidecar modules automatically, so both setups can coexist.
-2. Turn off the build-time type check and run `tsc --noEmit` in CI instead:
+1. Run `npx tevm-gen . 'src/**/*.sol'` before `next build`. The generator
+   ships with `@tevm/ts-plugin` and writes executable `.sol.ts` modules.
+   Regenerate them after Solidity changes. Narrow the glob if you maintain
+   any of these bindings by hand, since the generator overwrites them.
+2. To keep on-demand compilation, require a separate CI job that runs
+   `npx tevm-gen . 'src/**/*.sol'` followed by `npx tsc --noEmit`. Only
+   disable the Next.js type check if that job must pass before deployment.
+   Keep executable sidecars out of the build checkout. A declaration-only
+   `.sol.d.ts` supplies types and leaves Solidity compilation enabled.
 
 ```js [next.config.js]
 const { WebpackPluginTevm } = require('@tevm/webpack-plugin')
 
 module.exports = {
 	typescript: {
-		// `tsc --noEmit` runs in CI, where the Tevm ts-plugin is loaded.
+		// `tsc` runs in a separate CI job, after codegen has typed the .sol imports.
 		ignoreBuildErrors: true,
 	},
 	webpack: (config) => {
@@ -113,6 +146,14 @@ module.exports = {
 		return config
 	},
 }
+```
+
+The `webpack` function is only used by webpack builds. Next.js 16 and later
+default to Turbopack, so pass the flag explicitly:
+
+```bash
+npx next dev --webpack
+npx next build --webpack
 ```
 
 ## Notes
