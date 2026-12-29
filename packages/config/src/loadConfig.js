@@ -29,7 +29,7 @@ export class LoadConfigError extends Error {
 	 **/
 	constructor(configFilePath, underlyingError) {
 		super(
-			`${underlyingError._tag}: Unable load config from ${configFilePath}
+			`${underlyingError._tag}: Unable to load config from ${configFilePath}
 ${underlyingError.message}`,
 			{ cause: underlyingError.cause },
 		)

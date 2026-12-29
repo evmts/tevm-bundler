@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { access, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { runPromise } from 'effect/Effect'
+import { flip, runPromise, runSync } from 'effect/Effect'
 import { describe, expect, it } from 'vitest'
 import { moduleFactory } from './moduleFactory.js'
 import type { FileAccessObject } from './types.js'
@@ -99,32 +99,24 @@ describe('moduleFactory', () => {
 		).toMatchSnapshot()
 	})
 
-	it.skip('should throw when importing a non-existent file', async () => {
-		const nonexistentFixture = new Fixture('nonexistent')
-		expect(
-			await moduleFactory(
-				nonexistentFixture.entrypoint(),
-				nonexistentFixture.rawCode(),
-				nonexistentFixture.remappings(),
-				nonexistentFixture.libs(),
-				fao,
-				true,
-			),
-		).rejects.toThrow()
-	})
-
-	it.skip('should throw when resolving absolute imports to non-existent files', async () => {
-		const absoluteFixture = new Fixture('absolute')
-		expect(
-			await moduleFactory(
-				absoluteFixture.entrypoint(),
-				absoluteFixture.rawCode(),
-				absoluteFixture.remappings(),
-				absoluteFixture.libs(),
-				fao,
-				true,
-			),
-		).rejects.toThrow()
+	it.each([true, false])('distinguishes missing local and absolute imports (sync %s)', async (sync) => {
+		const dir = await mkdtemp(join(tmpdir(), 'tevm-missing-import-'))
+		try {
+			const entry = join(dir, 'Entry.sol')
+			const absolute = join(dir, 'Missing.sol').replaceAll('\\', '/')
+			for (const [path, tag] of [
+				['./Missing.sol', 'ReadFileError'],
+				[absolute, 'CouldNotResolveImportError'],
+			] as const) {
+				const source = `pragma solidity ^0.8.17;\nimport "${path}";\n`
+				const failure = flip(moduleFactory(entry, source, {}, [], fao, sync))
+				const error = sync ? runSync(failure) : await runPromise(failure)
+				expect(error._tag).toBe(tag)
+				expect(error.message).toContain('Missing.sol')
+			}
+		} finally {
+			await rm(dir, { recursive: true, force: true })
+		}
 	})
 
 	it.each([true, false])('should resolve and read an absolute import from disk (sync %s)', async (sync) => {

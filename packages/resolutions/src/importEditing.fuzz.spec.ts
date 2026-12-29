@@ -7,6 +7,7 @@ import { updatePragma } from './utils/updatePragma.js'
 
 const seed = Number(process.env['FUZZ_SEED'] ?? 0x5011d) >>> 0
 const runs = Number(process.env['FUZZ_RUNS'] ?? 160)
+if (!Number.isSafeInteger(runs) || runs < 1) throw new Error('FUZZ_RUNS must be a positive integer')
 
 function generator() {
 	let state = seed

@@ -31,7 +31,7 @@ export class FailedToReadConfigError extends Error {
 	 * @param {unknown} [options.cause]
 	 */
 	constructor(configFilePath, options) {
-		super(`Failed to find ${configFilePath}/tsconfig.json`, options)
+		super(`Failed to read ${configFilePath}`, options)
 	}
 }
 
@@ -90,9 +90,15 @@ export const loadTsConfig = (configFilePath) => {
 
 	return /** @type {import("effect/Effect").Effect<TsConfig, LoadTsConfigError, never>} */ (
 		tryEffect({
-			try: () => (existsSync(jsConfigPath) ? readFileSync(jsConfigPath, 'utf8') : readFileSync(tsConfigPath, 'utf8')),
-			catch: (cause) => new FailedToReadConfigError(configFilePath, { cause }),
+			try: () => (existsSync(jsConfigPath) ? jsConfigPath : tsConfigPath),
+			catch: (cause) => new FailedToReadConfigError(jsConfigPath, { cause }),
 		}).pipe(
+			flatMap((file) =>
+				tryEffect({
+					try: () => readFileSync(file, 'utf8'),
+					catch: (cause) => new FailedToReadConfigError(file, { cause }),
+				}),
+			),
 			// parse the json
 			flatMap(parseJson),
 			flatMap((unvalidatedConfig) => {

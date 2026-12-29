@@ -23,7 +23,8 @@ import { updateImportPaths } from './utils/updateImportPath.js'
 // ---------------------------------------------------------------------------
 
 const SEED = Number(process.env['FUZZ_SEED'] ?? 0x7e5d2026) >>> 0
-const RUNS = Math.max(1, Number(process.env['FUZZ_RUNS'] ?? 300))
+const RUNS = Number(process.env['FUZZ_RUNS'] ?? 300)
+if (!Number.isSafeInteger(RUNS) || RUNS < 1) throw new Error('FUZZ_RUNS must be a positive integer')
 
 type Rng = {
 	next: () => number

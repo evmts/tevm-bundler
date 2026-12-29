@@ -7,7 +7,8 @@ import { getTevmConfigFromTsConfig } from './tsconfig/index.js'
 import type { CompilerConfig } from './types.js'
 
 const seed = Number(process.env['FUZZ_SEED'] ?? 0x7e5d115) >>> 0
-const runs = Math.max(1, Number(process.env['FUZZ_RUNS'] ?? 150))
+const runs = Number(process.env['FUZZ_RUNS'] ?? 150)
+if (!Number.isSafeInteger(runs) || runs < 1) throw new Error('FUZZ_RUNS must be a positive integer')
 const merge = (layers: CompilerConfig[]) => runSync(mergeConfigs(layers))
 const normalize = (layer: CompilerConfig) => runSync(withDefaults(layer))
 

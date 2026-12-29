@@ -107,7 +107,9 @@ describe(loadConfig.name, () => {
 	})
 
 	it('should throw an error if tsconfig.json does not exist', () => {
-		expect(() => runSync(loadConfig('nonexistentpath'))).toThrowErrorMatchingSnapshot()
+		const error = runSync(flip(loadConfig('nonexistentpath')))
+		expect(error._tag).toBe('FailedToReadConfigError')
+		expect(error.message.replaceAll('\\', '/')).toMatchSnapshot()
 	})
 
 	it('should throw an InvalidConfigError when the tsconfig.json is not valid', () => {
@@ -145,12 +147,14 @@ describe('loadConfig with remappings.txt', () => {
 		for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true })
 	})
 
-	it.each(['tevm.config.json', 'tevm.json', 'tsconfig.json'])(
+	it.each(['tevm.config.json', 'tevm.json', 'tsconfig.json', 'jsconfig.json'])(
 		'does not replace an unreadable %s with mappings',
 		(file) => {
 			const project = createProject({ 'remappings.txt': '@utils/=vendor/utils/\n' })
 			mkdirSync(join(project, file))
-			expect(runSync(flip(loadConfig(project)))._tag).toBe('FailedToReadConfigError')
+			const error = runSync(flip(loadConfig(project)))
+			expect(error._tag).toBe('FailedToReadConfigError')
+			expect(error.message).toContain(join(project, file))
 		},
 	)
 

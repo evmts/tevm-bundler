@@ -21,7 +21,7 @@ export type CompilerConfig = {
 	foundryProject?: boolean | string | undefined
 	/**
 	 * Sets directories to search for solidity imports in
-	 * Read autoamtically for forge projects if forge: true
+	 * Read automatically from Forge when foundryProject is true
 	 */
 	libs?: readonly string[] | undefined
 	/**
@@ -60,7 +60,7 @@ export type ResolvedCompilerConfig = {
 	foundryProject: boolean | string
 	/**
 	 * Sets directories to search for solidity imports in
-	 * Read autoamtically for forge projects if forge: true
+	 * Read automatically from Forge when foundryProject is true
 	 */
 	libs: readonly string[]
 	/**

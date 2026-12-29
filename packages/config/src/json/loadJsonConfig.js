@@ -19,7 +19,7 @@ export class FailedToReadConfigError extends Error {
 	 * @param {unknown} [options.cause]
 	 */
 	constructor(configFilePath, options) {
-		super(`Failed to find tevm.config.json ${configFilePath}`, options)
+		super(`Failed to read ${configFilePath}`, options)
 	}
 }
 
@@ -54,7 +54,7 @@ export class InvalidJsonConfigError extends TypeError {
 /**
  * Synchronously loads a Tevm config from the given path
  * @param {string} configFilePath
- * @returns {import("effect/Effect").Effect<import('../types.js').CompilerConfig, LoadJsonConfigError, never>} the contents of the tsconfig.json file
+ * @returns {import("effect/Effect").Effect<import('../types.js').CompilerConfig, LoadJsonConfigError, never>} the validated Tevm JSON configuration
  * @internal
  */
 export const loadJsonConfig = (configFilePath) => {
@@ -66,7 +66,7 @@ export const loadJsonConfig = (configFilePath) => {
 	const readConfig = (configPath) =>
 		tryEffect({
 			try: () => readFileSync(configPath, 'utf8'),
-			catch: (cause) => new FailedToReadConfigError(configFilePath, { cause }),
+			catch: (cause) => new FailedToReadConfigError(configPath, { cause }),
 		})
 	return readConfig(tevmConfigPath0).pipe(
 		catchTag('FailedToReadConfigError', (error) =>
@@ -77,6 +77,6 @@ export const loadJsonConfig = (configFilePath) => {
 		flatMap((cfg) => validateUserConfig(() => /** @type {import('../types.js').CompilerConfig}*/ (cfg))),
 		// it can't throw. Could clean this up via making validateUserConfig take a config instead of a factory
 		catchTag('ConfigFnThrowError', (e) => die(e)),
-		tap((tsConfig) => logDebug(`loading tsconfig from ${configFilePath}: ${JSON.stringify(tsConfig)}`)),
+		tap((tsConfig) => logDebug(`loading Tevm JSON from ${configFilePath}: ${JSON.stringify(tsConfig)}`)),
 	)
 }
