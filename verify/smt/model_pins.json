@@ -14,10 +14,11 @@
 	"packages/resolutions/src/utils/resolveImportPath.js::resolveFormatted": "9f6d1b81490e4f77",
 	"packages/resolutions/src/utils/resolveImportPath.js::resolveImportPath": "61a88f82a29f0d95",
 	"packages/resolutions/src/utils/scanSolidityImports.js::isIdentifierChar": "08afc39e88d51f0e",
-	"packages/resolutions/src/utils/scanSolidityImports.js::parseImportStatement": "768f89d500d69a1d",
+	"packages/resolutions/src/utils/scanSolidityImports.js::parseImportStatement": "02f6f74fc9b1f95b",
 	"packages/resolutions/src/utils/scanSolidityImports.js::scanSolidityImports": "18353a5bb21942bb",
+	"packages/resolutions/src/utils/scanSolidityImports.js::scanString": "3087aac438a113d5",
 	"packages/resolutions/src/utils/scanSolidityImports.js::skipComment": "b5e87c511f5cb807",
-	"packages/resolutions/src/utils/scanSolidityImports.js::skipString": "445d6ee7518c8d0c",
+	"packages/resolutions/src/utils/scanSolidityImports.js::skipString": "f04ffc820455aee3",
 	"packages/unplugin/src/tevmUnplugin.js::loadInclude": "f4377913ab6917b4",
 	"packages/unplugin/src/tevmUnplugin.js::runtimeSidecarExtensions": "b1628337bb1c56f9"
 }

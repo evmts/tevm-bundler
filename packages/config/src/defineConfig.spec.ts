@@ -22,6 +22,30 @@ describe(defineConfig.name, () => {
 		expect(runSync(resolvedConfig)).toEqual(defaultConfig)
 	})
 
+	it('should run the factory lazily and exactly once per Effect run', () => {
+		mockExecFileSync.mockImplementation((command) => Buffer.from(JSON.stringify({ libs: [`${command}-lib`] })))
+		let runs = 0
+		const configFactory = vi.fn((): CompilerConfig => {
+			runs++
+			return { foundryProject: `forge-${runs}`, cacheDir: `.cache-${runs}` }
+		})
+		const resolvedConfig = defineConfig(configFactory).configFn('./')
+		expect(configFactory).not.toHaveBeenCalled()
+		expect(mockExecFileSync).not.toHaveBeenCalled()
+
+		for (const run of [1, 2]) {
+			expect(runSync(resolvedConfig)).toEqual({
+				...defaultConfig,
+				foundryProject: `forge-${run}`,
+				libs: [`forge-${run}-lib`],
+				cacheDir: `.cache-${run}`,
+			})
+			expect(configFactory).toHaveBeenCalledTimes(run)
+			expect(mockExecFileSync).toHaveBeenCalledTimes(run)
+			expect(mockExecFileSync).toHaveBeenLastCalledWith(`forge-${run}`, ['config', '--json'], { cwd: './' })
+		}
+	})
+
 	it('should run forge config --json command when foundryProject is provided', () => {
 		const forgeCommandOutput = JSON.stringify({
 			solc_version: '0.8.4',
@@ -157,6 +181,14 @@ describe(defineConfig.name, () => {
 			"FoundryConfigError: Unable to resolve Tevm CompilerConfig at ./
 			Unable to resolve foundry config using forge config --json"
 		`)
+	})
+
+	it('should throw FoundryConfigError when forge prints JSON that is not an object', () => {
+		mockExecFileSync.mockReturnValueOnce(Buffer.from('null'))
+		const config = defineConfig(() => ({ foundryProject: true }))
+		const e = runSync(flip(config.configFn('./')))
+		expect(e).toBeInstanceOf(DefineConfigError)
+		expect(e._tag).toBe('FoundryConfigError')
 	})
 
 	it('should throw InvalidRemappingsError when forge remappings format is incorrect', () => {

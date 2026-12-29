@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { flip, runSync } from 'effect/Effect'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { loadConfig } from './index.js'
+import { defaultConfig, loadConfig } from './index.js'
 import { LoadConfigError } from './loadConfig.js'
 
 vi.mock('node:child_process', () => ({
@@ -40,7 +40,18 @@ describe(loadConfig.name, () => {
 	})
 
 	it('should work with jsconfig', () => {
-		expect(() => runSync(loadConfig(join(__dirname, 'fixtures/jsconfig')))).toMatchInlineSnapshot('[Function]')
+		const project = mkdtempSync(join(tmpdir(), 'tevm-config-jsconfig-'))
+		try {
+			writeFileSync(
+				join(project, 'jsconfig.json'),
+				JSON.stringify({
+					compilerOptions: { plugins: [{ name: '@tevm/ts-plugin', cacheDir: '.jsconfig-cache' }] },
+				}),
+			)
+			expect(runSync(loadConfig(project))).toEqual({ ...defaultConfig, cacheDir: '.jsconfig-cache' })
+		} finally {
+			rmSync(project, { recursive: true, force: true })
+		}
 	})
 
 	it('should work with jsonc (json with comments)', () => {

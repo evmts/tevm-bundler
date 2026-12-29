@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
-import { access, readFile } from 'node:fs/promises'
+import { access, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { runPromise } from 'effect/Effect'
 import { describe, expect, it } from 'vitest'
@@ -126,58 +127,32 @@ describe('moduleFactory', () => {
 		).rejects.toThrow()
 	})
 
-	it.skip('should handle absolute imports with custom fs function', async () => {
-		const absoluteFixture = new Fixture('absolute')
-		const customFao: FileAccessObject = {
-			...fao,
-			readFileSync: (path: string, encoding: BufferEncoding) => {
-				if (path === '/Users/williamcory/absolute/path/to/some/contract.sol') {
-					return '// SPDX-License-Identifier: MIT\npragma solidity ^0.8.17;\n\ncontract AbsoluteContract {}'
-				}
-				return readFileSync(path, encoding)
-			},
-			readFile: async (path: string, encoding: BufferEncoding) => {
-				if (path === '/Users/williamcory/absolute/path/to/some/contract.sol') {
-					return '// SPDX-License-Identifier: MIT\npragma solidity ^0.8.17;\n\ncontract AbsoluteContract {}'
-				}
-				return readFile(path, encoding)
-			},
-			existsSync: (path: string) => {
-				if (path === '/Users/williamcory/absolute/path/to/some/contract.sol') {
-					return true
-				}
-				return existsSync(path)
-			},
-			exists: async (path: string) => {
-				if (path === '/Users/williamcory/absolute/path/to/some/contract.sol') {
-					return true
-				}
-				try {
-					await access(path)
-					return true
-				} catch (_e) {
-					return false
-				}
-			},
+	it.each([true, false])('should resolve and read an absolute import from disk (sync %s)', async (sync) => {
+		// Use the real path so the expected ID holds where the temporary directory is a symlink, as on macOS.
+		const dir = await realpath(await mkdtemp(join(tmpdir(), 'tevm-resolutions-')))
+		try {
+			const entry = join(dir, 'Contract.sol')
+			const dependency = join(dir, 'Dependency.sol').replaceAll('\\', '/')
+			const dependencyCode = 'pragma solidity ^0.8.17;\n\ncontract Dependency {}\n'
+			const entryCode = `pragma solidity ^0.8.17;\n\nimport "${dependency}";\n\ncontract Main {}\n`
+			await writeFile(dependency, dependencyCode)
+
+			const modules = await runPromise(moduleFactory(entry, entryCode, {}, [], fao, sync))
+
+			expect([...modules.keys()]).toEqual([entry, dependency])
+			expect(modules.get(entry)?.importedIds).toEqual([dependency])
+			expect(modules.get(dependency)).toEqual({
+				id: dependency,
+				rawCode: dependencyCode,
+				code: dependencyCode,
+				importedIds: [],
+			})
+		} finally {
+			await rm(dir, { recursive: true, force: true })
 		}
-
-		const modules = await runPromise(
-			moduleFactory(
-				absoluteFixture.entrypoint(),
-				absoluteFixture.rawCode(),
-				absoluteFixture.remappings(),
-				absoluteFixture.libs(),
-				customFao,
-				false,
-			),
-		)
-
-		// Should successfully resolve both imports
-		expect(modules.size).toBeGreaterThan(1)
-		expect(modules.has('/Users/williamcory/absolute/path/to/some/contract.sol')).toBeTruthy()
 	})
 
-	it.skip('should handle basic fixture correctly', async () => {
+	it('should keep the original pragma when rewriting imports in the basic fixture', async () => {
 		const basicFixture = new Fixture('basic')
 
 		const modules = await runPromise(
@@ -192,7 +167,8 @@ describe('moduleFactory', () => {
 		)
 
 		const mainModule = modules.get(basicFixture.entrypoint())
-		expect(mainModule?.code).toContain('pragma solidity >=0.8.0;')
+		expect(mainModule?.code).not.toBe(mainModule?.rawCode)
+		expect(mainModule?.code).toContain('pragma solidity >0.8.16;')
 	})
 })
 

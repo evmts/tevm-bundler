@@ -29,13 +29,14 @@ const skipComment = (code, index) => {
 }
 
 /**
- * Returns the offset just past the closing quote of a string literal opening at `index`.
+ * Scans the string literal opening at `index`.
  * Backslash escapes are honoured. An unterminated literal ends at the newline or end of input.
+ * `closed` is reported because an unterminated literal can also end in an escaped quote.
  * @param {string} code
  * @param {number} index
- * @returns {number}
+ * @returns {{ end: number, closed: boolean }} `end` is just past the closing quote when `closed` is true
  */
-const skipString = (code, index) => {
+const scanString = (code, index) => {
 	const quote = code[index]
 	let i = index + 1
 	while (i < code.length) {
@@ -44,12 +45,20 @@ const skipString = (code, index) => {
 			i += code[i + 1] === '\r' && code[i + 2] === '\n' ? 3 : 2
 			continue
 		}
-		if (char === quote) return i + 1
-		if (char === '\n' || char === '\r') return i
+		if (char === quote) return { end: i + 1, closed: true }
+		if (char === '\n' || char === '\r') return { end: i, closed: false }
 		i++
 	}
-	return code.length
+	return { end: code.length, closed: false }
 }
+
+/**
+ * Returns the offset just past the string literal opening at `index`, as found by `scanString`.
+ * @param {string} code
+ * @param {number} index
+ * @returns {number}
+ */
+const skipString = (code, index) => scanString(code, index).end
 
 /** @param {string} raw */
 const decodePath = (raw) => {
@@ -95,8 +104,8 @@ const parseImportStatement = (code, index) => {
 		const char = code[i]
 		if (char === ';') return { found: undefined, next: i + 1 }
 		if (char === '"' || char === "'") {
-			const end = skipString(code, i)
-			const pathEnd = end - 1 > i && code[end - 1] === char ? end - 1 : end
+			const { end, closed } = scanString(code, i)
+			const pathEnd = closed ? end - 1 : end
 			return { found: { path: decodePath(code.slice(i + 1, pathEnd)), start: i + 1, end: pathEnd }, next: end }
 		}
 		i++

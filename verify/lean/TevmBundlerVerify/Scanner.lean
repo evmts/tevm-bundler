@@ -40,8 +40,9 @@ def skipComment (code : Array Char) (i : Nat) : Nat :=
     else i
   else i
 
-def stringLoop (code : Array Char) (quote : Char) : Nat → Nat → Nat
-  | 0, _ => code.size
+/-- Report closure separately so an escaped final quote stays in an unfinished path. -/
+def stringLoop (code : Array Char) (quote : Char) : Nat → Nat → Nat × Bool
+  | 0, _ => (code.size, false)
   | fuel + 1, i =>
     if i < code.size then
       match code[i]? with
@@ -49,17 +50,20 @@ def stringLoop (code : Array Char) (quote : Char) : Nat → Nat → Nat
         if c == '\\' then
           stringLoop code quote fuel
             (if code[i + 1]? == some '\r' && code[i + 2]? == some '\n' then i + 3 else i + 2)
-        else if c == quote then i + 1
-        else if c == '\n' || c == '\r' then i
+        else if c == quote then (i + 1, true)
+        else if c == '\n' || c == '\r' then (i, false)
         else stringLoop code quote fuel (i + 1)
-      | none => code.size
-    else code.size
+      | none => (code.size, false)
+    else (code.size, false)
 
-/-- `skipString`: the offset just past the string literal opening at `index`. -/
-def skipString (code : Array Char) (index : Nat) : Nat :=
+def scanString (code : Array Char) (index : Nat) : Nat × Bool :=
   match code[index]? with
   | some quote => stringLoop code quote (code.size + 1) (index + 1)
-  | none => code.size
+  | none => (code.size, false)
+
+/-- `skipString` returns just the resume offset for callers outside import statements. -/
+def skipString (code : Array Char) (index : Nat) : Nat :=
+  (scanString code index).1
 
 /-- `parseImportStatement`: the path offsets of the statement, and where scanning resumes. -/
 def parseLoop (code : Array Char) : Nat → Nat → Option (Nat × Nat) × Nat
@@ -73,8 +77,8 @@ def parseLoop (code : Array Char) : Nat → Nat → Option (Nat × Nat) × Nat
         | some c =>
           if c == ';' then (none, i + 1)
           else if c == '"' || c == '\'' then
-            let e := skipString code i
-            let pathEnd := if e - 1 > i && code[e - 1]? == some c then e - 1 else e
+            let (e, closed) := scanString code i
+            let pathEnd := if closed then e - 1 else e
             (some (i + 1, pathEnd), e)
           else parseLoop code fuel (i + 1)
         | none => (none, i)
@@ -161,5 +165,10 @@ theorem skipComment_ge (code : Array Char) (i : Nat) : i ≤ skipComment code i 
 #guard scan "/* import './A.sol'; */ string s = \"import './B.sol';\";".toList == []
 #guard scan "import {A} from \"./A.sol\"; import * as B from './B.sol';".toList == [(17, 24), (47, 54)]
 #guard scan "reimport \"./A.sol\";".toList == []
+
+-- A trailing escaped quote belongs to the path. A subsequent real closer does not.
+#guard scan "import \"a\\\"".toList == [(8, 11)]
+#guard scan "import \"a\\\"\";".toList == [(8, 11)]
+#guard scan "import 'a\\'\nimport 'b';".toList == [(8, 11), (20, 21)]
 
 end TevmBundler.Scanner

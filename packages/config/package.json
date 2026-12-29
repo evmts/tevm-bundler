@@ -50,7 +50,7 @@
 		"build": "pnpm run build:dist && pnpm run build:types",
 		"build:dist": "tsup",
 		"build:types": "tsup --dts-only && tsc --emitDeclarationOnly --declaration",
-		"clean": "rm -rf node_modules && rm -rf artifacts && rm -rf dist && rm -rf cache",
+		"clean": "rm -rf node_modules && rm -rf artifacts && rm -rf dist && rm -rf types && rm -rf cache && rm -f tsconfig.tsbuildinfo",
 		"dev": "bun --watch scripts/dev.ts",
 		"dev:run": "bun scripts/dev.ts",
 		"fixture": "bun run scripts/fixture.ts",

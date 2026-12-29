@@ -18,11 +18,16 @@ import { updatePragma } from './utils/updatePragma.js'
  * The graph uses the supplied entry path as its key, including for imports
  * back to the entry. Rewriting imports changes source offsets, so use rawCode
  * for the original text and code for compilation.
+ *
+ * The file access object reads dependency sources but does not locate them.
+ * Relative and remapped imports become absolute paths without a disk lookup.
+ * Package, library and absolute imports use Node resolution on the real file
+ * system, so those files must exist on disk even with a custom reader.
  * @param {string} absolutePath
  * @param {string} rawCode
  * @param {Record<string, string>} remappings
  * @param {ReadonlyArray<string>} libs
- * @param {import("./types.js").FileAccessObject} fao
+ * @param {import("./types.js").FileAccessObject} fao Reads dependency sources after their paths are resolved
  * @param {boolean} sync Whether to run this synchronously or not
  * @returns {import("effect/Effect").Effect<Map<string, import("./types.js").ModuleInfo>, ModuleFactoryError, never>}
  * @example

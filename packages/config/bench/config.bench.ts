@@ -4,21 +4,33 @@ import { join } from 'node:path'
 import { runPromise } from 'effect/Effect'
 import { afterAll, beforeAll, bench, describe } from 'vitest'
 import { defineConfig, loadConfig } from '../src/index.js'
+import type { ResolvedCompilerConfig } from '../src/types.js'
 
 const benchOpts = { time: 200, warmupTime: 50, warmupIterations: 5, throws: true }
+
+// Every value differs from the defaults, so a loader that drops the config fails the benchmark.
+const projectConfig = {
+	libs: ['lib'],
+	remappings: { '@openzeppelin/': 'lib/openzeppelin/' },
+	cacheDir: '.bench-cache',
+}
+
+const assertLoaded = (cfg: ResolvedCompilerConfig) => {
+	if (
+		cfg.cacheDir !== projectConfig.cacheDir ||
+		cfg.libs.length !== 1 ||
+		cfg.libs[0] !== projectConfig.libs[0] ||
+		cfg.remappings['@openzeppelin/'] !== projectConfig.remappings['@openzeppelin/']
+	) {
+		throw new Error(`unexpected config: ${JSON.stringify(cfg)}`)
+	}
+}
 
 let tempDir: string
 
 beforeAll(() => {
 	tempDir = mkdtempSync(join(tmpdir(), 'tevm-config-bench-'))
-	writeFileSync(
-		join(tempDir, 'tevm.config.json'),
-		JSON.stringify({
-			libs: ['lib'],
-			remappings: { '@openzeppelin/': 'lib/openzeppelin/' },
-			cacheDir: '.tevm',
-		}),
-	)
+	writeFileSync(join(tempDir, 'tevm.config.json'), JSON.stringify(projectConfig))
 })
 
 afterAll(() => {
@@ -29,13 +41,7 @@ describe('@tevm/config', () => {
 	bench(
 		'defineConfig().configFn()',
 		async () => {
-			const cfg = await runPromise(
-				defineConfig(() => ({
-					libs: ['lib'],
-					remappings: { '@oz/': 'lib/oz/' },
-				})).configFn(tempDir),
-			)
-			if (!cfg.cacheDir) throw new Error('unexpected')
+			assertLoaded(await runPromise(defineConfig(() => projectConfig).configFn(tempDir)))
 		},
 		benchOpts,
 	)
@@ -43,8 +49,7 @@ describe('@tevm/config', () => {
 	bench(
 		'loadConfig (from tevm.config.json)',
 		async () => {
-			const cfg = await runPromise(loadConfig(tempDir))
-			if (!cfg.cacheDir) throw new Error('unexpected')
+			assertLoaded(await runPromise(loadConfig(tempDir)))
 		},
 		benchOpts,
 	)

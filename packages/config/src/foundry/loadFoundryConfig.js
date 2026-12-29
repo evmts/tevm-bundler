@@ -100,6 +100,14 @@ export const loadFoundryConfig = (foundryProject, configFilePath) => {
 		return fail(new FoundryConfigError(forgeCommand, { cause }))
 	}
 
+	if (typeof forgeConfig !== 'object' || forgeConfig === null || Array.isArray(forgeConfig)) {
+		return fail(
+			new FoundryConfigError(forgeCommand, {
+				cause: new TypeError(`Expected ${forgeCommand} config --json to print a JSON object`),
+			}),
+		)
+	}
+
 	const remappings = forgeConfig.remappings ?? []
 	if (!Array.isArray(remappings)) {
 		return fail(new InvalidRemappingsError(String(remappings)))

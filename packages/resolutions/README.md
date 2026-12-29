@@ -35,6 +35,12 @@ once. Imports back to the entry point use the original key supplied to
 Use `./` or `../` for relative imports. Names such as `.deps/Token.sol` resolve
 through the configured libraries.
 
+The file access object (`files` above) reads dependency sources but does not
+locate them. Relative and remapped imports become absolute paths without a disk
+lookup, so a custom reader can serve them from memory. Package, library and
+absolute imports use Node resolution on the real file system, so those files
+must exist on disk even when a custom reader supplies their contents.
+
 For just the direct imports, import `resolveImports` from `@tevm/resolutions`
 and run `await runPromise(resolveImports(entry, source, {}, [], false))`.
 The result lists each original specifier and its absolute target in declaration

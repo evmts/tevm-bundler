@@ -1,4 +1,4 @@
-import { all, catchTags, fail, flatMap, logDebug, tap } from 'effect/Effect'
+import { catchTags, fail, flatMap, logDebug, map, tap } from 'effect/Effect'
 import { mergeConfigs, validateUserConfig, withDefaults } from './config/index.js'
 import { loadFoundryConfig } from './foundry/index.js'
 
@@ -47,8 +47,10 @@ ${underlyingError.message}`,
  */
 export const defineConfig = (configFactory) => ({
 	configFn: (configFilePath) => {
-		const config = validateUserConfig(configFactory)
-		const foundryConfig = flatMap(config, ({ foundryProject }) => loadFoundryConfig(foundryProject, configFilePath))
+		// Run the factory once per Effect run so Foundry loading and the merge share one validated snapshot.
+		const configs = flatMap(validateUserConfig(configFactory), (userConfig) =>
+			map(loadFoundryConfig(userConfig.foundryProject, configFilePath), (foundryConfig) => [userConfig, foundryConfig]),
+		)
 		/**
 		 * @param {import("./types.js").DefineConfigErrorType} error
 		 * @returns {import("effect/Effect").Effect<never, DefineConfigError, never>}
@@ -56,7 +58,7 @@ export const defineConfig = (configFactory) => ({
 		const handleError = (error) => {
 			return fail(new DefineConfigError(configFilePath, error))
 		}
-		return all([config, foundryConfig]).pipe(
+		return configs.pipe(
 			tap(([userConfig, foundryConfig]) =>
 				logDebug(
 					`defineConfig: Config read CompilerConfigs ${JSON.stringify({

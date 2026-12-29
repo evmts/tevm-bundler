@@ -42,15 +42,15 @@ Use `pnpm run lint:check` and `pnpm run format:check` for read-only checks. The 
 
 #### Effect
 
-Effect is used to provide strongly typed error handling and robust functional code. Before getting started it is recomended to spend 5 minutes reviewing what an effect is.
+Configuration validates inputs and reports typed errors through Effect.
 
-All functions return a type `Effect<never, ErrorType, ValueType>`. You can think of this as a promise but with strongly typed errors.
+In `Effect<ValueType, ErrorType, never>`, the first parameter describes a successful result and the second lists possible failures. The third specifies required services. A value of `never` means the caller supplies no services.
 
 - See [Why Effect](https://effect.website/docs/why-effect) docs for advantages of effect
 - Learn [the basics of the effect type](https://effect.website/docs/essentials/effect-type)
 - Learn [how to run an effect](https://effect.website/docs/essentials/effect-type)
 
-Once you understand the basics you should be sufficient to trying to modify or read the code. Extensive jsdoc comments are provided.
+See the JSDoc on each exported function for its return type and a usage example.
 
 #### Logging
 
@@ -60,11 +60,11 @@ All functions use extensive logging with debug mode. As a best practice it's bes
 
 #### Error handling
 
-All functions export an error type for myFunctionName of of type MyFunctionNameError. This may be a union of many errors.
+For a fallible function such as `loadConfig`, use a named error type for the possible failures.
 
-If a function never returns (is type `never`) there is no interface.
+Use `never` as the error type for effects with no typed failures.
 
-All functions return a type `Effect<never, MyFunctionNameError | never, ReturnType>` giving them strongly typed errors. Effect makes these typesafe so the types will not compile if the error types aren't correct.
+For example, `loadConfig` returns `Effect<ResolvedCompilerConfig, LoadConfigError, never>`.
 
 #### Return Types
 
@@ -82,17 +82,17 @@ For examples of how to use jsdoc it is recomended to look at other examples.  Ai
 const foo = 'foo' as 'foo' | 'bar'
 ```
 
-With jsdoc you wrap the symbol in `()` and then add `@type {}` syntax
+With jsdoc you wrap the value in `()` and put a `@type {}` comment before it
 
 ```javascript
-const foo = (/** @type {'foo'|'bar'}*/)
+const foo = /** @type {'foo' | 'bar'} */ ('foo')
 ```
 
 - **Typing a function**
 
 ```typescript
-export const isTrue = (foo: unknown) => boolean {
-    ...
+export const isTrue = (foo: unknown): boolean => {
+  return foo === true
 }
 ```
 
@@ -101,10 +101,10 @@ With jsdoc use `@param` and `@returns` with an optional description
 ```javascript
 /**
  * @param {unknown} foo - the foo we are testing
- * @returns {boolean} - whether isTrue is true
+ * @returns {boolean} - whether foo is true
  */
-export const isTrue = foo => {
-  ...
+export const isTrue = (foo) => {
+  return foo === true
 }
 ```
 
@@ -132,7 +132,7 @@ To import a type use the same import syntax used here. Generally types are impor
 
 ```javascript
 /**
- * {import("npmlib").SomeType} SomeType
+ * @typedef {import("npmlib").SomeType} SomeType
  */
 ```
 
@@ -146,4 +146,4 @@ Run `pnpm run generate:docs` from this package to regenerate [the API reference]
 
 With Bun installed, `bun run all` applies lint and formatting fixes, builds the package and types, runs fixtures and tests, and regenerates documentation. Review the resulting diff before committing.
 
-If build artifacts are stale, `pnpm run clean` removes the package's local dependencies, artifacts, distribution and cache. Run `pnpm install` from the repository root before rebuilding.
+If build artifacts are stale, `pnpm run clean` removes the package's local dependencies, artifacts, distribution, type declarations, TypeScript build info and cache. Run `pnpm install` from the repository root before rebuilding.

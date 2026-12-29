@@ -73,6 +73,25 @@ describe('scanSolidityImports', () => {
 	})
 })
 
+describe.each(['"', "'"])('scanSolidityImports escapes at the end of a %s literal', (quote) => {
+	it.each(['', '\n', '\r\n', '\r'])('keeps an escaped quote in an unterminated path (line ending %j)', (eol) => {
+		const raw = `a\\${quote}`
+		const code = `import ${quote}${raw}${eol}`
+		expect(scanSolidityImports(code)).toEqual([{ path: `a${quote}`, start: 8, end: 8 + raw.length }])
+	})
+
+	it.each(['\n', '\r\n', '\r'])('finds the next import after an unterminated path (line ending %j)', (eol) => {
+		const code = `import ${quote}a\\${quote}${eol}import ${quote}./B.sol${quote};`
+		expect(paths(code)).toEqual([`a${quote}`, './B.sol'])
+	})
+
+	it('closes at a quote that follows an escaped backslash', () => {
+		const raw = 'a\\\\'
+		const code = `import ${quote}${raw}${quote}`
+		expect(scanSolidityImports(code)).toEqual([{ path: 'a\\', start: 8, end: 8 + raw.length }])
+	})
+})
+
 describe('scanSolidityImports without semicolons', () => {
 	it('does not merge consecutive imports that lack a semicolon', () => {
 		expect(paths('import { A } from "./A.sol"\nimport { B } from "./B.sol"\n')).toEqual(['./A.sol', './B.sol'])

@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
-import { runSync } from 'effect/Effect'
+import { flip, runSync } from 'effect/Effect'
 import { beforeEach, describe, expect, it, type MockedFunction, vi } from 'vitest'
 import {
 	FoundryConfigError,
@@ -107,6 +107,14 @@ describe('loadFoundryConfig shared remapping parsing', () => {
 			['prototype', '/project/lib/t/'],
 		])
 		expect(Object.getPrototypeOf(res.remappings)).toBe(Object.prototype)
+	})
+
+	it.each(['null', '[]', '"forge"', '42', 'true'])('fails with FoundryConfigError when forge prints %s', (stdout) => {
+		mockExecFileSync.mockReturnValueOnce(Buffer.from(stdout))
+		const error = runSync(flip(loadFoundryConfig(true, '/project')))
+		expect(error).toBeInstanceOf(FoundryConfigError)
+		expect(error._tag).toBe('FoundryConfigError')
+		expect(error.cause).toBeInstanceOf(TypeError)
 	})
 
 	it('rejects a non-array remappings value', () => {

@@ -76,6 +76,7 @@ LEAN_MODELS: Dict[str, List[str]] = {
     f"{IS_SOLIDITY}::isSolidity": ["verify/lean/TevmBundlerVerify/VirtualModule.lean"],
     f"{SCANNER}::isIdentifierChar": ["verify/lean/TevmBundlerVerify/Scanner.lean"],
     f"{SCANNER}::skipComment": ["verify/lean/TevmBundlerVerify/Scanner.lean"],
+    f"{SCANNER}::scanString": ["verify/lean/TevmBundlerVerify/Scanner.lean"],
     f"{SCANNER}::skipString": ["verify/lean/TevmBundlerVerify/Scanner.lean"],
     f"{SCANNER}::parseImportStatement": ["verify/lean/TevmBundlerVerify/Scanner.lean"],
     f"{SCANNER}::scanSolidityImports": ["verify/lean/TevmBundlerVerify/Scanner.lean"],
