@@ -33,7 +33,19 @@ vi.mock('node:fs', () => ({
 // ---------------------------------------------------------------------------
 
 const SEED = Number(process.env['FUZZ_SEED'] ?? 0x7e5d2026) >>> 0
-const RUNS = Math.max(1, Number(process.env['FUZZ_RUNS'] ?? 400))
+const RUNS = Number(process.env['FUZZ_RUNS'] ?? 400)
+if (!Number.isSafeInteger(RUNS) || RUNS < 1) throw new Error('FUZZ_RUNS must be a positive integer')
+
+// Keep the normal Vitest deadline per batch, even for the scheduled 20,000-run suite.
+// Use absolute indices so changing the batch size never changes a seed or failure report.
+type Batch = { start: number; end: number }
+const batches = (runs: number): Batch[] => {
+	const size = 200
+	return Array.from({ length: Math.ceil(runs / size) }, (_, i) => ({
+		start: i * size,
+		end: Math.min((i + 1) * size, runs),
+	}))
+}
 
 type Rng = {
 	next: () => number
@@ -78,17 +90,17 @@ const failure = (property: (value: never) => void, value: unknown): Error | unde
 }
 
 /**
- * Runs `property` against `runs` generated values. On failure, greedily shrinks the
+ * Runs `property` against one half-open range of generated cases. On failure, greedily shrinks the
  * counterexample with `shrink` and reports the seed needed to reproduce it.
  */
 const forAll = <T>(
+	{ start, end }: Batch,
 	name: string,
 	generate: (rng: Rng) => T,
 	property: (value: T) => void,
 	shrink: (value: T) => Iterable<T> = () => [],
-	runs = RUNS,
 ) => {
-	for (let run = 0; run < runs; run++) {
+	for (let run = start; run < end; run++) {
 		const caseSeed = (SEED ^ hash(name) ^ Math.imul(run + 1, 0x9e3779b9)) >>> 0
 		let value = generate(makeRng(caseSeed))
 		let error = failure(property, value)
@@ -281,9 +293,54 @@ function* shrinkCase(value: RemappingCase): Iterable<RemappingCase> {
 	if (value.configDir !== '/project') yield { ...value, configDir: '/project' }
 }
 
+describe('fuzz replay', () => {
+	it.each([1, 199, 200, 201, 2_000, 20_000, 40_000])('covers all %i cases exactly once', (runs) => {
+		let next = 0
+		for (const { start, end } of batches(runs)) {
+			expect(start).toBe(next)
+			expect(end).toBeGreaterThan(start)
+			expect(end - start).toBeLessThanOrEqual(200)
+			next = end
+		}
+		expect(next).toBe(runs)
+	})
+
+	it('generates the same inputs as a single interval', () => {
+		const collect = (ranges: Batch[]) => {
+			const inputs: number[] = []
+			for (const range of ranges) {
+				forAll(
+					range,
+					'replay',
+					(rng) => rng.next(),
+					(input) => {
+						inputs.push(input)
+					},
+				)
+			}
+			return inputs
+		}
+		expect(collect(batches(1_003))).toEqual(collect([{ start: 0, end: 1_003 }]))
+	})
+
+	it('reports the original run number and seed after a batch boundary', () => {
+		expect(() =>
+			forAll(
+				{ start: 400, end: 401 },
+				'replay',
+				() => 1,
+				() => {
+					throw new Error('sentinel')
+				},
+			),
+		).toThrow(`failed on run 400 (FUZZ_SEED=${SEED})`)
+	})
+})
+
 describe('remappings.txt parser fuzz', () => {
-	it(`parses every well formed file to the oracle model (${RUNS} runs)`, () => {
+	it.each(batches(RUNS))('parses every well formed file to the oracle model [$start, $end)', (batch) => {
 		forAll(
+			batch,
 			'remappings model equivalence',
 			genCase,
 			({ configDir, entries, noise }) => {
@@ -299,8 +356,9 @@ describe('remappings.txt parser fuzz', () => {
 		)
 	})
 
-	it(`is deterministic and invariant under line ending, padding, blank line and BOM noise (${RUNS} runs)`, () => {
+	it.each(batches(RUNS))('ignores line endings, padding, blanks and BOM [$start, $end)', (batch) => {
 		forAll(
+			batch,
 			'remappings noise invariance',
 			(rng) => {
 				const base = genCase(rng)
@@ -324,8 +382,9 @@ describe('remappings.txt parser fuzz', () => {
 		)
 	})
 
-	it(`resolves relative targets under the config directory and preserves absolute targets (${RUNS} runs)`, () => {
+	it.each(batches(RUNS))('resolves relative targets and keeps absolute paths [$start, $end)', (batch) => {
 		forAll(
+			batch,
 			'remappings path normalization',
 			genCase,
 			({ configDir, entries, noise }) => {
@@ -349,8 +408,9 @@ describe('remappings.txt parser fuzz', () => {
 		)
 	})
 
-	it(`round trips: serializing a parsed config and parsing it again is a fixed point (${RUNS} runs)`, () => {
+	it.each(batches(RUNS))('stabilizes after a parse and serialize cycle [$start, $end)', (batch) => {
 		forAll(
+			batch,
 			'remappings round trip',
 			(rng) => ({ ...genCase(rng), eol: rng.pick(EOLS) }),
 			({ configDir, entries, noise, eol }) => {
@@ -370,8 +430,9 @@ describe('remappings.txt parser fuzz', () => {
 		)
 	})
 
-	it(`keeps every overlapping prefix and is independent of line order (${RUNS} runs)`, () => {
+	it.each(batches(RUNS))('keeps overlapping prefixes in any order [$start, $end)', (batch) => {
 		forAll(
+			batch,
 			'remappings overlapping prefixes',
 			(rng) => {
 				const entries = genOverlappingEntries(rng)
@@ -391,8 +452,9 @@ describe('remappings.txt parser fuzz', () => {
 		)
 	})
 
-	it(`lets the last duplicate prefix win (${RUNS} runs)`, () => {
+	it.each(batches(RUNS))('lets the last duplicate prefix win [$start, $end)', (batch) => {
 		forAll(
+			batch,
 			'remappings duplicate prefixes',
 			(rng) => {
 				const entries = genEntries(rng, 5)
@@ -408,7 +470,7 @@ describe('remappings.txt parser fuzz', () => {
 		)
 	})
 
-	it(`never crashes on malformed input and only fails with InvalidRemappingsError (${RUNS * 2} runs)`, () => {
+	it.each(batches(RUNS * 2))('only rejects malformed input with InvalidRemappingsError [$start, $end)', (batch) => {
 		const GARBAGE = [
 			'=',
 			'==',
@@ -447,6 +509,7 @@ describe('remappings.txt parser fuzz', () => {
 			'}',
 		]
 		forAll(
+			batch,
 			'remappings malformed input',
 			(rng) => ({
 				configDir: rng.pick(CONFIG_DIRS),
@@ -482,7 +545,6 @@ describe('remappings.txt parser fuzz', () => {
 			function* (value) {
 				for (const tokens of removeEach(value.tokens)) yield { ...value, tokens }
 			},
-			RUNS * 2,
 		)
 	})
 
@@ -595,8 +657,9 @@ const loadJson = (content: string, file = 'tevm.config.json') => {
 }
 
 describe('JSONC config loader fuzz', () => {
-	it(`decodes JSONC with comments, trailing commas and mixed line endings to the plain JSON value (${RUNS} runs)`, () => {
+	it.each(batches(RUNS))('matches plain JSON despite comments, commas and EOLs [$start, $end)', (batch) => {
 		forAll(
+			batch,
 			'jsonc equivalence',
 			(rng) => {
 				const config = genCompilerConfig(rng)
@@ -617,60 +680,63 @@ describe('JSONC config loader fuzz', () => {
 		)
 	})
 
-	it(`never crashes on mutated JSONC and only fails with typed errors (${RUNS * 2} runs)`, () => {
-		const INSERTS = [
-			'{',
-			'}',
-			'[',
-			']',
-			',',
-			':',
-			'"',
-			'//',
-			'/*',
-			'*/',
-			'\\',
-			'\n',
-			'\0',
-			'null',
-			'1e999',
-			'-',
-			'\ud800',
-			'🚀',
-		]
-		forAll(
-			'jsonc malformed input',
-			(rng) => {
-				let text = renderJsonc(genCompilerConfig(rng), rng)
-				const mutations = rng.int(1, 4)
-				for (let i = 0; i < mutations; i++) {
-					const at = rng.int(0, text.length)
-					const kind = rng.int(0, 2)
-					if (kind === 0) text = text.slice(0, at)
-					else if (kind === 1) text = `${text.slice(0, at)}${rng.pick(INSERTS)}${text.slice(at)}`
-					else text = `${text.slice(0, at)}${text.slice(at + rng.int(1, 4))}`
-				}
-				return text
-			},
-			(text) => {
-				const result = loadJson(text)
-				expect(loadJson(text)).toEqual(result)
-				if (result._tag === 'Left') {
-					expect(['InvalidJsonConfigError', 'InvalidConfigError']).toContain(result.left._tag)
-					return
-				}
-				expect(typeof result.right).toBe('object')
-				for (const [prefix, target] of Object.entries(result.right.remappings ?? {})) {
-					expect(typeof prefix).toBe('string')
-					expect(typeof target).toBe('string')
-				}
-			},
-			function* (text) {
-				for (let i = 0; i < text.length; i++) yield `${text.slice(0, i)}${text.slice(i + 1)}`
-			},
-			RUNS * 2,
-		)
-	})
+	it.each(batches(RUNS * 2))(
+		'never crashes on mutated JSONC and only fails with typed errors [$start, $end)',
+		(batch) => {
+			const INSERTS = [
+				'{',
+				'}',
+				'[',
+				']',
+				',',
+				':',
+				'"',
+				'//',
+				'/*',
+				'*/',
+				'\\',
+				'\n',
+				'\0',
+				'null',
+				'1e999',
+				'-',
+				'\ud800',
+				'🚀',
+			]
+			forAll(
+				batch,
+				'jsonc malformed input',
+				(rng) => {
+					let text = renderJsonc(genCompilerConfig(rng), rng)
+					const mutations = rng.int(1, 4)
+					for (let i = 0; i < mutations; i++) {
+						const at = rng.int(0, text.length)
+						const kind = rng.int(0, 2)
+						if (kind === 0) text = text.slice(0, at)
+						else if (kind === 1) text = `${text.slice(0, at)}${rng.pick(INSERTS)}${text.slice(at)}`
+						else text = `${text.slice(0, at)}${text.slice(at + rng.int(1, 4))}`
+					}
+					return text
+				},
+				(text) => {
+					const result = loadJson(text)
+					expect(loadJson(text)).toEqual(result)
+					if (result._tag === 'Left') {
+						expect(['InvalidJsonConfigError', 'InvalidConfigError']).toContain(result.left._tag)
+						return
+					}
+					expect(typeof result.right).toBe('object')
+					for (const [prefix, target] of Object.entries(result.right.remappings ?? {})) {
+						expect(typeof prefix).toBe('string')
+						expect(typeof target).toBe('string')
+					}
+				},
+				function* (text) {
+					for (let i = 0; i < text.length; i++) yield `${text.slice(0, i)}${text.slice(i + 1)}`
+				},
+			)
+		},
+	)
 
 	it('fails with FailedToReadConfigError when no config file exists', () => {
 		vfs.files.clear()
