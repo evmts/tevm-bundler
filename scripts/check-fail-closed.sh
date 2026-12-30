@@ -115,8 +115,8 @@ if wants differential; then
 	expect_fail "longest-prefix sort reversed" packages/resolutions/src/utils/resolveImportPath.js \
 		"s.replace('b.length - a.length', 'a.length - b.length')" \
 		node verify/differential/lean-ts-differential.mjs
-	expect_fail "scanner string skipping broken" packages/resolutions/src/utils/scanSolidityImports.js \
-		"s.replace('if (char === quote) return i + 1', 'if (char === quote) return i + 2')" \
+	expect_fail "scanner consumes the character after a closing quote" packages/resolutions/src/utils/scanSolidityImports.js \
+		"s.replace('end: i + 1, closed: true', 'end: i + 2, closed: true')" \
 		node verify/differential/lean-ts-differential.mjs
 fi
 
