@@ -349,6 +349,45 @@ fn empty_and_numeric_names_generate_parseable_modules() {
 }
 
 #[test]
+fn map_input_errors_describe_the_invalid_artifact() {
+    let text = json!({"Counter": {"abi": [{"type": "bogus"}]}}).to_string();
+    let expected =
+        serde_json::from_str::<std::collections::BTreeMap<String, Contract>>(&text).unwrap_err();
+    let error =
+        generate_runtime_js(text, "mjs".into(), false, "@tevm/contract".into()).unwrap_err();
+    assert_eq!(error.reason, expected.to_string());
+    assert!(!error.reason.contains("expected a sequence"));
+}
+
+#[test]
+fn duplicate_names_in_pairs_are_rejected_in_either_order() {
+    let empty = json!(["Token", {"abi": []}]);
+    let payable = json!(["Token", {"abi": [{"type": "receive", "stateMutability": "payable"}]}]);
+    for pairs in [json!([empty, payable]), json!([payable, empty])] {
+        let error = generate(&pairs, "mjs", false).unwrap_err();
+        assert_eq!(error.status, napi::Status::InvalidArg);
+        assert_eq!(error.reason, "Duplicate contract name: Token");
+    }
+}
+
+#[test]
+fn leading_whitespace_does_not_change_pair_input() {
+    let pairs = json!([["A", {}], ["B", {}]]);
+    let padded = format!(" \n\t{pairs}");
+    let source = generate_runtime_js(padded, "mjs".into(), false, "@tevm/contract".into());
+    assert_eq!(source.unwrap(), generate(&pairs, "mjs", false).unwrap());
+}
+
+#[test]
+fn reserved_names_use_the_documented_export_alias() {
+    let contracts = json!({"artifacts": {}, "0": {}, "Tevm$30": {}});
+    let source = generate(&contracts, "mjs", false).unwrap();
+    assert!(source.contains("export const Tevm$617274696661637473 = createContract("));
+    assert!(source.contains("export const Tevm$30$ = createContract("));
+    assert!(source.contains("\"artifacts\": {"));
+}
+
+#[test]
 fn reordered_artifacts_emit_identical_bytes() {
     let forward = json!([["A", {}], ["B", {}]]);
     let reverse = json!([["B", {}], ["A", {}]]);

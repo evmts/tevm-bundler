@@ -104,7 +104,7 @@ the cache, then imports the generated module against the real `@tevm/contract`.
 
 ### Verification, testing, safety audit, and benchmarks
 
-Every number below comes from one run of `scripts/quality-gates.sh` in a 4-vCPU Linux container (Node v26.5.0, AMD EPYC x4). Rerun the command in the last column to reproduce a row.
+Except for the safety audit row, which repeats the counts CI enforces in [`SAFETY.md`](./SAFETY.md), every number below comes from one run of `scripts/quality-gates.sh` in a 4-vCPU Linux container (Node v26.5.0, AMD EPYC x4). Rerun the command in the last column to reproduce a row.
 
 | Gate | Result | Command |
 | --- | --- | --- |
@@ -114,7 +114,7 @@ Every number below comes from one run of `scripts/quality-gates.sh` in a 4-vCPU 
 | SMT-LIB2 proofs (Z3) | 18 of 18 theorems `unsat`, 11 of 11 vacuity checks `sat` | `python3 verify/smt/run_smt_suite.py` |
 | Source pins | 21 production declarations hashed, 0 drift | `python3 verify/smt/run_smt_suite.py --check` |
 | Lean-to-TypeScript differential fuzz | 120,000 vectors over 6 targets, 0 mismatches | `DIFF_RUNS=20000 pnpm verify:differential` |
-| Safety audit | 46 audited files, 167 operations, 203 files scanned, 0 drift | `python3 scripts/check-safety-audit.py` |
+| Safety audit | 46 audited files, 171 operations, 206 files scanned, 0 drift | `python3 scripts/check-safety-audit.py` |
 | Fail-closed mutation checks | 18 of 18 mutations rejected | `scripts/check-fail-closed.sh` |
 | Benchmark parity gate | 20 of 20 checks passed at tolerance 0 | `pnpm bench:parity` |
 

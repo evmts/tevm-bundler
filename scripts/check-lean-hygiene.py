@@ -42,10 +42,12 @@ LIBRARY_ONLY_RULES = (
 THEOREM = re.compile(r"^\s*(?:private\s+|protected\s+)?(?:theorem|lemma)\s+")
 GUARD = re.compile(r"^\s*#guard\b")
 AUDIT = re.compile(r"^\s*#audit_proof\b(.*)$")
+# A character literal such as `'"'`, `'\\n'`, `'\\x41'`, or `'\\u03bb'`.
+LEAN_CHAR_LITERAL = re.compile(r"'(?:\\(?:x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|.)|[^'\\\n])'")
 
 
 def strip_lean(src: str) -> str:
-    """Blanks nested block comments, line comments, and string contents. Keeps line numbers."""
+    """Blanks nested block comments, line comments, and string and character contents. Keeps line numbers."""
     out: list[str] = []
     depth = 0
     in_string = False
@@ -85,6 +87,13 @@ def strip_lean(src: str) -> str:
             end = n if end == -1 else end
             out.append(" " * (end - i))
             i = end
+            continue
+        # A `'` after an identifier character is part of the name, as in `h'`.
+        in_name = i > 0 and (src[i - 1].isalnum() or src[i - 1] in "_'!?")
+        char_literal = LEAN_CHAR_LITERAL.match(src, i) if ch == "'" and not in_name else None
+        if char_literal:
+            out.append("'" + " " * (char_literal.end() - i - 2) + "'")
+            i = char_literal.end()
             continue
         if ch == '"':
             in_string = True
@@ -142,6 +151,18 @@ class SelfTest(unittest.TestCase):
         errors, counts = check_file("TevmBundlerVerify/X.lean", src)
         self.assertEqual(errors, [])
         self.assertEqual(counts["theorems"], 1)
+
+    def test_char_literals_do_not_open_strings(self) -> None:
+        for literal in ("'\"'", r"'\"'", r"'\\'"):
+            src = f"theorem ok' : True := trivial\ndef q : Char := {literal}\ntheorem bad : False := by sorry\n"
+            errors, counts = check_file("TevmBundlerVerify/X.lean", src)
+            self.assertEqual(len(errors), 1, literal)
+            self.assertIn("sorry", errors[0])
+            self.assertEqual(counts["theorems"], 2)
+
+    def test_primed_names_are_not_char_literals(self) -> None:
+        src = "theorem t : g h'\"'sorry\" := trivial\n"
+        self.assertEqual(check_file("TevmBundlerVerify/X.lean", src)[0], [])
 
     def test_bypasses_are_reported(self) -> None:
         for bad in ("theorem t : False := by sorry", "axiom a : False", "theorem t : 1 = 1 := by native_decide",
