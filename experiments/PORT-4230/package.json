@@ -1,0 +1,13 @@
+{
+	"name": "port-4230-live-contracts",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Experiment: edit deployed Solidity in a running webpack app without losing chain state",
+	"type": "module",
+	"license": "MIT",
+	"scripts": {
+		"bench": "node bench/run.mjs",
+		"demo": "node demo/run.mjs",
+		"test": "node --test test/*.test.mjs"
+	}
+}

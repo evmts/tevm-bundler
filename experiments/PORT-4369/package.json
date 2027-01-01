@@ -1,0 +1,15 @@
+{
+	"name": "@tevm-experiments/port-4369",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Experiment: platform-neutral contract codegen with ahead-of-time declarations",
+	"type": "module",
+	"license": "MIT",
+	"exports": {
+		".": "./src/index.js"
+	},
+	"scripts": {
+		"demo": "node demo.mjs",
+		"test": "node --test test/*.test.mjs"
+	}
+}

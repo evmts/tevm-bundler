@@ -1,0 +1,27 @@
+[package]
+name = "port_4369_native"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "Best improvement on the current native stack: a lean Rust codegen core with the documented output"
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+napi = { version = "3.16.3", default-features = false, features = ["napi8"] }
+napi-derive = "3.7.2"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = { version = "1.0.154", features = ["raw_value"] }
+
+[build-dependencies]
+napi-build = "2.7.0"
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+opt-level = 3
+strip = "symbols"

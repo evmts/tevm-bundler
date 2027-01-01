@@ -1,0 +1,65 @@
+import type { Contract as _ContractType } from '@tevm/contract';
+
+declare const _Contract: {
+  readonly name: "Contract";
+  readonly humanReadableAbi: readonly ["function add() view","event Raw(address indexed who)"];
+  readonly bytecode: "0x6000";
+  readonly abi: readonly [{"inputs":[],"name":"add","outputs":[],"stateMutability":"view","type":"function"},{"anonymous":true,"inputs":[{"indexed":true,"internalType":"contract IERC20","name":"who","type":"address"}],"name":"Raw","type":"event"}];
+};
+export const Contract: Omit<_ContractType<
+  typeof _Contract.name,
+  typeof _Contract.humanReadableAbi,
+  undefined,
+  typeof _Contract.bytecode,
+  undefined,
+  undefined
+>, "abi"> & { abi: typeof _Contract.abi };
+
+declare const _Vault: {
+  readonly name: "Vault";
+  readonly humanReadableAbi: readonly ["constructor(address asset) payable","receive() external payable","function quote((address pool, uint24 fee)[2][] path) view returns (uint256, bool ok)","function withdraw(uint256 shares)","event Deposit(address indexed from, uint256 amount)","error Paused()"];
+  readonly bytecode: "0x60806040abcdef";
+  readonly deployedBytecode: "0x6080";
+};
+export const Vault: _ContractType<
+  typeof _Vault.name,
+  typeof _Vault.humanReadableAbi,
+  undefined,
+  typeof _Vault.bytecode,
+  typeof _Vault.deployedBytecode,
+  undefined
+>;
+
+declare const _Tevm$636c617373: {
+  readonly name: "class";
+  readonly humanReadableAbi: readonly [];
+  readonly deployedBytecode: "0x";
+};
+export const Tevm$636c617373: _ContractType<
+  typeof _Tevm$636c617373.name,
+  typeof _Tevm$636c617373.humanReadableAbi,
+  undefined,
+  undefined,
+  typeof _Tevm$636c617373.deployedBytecode,
+  undefined
+>;
+
+declare const _λ: {
+  readonly name: "λ";
+  readonly humanReadableAbi: readonly [];
+};
+export const λ: _ContractType<
+  typeof _λ.name,
+  typeof _λ.humanReadableAbi,
+  undefined,
+  undefined,
+  undefined,
+  undefined
+>;
+
+export const artifacts: {
+  "Contract": typeof _Contract;
+  "Vault": typeof _Vault;
+  "class": typeof _Tevm$636c617373;
+  "λ": typeof _λ;
+};

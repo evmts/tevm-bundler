@@ -1,0 +1,65 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.400
+One import of a Solidity file passes through six packages before Vite gets JavaScript.
+
+2
+00:00:05.400 --> 00:00:10.000
+We will follow that single request, using the project's own code.
+
+3
+00:00:10.000 --> 00:00:15.200
+The plugin sees the .s.sol ending and decides that bytecode is needed.
+
+4
+00:00:15.200 --> 00:00:20.000
+It also tells Vite to watch every Solidity file involved, so edits trigger a rebuild.
+
+5
+00:00:20.000 --> 00:00:24.600
+The bundler asks its cache first. It compiles only if nothing usable comes back.
+
+6
+00:00:24.600 --> 00:00:32.500
+A cached result must pass every one of these checks to be used.
+
+7
+00:00:32.500 --> 00:00:37.900
+On a miss, it reads the contract and puts each import on a stack.
+
+8
+00:00:37.900 --> 00:00:44.000
+Files already visited are skipped, so circular imports cannot loop forever.
+
+9
+00:00:44.000 --> 00:00:49.400
+The longest matching prefix wins, and its folder replaces @utils.
+
+10
+00:00:49.400 --> 00:00:55.000
+If the path climbs out of that folder, the import is rejected.
+
+11
+00:00:55.000 --> 00:01:00.200
+All three files go to solc together. Bytecode is requested only when needed.
+
+12
+00:01:00.200 --> 00:01:05.500
+The result becomes a small module that exports the Counter object.
+
+13
+00:01:05.500 --> 00:01:10.900
+In the project's benchmark, a cold run took 14.86 ms and a warm one 0.95 ms.
+
+14
+00:01:10.900 --> 00:01:16.500
+Speed counts only if the cached output is identical, byte for byte.
+
+15
+00:01:16.500 --> 00:01:21.100
+One shared core, a strict cache, and imports that stay where they belong.
+
+16
+00:01:21.100 --> 00:01:25.000
+That is how a Solidity file becomes a JavaScript module.

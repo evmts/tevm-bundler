@@ -1,0 +1,21 @@
+{
+	"name": "port-4357-portable-resolutions",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Experiment: one portable import-graph engine in place of a native addon per platform",
+	"license": "MIT",
+	"main": "src/index.cjs",
+	"files": [
+		"src"
+	],
+	"scripts": {
+		"test": "node --test test/scan.test.cjs test/graph.test.cjs test/portability.test.cjs test/native-parity.test.cjs test/macho.test.mjs",
+		"test:mutations": "node test/mutations.mjs",
+		"bench": "node bench/graph.mjs",
+		"bench:install": "node bench/install.mjs",
+		"verify:mac": "node tools/verify-mac.mjs"
+	},
+	"engines": {
+		"node": ">= 18.14"
+	}
+}

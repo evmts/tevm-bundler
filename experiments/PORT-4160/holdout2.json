@@ -1,0 +1,146 @@
+{
+	"repos": {
+		"oz5": ["OpenZeppelin/openzeppelin-contracts", "dbb6104ce834628e473d2173bbc9d47f81a9eec3"],
+		"oz4": ["OpenZeppelin/openzeppelin-contracts", "dc44c9f1a4c3b10af99492eed84f83ed244203f6"],
+		"oz54": ["OpenZeppelin/openzeppelin-contracts", "c64a1edb67b6e3f4a15cca8909c9482ad33a02b0"],
+		"solmate": ["transmissions11/solmate", "89365b880c4f3c786bdd453d4b8e8fe410344a69"],
+		"solady": ["Vectorized/solady", "017c8fcfb811e944408787e1b983f545039630da"],
+		"forge-std": ["foundry-rs/forge-std", "1eea5bae12ae557d589f9f0f0edae2faa47cb262"],
+		"ds-test": ["dapphub/ds-test", "e282159d5170298eb2455a6c05280ab5a73a4ef0"],
+		"permit2": ["Uniswap/permit2", "a9f1e5cd88aa4899b027861837498353857a1f50"],
+		"evc": ["euler-xyz/ethereum-vault-connector", "20e22a97b91a003d0dfa455823e588586b97e96c"],
+		"evk": ["euler-xyz/euler-vault-kit", "4296c6568604a3b98637d506a4aac4952fdd6ba6"],
+		"v3-core": ["Uniswap/v3-core", "e3589b192d0be27e100cd0daaf6c97204fdb1899"],
+		"v3-periphery": ["Uniswap/v3-periphery", "b325bb0905d922ae61fcc7df85ee802e8df5e96c"],
+		"the-compact": ["Uniswap/the-compact", "eeac5fe55163237828469d5834abfa32cb3a1606"],
+		"tribunal": ["Uniswap/Tribunal", "745e6e7b1243efe3aa858c690ad25ddf994d4c47"],
+		"euler-earn": ["euler-xyz/euler-earn", "831e8ec3110c4f46e954b64de849bfdf93b1cbba"],
+		"euler-price-oracle": ["euler-xyz/euler-price-oracle", "63f20a44d2b2c15d186101850ed62d5a6215e4a9"],
+		"pyth": ["pyth-network/pyth-sdk-solidity", "d7dd6e149936552198c12fac1273997cefc03ceb"],
+		"pendle": ["pendle-finance/pendle-core-v2-public", "82e69f0b2279c85f250a87cb0fe16a2b432ebb72"],
+		"redstone": ["redstone-finance/redstone-oracles-monorepo", "88bfc0b3a13239c38ec97405a70270dae3ac9961"]
+	},
+	"truthNote": "truth = the published remappings plus, for prefixes they leave out, whatever `forge config --json` prints for the assembled project. This favours the forge arms.",
+	"projects": {
+		"the-compact": {
+			"split": "holdout2",
+			"repo": "the-compact",
+			"entries": "src",
+			"libs": {
+				"lib/forge-std": "forge-std",
+				"lib/forge-std/lib/ds-test": "ds-test",
+				"lib/solady": "solady",
+				"lib/permit2": "permit2",
+				"lib/permit2/lib/forge-std": "forge-std",
+				"lib/permit2/lib/forge-std/lib/ds-test": "ds-test",
+				"lib/permit2/lib/solmate": "solmate",
+				"lib/permit2/lib/openzeppelin-contracts": "oz4"
+			},
+			"truth": {
+				"ds-test/": "lib/forge-std/lib/ds-test/src/",
+				"forge-std/": "lib/forge-std/src/",
+				"openzeppelin-contracts/": "lib/permit2/lib/openzeppelin-contracts/",
+				"openzeppelin/": "lib/permit2/lib/openzeppelin-contracts/contracts/",
+				"permit2/": "lib/permit2/",
+				"solady/": "lib/solady/src/",
+				"solmate/": "lib/permit2/lib/solmate/"
+			}
+		},
+		"tribunal": {
+			"split": "holdout2",
+			"repo": "tribunal",
+			"entries": "src",
+			"libs": {
+				"lib/forge-std": "forge-std",
+				"lib/forge-std/lib/ds-test": "ds-test",
+				"lib/solady": "solady",
+				"lib/the-compact": "the-compact",
+				"lib/the-compact/lib/forge-std": "forge-std",
+				"lib/the-compact/lib/forge-std/lib/ds-test": "ds-test",
+				"lib/the-compact/lib/solady": "solady",
+				"lib/the-compact/lib/permit2": "permit2",
+				"lib/the-compact/lib/permit2/lib/forge-std": "forge-std",
+				"lib/the-compact/lib/permit2/lib/forge-std/lib/ds-test": "ds-test",
+				"lib/the-compact/lib/permit2/lib/solmate": "solmate",
+				"lib/the-compact/lib/permit2/lib/openzeppelin-contracts": "oz4"
+			},
+			"truth": {
+				"ds-test/": "lib/forge-std/lib/ds-test/src/",
+				"forge-std/": "lib/forge-std/src/",
+				"openzeppelin-contracts/": "lib/the-compact/lib/permit2/lib/openzeppelin-contracts/",
+				"openzeppelin/": "lib/the-compact/lib/permit2/lib/openzeppelin-contracts/contracts/",
+				"permit2/": "lib/the-compact/lib/permit2/",
+				"solady/": "lib/solady/src/",
+				"solmate/": "lib/the-compact/lib/permit2/lib/solmate/",
+				"the-compact/": "lib/the-compact/"
+			}
+		},
+		"euler-earn": {
+			"split": "holdout2",
+			"repo": "euler-earn",
+			"entries": "src",
+			"libs": {
+				"lib/forge-std": "forge-std",
+				"lib/forge-std/lib/ds-test": "ds-test",
+				"lib/openzeppelin-contracts": "oz54",
+				"lib/ethereum-vault-connector": "evc",
+				"lib/euler-vault-kit": "evk",
+				"lib/euler-vault-kit/lib/forge-std": "forge-std",
+				"lib/euler-vault-kit/lib/forge-std/lib/ds-test": "ds-test",
+				"lib/euler-vault-kit/lib/permit2": "permit2",
+				"lib/euler-vault-kit/lib/openzeppelin-contracts": "oz5",
+				"lib/euler-vault-kit/lib/ethereum-vault-connector": "evc"
+			},
+			"truth": {
+				"openzeppelin-contracts/": "lib/openzeppelin-contracts/contracts/",
+				"ethereum-vault-connector/": "lib/ethereum-vault-connector/src/",
+				"@openzeppelin/contracts/": "lib/openzeppelin-contracts/contracts/",
+				"ds-test/": "lib/forge-std/lib/ds-test/src/",
+				"euler-vault-kit/": "lib/euler-vault-kit/",
+				"forge-std/": "lib/forge-std/src/",
+				"openzeppelin/": "lib/ethereum-vault-connector/lib/openzeppelin-contracts/contracts/",
+				"permit2/": "lib/euler-vault-kit/lib/permit2/",
+				"solmate/": "lib/euler-vault-kit/lib/permit2/lib/solmate/"
+			}
+		},
+		"euler-price-oracle": {
+			"split": "holdout2",
+			"repo": "euler-price-oracle",
+			"entries": "src",
+			"libs": {
+				"lib/forge-std": "forge-std",
+				"lib/forge-std/lib/ds-test": "ds-test",
+				"lib/solady": "solady",
+				"lib/openzeppelin-contracts": "oz5",
+				"lib/ethereum-vault-connector": "evc",
+				"lib/v3-core": "v3-core",
+				"lib/v3-periphery": "v3-periphery",
+				"lib/pyth-sdk-solidity": "pyth",
+				"lib/pendle-core-v2-public": "pendle",
+				"lib/redstone-oracles-monorepo": "redstone"
+			},
+			"truth": {
+				"@solady/": "lib/solady/src/",
+				"@uniswap/v3-core/": "lib/v3-core/",
+				"@uniswap/v3-periphery/": "lib/v3-periphery/",
+				"@redstone/evm-connector/": "lib/redstone-oracles-monorepo/packages/evm-connector/contracts/",
+				"@openzeppelin/contracts/": "lib/openzeppelin-contracts/contracts/",
+				"@pyth/": "lib/pyth-sdk-solidity/",
+				"ethereum-vault-connector/": "lib/ethereum-vault-connector/src/",
+				"@pendle/core-v2/": "lib/pendle-core-v2-public/contracts/",
+				"ds-test/": "lib/forge-std/lib/ds-test/src/",
+				"forge-std/": "lib/forge-std/src/",
+				"openzeppelin-contracts/": "lib/openzeppelin-contracts/",
+				"openzeppelin/": "lib/ethereum-vault-connector/lib/openzeppelin-contracts/contracts/",
+				"pendle-core-v2-public/": "lib/pendle-core-v2-public/",
+				"pyth-sdk-solidity/": "lib/pyth-sdk-solidity/",
+				"redstone-oracles-monorepo/": "lib/redstone-oracles-monorepo/",
+				"solady/": "lib/solady/src/",
+				"v3-core/": "lib/v3-core/",
+				"v3-periphery/": "lib/v3-periphery/contracts/"
+			},
+			"exclude": ["src/adapter/pendle/PendleUniversalOracle.sol"]
+		}
+	},
+	"excludeNote": "excluded contracts import files that the pinned library commit no longer has, so they cannot build under any config."
+}

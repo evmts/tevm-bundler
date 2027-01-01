@@ -1,0 +1,73 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.000
+We will import a Solidity counter into JavaScript, build it, and prove it runs.
+
+2
+00:00:05.000 --> 00:00:09.000
+The contracts come from the project's own end-to-end test.
+
+3
+00:00:09.000 --> 00:00:13.800
+Counter imports a parent contract next to it, and a library through @utils.
+
+4
+00:00:13.800 --> 00:00:19.000
+The .s.sol ending matters: it asks for bytecode, so the contract can be deployed.
+
+5
+00:00:19.000 --> 00:00:23.200
+One line in remappings.txt says which folder @utils stands for.
+
+6
+00:00:23.200 --> 00:00:27.500
+One plugin in the Vite config takes care of every .sol import.
+
+7
+00:00:27.500 --> 00:00:31.900
+Now import Counter by name, as if it were a JavaScript module.
+
+8
+00:00:31.900 --> 00:00:36.500
+Each Solidity function gets a helper, such as Counter.write.increment.
+
+9
+00:00:36.500 --> 00:00:41.100
+Run the build. The plugin compiles the counter and both files it imports.
+
+10
+00:00:41.100 --> 00:00:45.500
+Run it again and it is faster, because the compiled result is cached.
+
+11
+00:00:45.500 --> 00:00:50.900
+Run the output. These signatures come from the compiled contract, not from us.
+
+12
+00:00:50.900 --> 00:00:55.500
+Code starting 0x6080 is real contract bytecode, ready to deploy.
+
+13
+00:00:55.500 --> 00:01:00.700
+To prove it, we ran that bytecode in an Ethereum virtual machine on this computer.
+
+14
+00:01:00.700 --> 00:01:07.500
+The count starts at 0. We call increment with 2, and the stored count becomes 2.
+
+15
+00:01:07.500 --> 00:01:13.100
+Edit the library, and the next build recompiles. The old cached result is not used.
+
+16
+00:01:13.100 --> 00:01:19.500
+Leave a contract unfinished, and the build fails with the exact line and column.
+
+17
+00:01:19.500 --> 00:01:24.100
+Four signs tell you it worked, from a clean build to a changed count.
+
+18
+00:01:24.100 --> 00:01:29.000
+To try it yourself, install the adapter and the contract package from npm.

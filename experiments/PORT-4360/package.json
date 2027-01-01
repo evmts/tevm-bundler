@@ -1,0 +1,16 @@
+{
+	"name": "port-4360-portable-resolutions",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Experiment: module graphs for Solidity without a prebuilt addon, for 32-bit ARM Linux first",
+	"license": "MIT",
+	"type": "commonjs",
+	"main": "index.cjs",
+	"engines": {
+		"node": ">=11.15.0"
+	},
+	"scripts": {
+		"bench": "node bench/run.cjs",
+		"test": "node test.cjs"
+	}
+}

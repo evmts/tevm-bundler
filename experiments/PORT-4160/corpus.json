@@ -1,0 +1,180 @@
+{
+	"repos": {
+		"v4-periphery": ["Uniswap/v4-periphery", "1e1d8e9a8cc18ff82c88754e02f7740e83f11b73"],
+		"v4-core": ["Uniswap/v4-core", "bea7f6d1c11cd5dc4f0d5151ffa37a1c239feee6"],
+		"permit2": ["Uniswap/permit2", "a9f1e5cd88aa4899b027861837498353857a1f50"],
+		"v3-periphery": ["Uniswap/v3-periphery", "b325bb0905d922ae61fcc7df85ee802e8df5e96c"],
+		"v3-core": ["Uniswap/v3-core", "e3589b192d0be27e100cd0daaf6c97204fdb1899"],
+		"v2-core": ["Uniswap/v2-core", "4dd59067c76dea4a0e8e4bfdda41877a6b16dedc"],
+		"oz5": ["OpenZeppelin/openzeppelin-contracts", "dbb6104ce834628e473d2173bbc9d47f81a9eec3"],
+		"oz4": ["OpenZeppelin/openzeppelin-contracts", "dc44c9f1a4c3b10af99492eed84f83ed244203f6"],
+		"ozu5": ["OpenZeppelin/openzeppelin-contracts-upgradeable", "723f8cab09cdae1aca9ec9cc1cfa040c2d4b06c1"],
+		"solmate": ["transmissions11/solmate", "89365b880c4f3c786bdd453d4b8e8fe410344a69"],
+		"solady": ["Vectorized/solady", "017c8fcfb811e944408787e1b983f545039630da"],
+		"forge-std": ["foundry-rs/forge-std", "1eea5bae12ae557d589f9f0f0edae2faa47cb262"],
+		"ds-test": ["dapphub/ds-test", "e282159d5170298eb2455a6c05280ab5a73a4ef0"],
+		"morpho-blue": ["morpho-org/morpho-blue", "019087435a57416792e0d6f074f65ca01c394a90"],
+		"evk": ["euler-xyz/euler-vault-kit", "4296c6568604a3b98637d506a4aac4952fdd6ba6"],
+		"evc": ["euler-xyz/ethereum-vault-connector", "20e22a97b91a003d0dfa455823e588586b97e96c"],
+		"universal-router": ["Uniswap/universal-router", "9df87d08054fe3e73e4096efaeb42a848020c694"]
+	},
+	"projects": {
+		"v4-core": {
+			"split": "dev",
+			"repo": "v4-core",
+			"entries": "src",
+			"libs": {
+				"lib/forge-std": "forge-std",
+				"lib/forge-std/lib/ds-test": "ds-test",
+				"lib/solmate": "solmate",
+				"lib/solmate/lib/ds-test": "ds-test",
+				"lib/openzeppelin-contracts": "oz5"
+			},
+			"truth": {
+				"@openzeppelin/": "lib/openzeppelin-contracts/",
+				"ds-test/": "lib/forge-std/lib/ds-test/src/",
+				"forge-std/": "lib/forge-std/src/",
+				"solmate/": "lib/solmate/"
+			}
+		},
+		"permit2": {
+			"split": "dev",
+			"repo": "permit2",
+			"entries": "src",
+			"libs": {
+				"lib/forge-std": "forge-std",
+				"lib/forge-std/lib/ds-test": "ds-test",
+				"lib/solmate": "solmate",
+				"lib/solmate/lib/ds-test": "ds-test",
+				"lib/openzeppelin-contracts": "oz4"
+			},
+			"truth": {
+				"solmate/": "lib/solmate/"
+			}
+		},
+		"evk": {
+			"split": "dev",
+			"repo": "evk",
+			"entries": "src",
+			"libs": {
+				"lib/forge-std": "forge-std",
+				"lib/forge-std/lib/ds-test": "ds-test",
+				"lib/permit2": "permit2",
+				"lib/openzeppelin-contracts": "oz5",
+				"lib/ethereum-vault-connector": "evc"
+			},
+			"truth": {
+				"ethereum-vault-connector/": "lib/ethereum-vault-connector/src/",
+				"permit2/": "lib/permit2/",
+				"forge-std/": "lib/forge-std/src/",
+				"openzeppelin-contracts/": "lib/openzeppelin-contracts/contracts/"
+			}
+		},
+		"oz-upgradeable": {
+			"split": "dev",
+			"repo": "ozu5",
+			"entries": "contracts",
+			"libs": {
+				"lib/forge-std": "forge-std",
+				"lib/forge-std/lib/ds-test": "ds-test",
+				"lib/openzeppelin-contracts": "oz5"
+			},
+			"truth": {
+				"@openzeppelin/contracts-upgradeable/": "contracts/",
+				"@openzeppelin/contracts/": "lib/openzeppelin-contracts/contracts/"
+			}
+		},
+		"v4-periphery": {
+			"split": "eval",
+			"repo": "v4-periphery",
+			"entries": "src",
+			"libs": {
+				"lib/v4-core": "v4-core",
+				"lib/v4-core/lib/forge-std": "forge-std",
+				"lib/v4-core/lib/forge-std/lib/ds-test": "ds-test",
+				"lib/v4-core/lib/solmate": "solmate",
+				"lib/v4-core/lib/solmate/lib/ds-test": "ds-test",
+				"lib/v4-core/lib/openzeppelin-contracts": "oz5",
+				"lib/permit2": "permit2",
+				"lib/permit2/lib/forge-std": "forge-std",
+				"lib/permit2/lib/forge-std/lib/ds-test": "ds-test",
+				"lib/permit2/lib/solmate": "solmate",
+				"lib/permit2/lib/solmate/lib/ds-test": "ds-test",
+				"lib/permit2/lib/openzeppelin-contracts": "oz4",
+				"lib/morpho-blue": "morpho-blue",
+				"lib/solady": "solady",
+				"lib/forge-std": "forge-std",
+				"lib/forge-std/lib/ds-test": "ds-test",
+				"lib/v3-core": "v3-core",
+				"lib/v2-core": "v2-core",
+				"lib/universal-router": "universal-router"
+			},
+			"truth": {
+				"@uniswap/v4-core/": "lib/v4-core/",
+				"@uniswap/v3-core/": "lib/v3-core/",
+				"@uniswap/v2-core/": "lib/v2-core/",
+				"@openzeppelin/": "lib/v4-core/lib/openzeppelin-contracts/",
+				"openzeppelin-contracts/": "lib/v4-core/lib/openzeppelin-contracts/",
+				"ds-test/": "lib/v4-core/lib/forge-std/lib/ds-test/src/",
+				"forge-std/": "lib/forge-std/src/",
+				"solmate/": "lib/v4-core/lib/solmate/",
+				"morpho-blue/": "lib/morpho-blue/src/",
+				"solady/": "lib/solady/src/",
+				"permit2/": "lib/permit2/",
+				"universal-router/": "lib/universal-router/"
+			}
+		},
+		"universal-router": {
+			"split": "eval",
+			"repo": "universal-router",
+			"entries": "contracts",
+			"libs": {
+				"lib/forge-std": "forge-std",
+				"lib/forge-std/lib/ds-test": "ds-test",
+				"lib/solmate": "solmate",
+				"lib/solmate/lib/ds-test": "ds-test",
+				"lib/permit2": "permit2",
+				"lib/permit2/lib/forge-std": "forge-std",
+				"lib/permit2/lib/forge-std/lib/ds-test": "ds-test",
+				"lib/permit2/lib/solmate": "solmate",
+				"lib/permit2/lib/solmate/lib/ds-test": "ds-test",
+				"lib/permit2/lib/openzeppelin-contracts": "oz4",
+				"lib/v3-periphery": "v3-periphery",
+				"lib/v4-periphery": "v4-periphery",
+				"lib/v4-periphery/lib/v4-core": "v4-core",
+				"lib/v4-periphery/lib/v4-core/lib/forge-std": "forge-std",
+				"lib/v4-periphery/lib/v4-core/lib/forge-std/lib/ds-test": "ds-test",
+				"lib/v4-periphery/lib/v4-core/lib/solmate": "solmate",
+				"lib/v4-periphery/lib/v4-core/lib/solmate/lib/ds-test": "ds-test",
+				"lib/v4-periphery/lib/v4-core/lib/openzeppelin-contracts": "oz5",
+				"lib/v4-periphery/lib/permit2": "permit2",
+				"lib/v4-periphery/lib/permit2/lib/forge-std": "forge-std",
+				"lib/v4-periphery/lib/permit2/lib/forge-std/lib/ds-test": "ds-test",
+				"lib/v4-periphery/lib/permit2/lib/solmate": "solmate",
+				"lib/v4-periphery/lib/permit2/lib/solmate/lib/ds-test": "ds-test",
+				"lib/v4-periphery/lib/permit2/lib/openzeppelin-contracts": "oz4",
+				"lib/v4-periphery/lib/morpho-blue": "morpho-blue",
+				"lib/v4-periphery/lib/solady": "solady",
+				"lib/v4-periphery/lib/forge-std": "forge-std",
+				"lib/v4-periphery/lib/forge-std/lib/ds-test": "ds-test",
+				"lib/v4-periphery/lib/v3-core": "v3-core",
+				"lib/v4-periphery/lib/v2-core": "v2-core",
+				"node_modules/@uniswap/v3-core": "v3-core",
+				"node_modules/@uniswap/v2-core": "v2-core",
+				"node_modules/@openzeppelin/contracts": "oz5:contracts"
+			},
+			"truth": {
+				"solmate/": "lib/solmate/",
+				"permit2/": "lib/permit2/",
+				"forge-std/": "lib/forge-std/src/",
+				"@uniswap/v3-core/": "node_modules/@uniswap/v3-core/",
+				"@uniswap/v2-core/": "node_modules/@uniswap/v2-core/",
+				"@uniswap/v3-periphery/": "lib/v3-periphery/",
+				"@uniswap/v4-periphery/": "lib/v4-periphery/",
+				"@uniswap/v4-core/": "lib/v4-periphery/lib/v4-core/",
+				"@openzeppelin/": "node_modules/@openzeppelin/"
+			}
+		}
+	},
+	"truthNote": "truth = the remappings.txt each repo publishes at the pinned commit, plus the entries its libraries need that the published file leaves out. selfcheck in bench.mjs proves that every import reachable from the entries exists under truth."
+}

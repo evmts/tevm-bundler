@@ -1,0 +1,25 @@
+# The best case for today's stack (Rust + napi-rs), kept separate from the production crate.
+# Same algorithm as ../native/solgraph.c without the in-memory cache: synchronous, no solar, no tokio.
+[package]
+name = "port_4361_current_stack"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+napi = { version = "=3.16.3", default-features = false, features = ["napi8"] }
+napi-derive = "=3.7.2"
+
+[build-dependencies]
+napi-build = "=2.7.0"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+
+[workspace]
