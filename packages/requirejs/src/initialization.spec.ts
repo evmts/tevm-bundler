@@ -286,6 +286,77 @@ it('an error callback can immediately retry initialization', async () => {
 	expect(env.createSolc).toHaveBeenCalledTimes(2)
 })
 
+// Two subscribers independently decide whether to retry inside their error handler
+// and whether to throw afterwards. A third request arrives after both handlers run.
+const policies = [
+	{ retry: false, throws: false },
+	{ retry: false, throws: true },
+	{ retry: true, throws: false },
+	{ retry: true, throws: true },
+]
+const retryCases = policies.flatMap((left) =>
+	policies.flatMap((right) => [false, true].map((failAgain) => ({ left, right, failAgain }))),
+)
+
+it.each(retryCases)(
+	'isolates handlers $left and $right while sharing initialization (retry fails = $failAgain)',
+	async ({ left, right, failAgain }) => {
+		const plugin = pinned()
+		const initialError = new Error('first attempt')
+		const second = Promise.withResolvers<object>()
+		env.createSolc.mockRejectedValueOnce(initialError).mockReturnValueOnce(second.promise)
+		const retries: ReturnType<typeof load>[] = []
+		const toUrl = vi.fn((name: string) => name)
+
+		const subscribers = [left, right].map(async ({ retry, throws }, index) => {
+			const handlerError = new Error(`handler ${index}`)
+			const fromText = vi.fn()
+			const error = vi.fn((_error: Error) => {
+				if (retry) retries.push(load(plugin))
+				if (throws) throw handlerError
+			})
+			const task = plugin.load('Token.sol', { toUrl }, { fromText, error }, {})
+			if (throws) await expect(task).rejects.toBe(handlerError)
+			else await expect(task).resolves.toBeUndefined()
+			expect(error).toHaveBeenCalledOnce()
+			expect(error.mock.calls[0]?.[0]).toBe(initialError)
+			expect(fromText).not.toHaveBeenCalled()
+		})
+		await Promise.all(subscribers)
+		expect(toUrl).not.toHaveBeenCalled()
+		const attemptsBeforeJoin = env.createSolc.mock.calls.length
+
+		// Even the last subscriber of the failed attempt must leave any new pending resolver intact.
+		retries.push(load(plugin))
+		const retryError = new Error('second attempt')
+		if (failAgain) second.reject(retryError)
+		else second.resolve({})
+		const results = await Promise.all(retries)
+		const immediateRetries = Number(left.retry) + Number(right.retry)
+		expect(attemptsBeforeJoin).toBe(immediateRetries ? 2 : 1)
+		expect(env.createSolc).toHaveBeenCalledTimes(2)
+		for (const result of results) {
+			if (failAgain) {
+				expect(result.error).toHaveBeenCalledOnce()
+				expect(result.error.mock.calls[0]?.[0]).toBe(retryError)
+				expect(result.toUrl).not.toHaveBeenCalled()
+				expect(result.fromText).not.toHaveBeenCalled()
+			} else {
+				expect(result.error).not.toHaveBeenCalled()
+				expect(result.fromText).toHaveBeenCalledOnce()
+			}
+		}
+
+		// Successful initialization is shared, but each successful request still compiles once.
+		const final = await load(plugin)
+		expect(final.error).not.toHaveBeenCalled()
+		expect(final.fromText).toHaveBeenCalledOnce()
+		expect(env.createSolc).toHaveBeenCalledTimes(failAgain ? 3 : 2)
+		expect(env.bundler).toHaveBeenCalledOnce()
+		expect(env.resolveCjsModule).toHaveBeenCalledTimes(failAgain ? 1 : immediateRetries + 2)
+	},
+)
+
 it('a compile-time failure leaves successful initialization intact', async () => {
 	const plugin = pinned()
 	env.resolveCjsModule.mockRejectedValueOnce(new Error('syntax'))
