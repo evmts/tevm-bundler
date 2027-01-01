@@ -1,0 +1,6 @@
+target/
+Cargo.lock
+node_modules/
+out/
+.tevm*/
+*.sol.ts

@@ -1,0 +1,4 @@
+*.node
+Cargo.lock
+napi-control/index.d.ts
+target/

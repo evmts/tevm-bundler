@@ -1,0 +1,4 @@
+.tevm-native
+bun.lock
+bench/revm/Cargo.lock
+bench/revm/target

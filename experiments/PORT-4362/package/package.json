@@ -1,0 +1,19 @@
+{
+	"name": "@tevm-experiments/sol-imports",
+	"version": "0.0.0",
+	"private": true,
+	"description": "PORT-4362 experiment: one package for every 64-bit Linux Node, whatever its libc",
+	"license": "MIT",
+	"type": "commonjs",
+	"main": "index.js",
+	"types": "index.d.ts",
+	"files": [
+		"index.js",
+		"index.d.ts",
+		"portable.js",
+		"prebuilds"
+	],
+	"engines": {
+		"node": ">= 14"
+	}
+}

@@ -1,0 +1,14 @@
+{
+	"name": "@tevm-experiments/napi-control",
+	"version": "0.0.0",
+	"private": true,
+	"license": "MIT",
+	"napi": {
+		"binaryName": "napi_control",
+		"packageName": "@tevm-experiments/napi-control",
+		"targets": [
+			"aarch64-unknown-linux-musl",
+			"x86_64-unknown-linux-musl"
+		]
+	}
+}

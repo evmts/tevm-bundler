@@ -1,0 +1,24 @@
+[package]
+name = "tevm-modgen"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "Experiment PORT-4371: solc output to TEVM modules in constant memory, without Node"
+license = "MIT"
+
+[lib]
+name = "tevm_modgen"
+
+[[bin]]
+name = "tevm-modgen"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[workspace]
+exclude = ["addon", "oracle"]

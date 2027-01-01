@@ -1,0 +1,557 @@
+import type { Contract } from '@tevm/contract'
+
+			declare const _abiMarket: readonly [{"inputs":[{"internalType":"uint256","name":"at","type":"uint256"},{"components":[{"components":[{"internalType":"address","name":"token","type":"address"},{"internalType":"uint8","name":"decimals","type":"uint8"}],"internalType":"struct Asset20","name":"asset","type":"tuple"},{"internalType":"uint64[2]","name":"window","type":"uint64[2]"},{"internalType":"Price","name":"floor","type":"uint128"}],"internalType":"struct Terms","name":"terms","type":"tuple"}],"stateMutability":"payable","type":"constructor"},{"inputs":[{"internalType":"uint256","name":"closedAt","type":"uint256"}],"name":"Closed","type":"error"},{"inputs":[{"internalType":"uint64","name":"from","type":"uint64"},{"internalType":"uint64","name":"to","type":"uint64"}],"name":"EmptyWindow","type":"error"},{"inputs":[{"internalType":"address","name":"caller","type":"address"}],"name":"NotOwner","type":"error"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"asset","type":"address"},{"indexed":false,"internalType":"Price","name":"price","type":"uint128"},{"components":[{"components":[{"internalType":"address","name":"token","type":"address"},{"internalType":"uint8","name":"decimals","type":"uint8"}],"internalType":"struct Asset20","name":"asset","type":"tuple"},{"internalType":"uint64[2]","name":"window","type":"uint64[2]"},{"internalType":"Price","name":"floor","type":"uint128"}],"indexed":false,"internalType":"struct Terms[2]","name":"terms","type":"tuple[2]"}],"name":"Listed","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"from","type":"address"},{"indexed":true,"internalType":"address","name":"to","type":"address"}],"name":"OwnerChanged","type":"event"},{"anonymous":true,"inputs":[{"indexed":true,"internalType":"bytes32","name":"","type":"bytes32"},{"indexed":false,"internalType":"string","name":"","type":"string"}],"name":"Trace","type":"event"},{"stateMutability":"payable","type":"fallback"},{"inputs":[{"internalType":"bytes4","name":"","type":"bytes4"}],"name":"hooks","outputs":[{"internalType":"function (uint256) view external returns (bool)","name":"","type":"function"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"contract Asset","name":"asset","type":"address"},{"internalType":"address","name":"bidder","type":"address"}],"name":"offers","outputs":[{"internalType":"address","name":"from","type":"address"},{"internalType":"Price","name":"price","type":"uint128"},{"internalType":"bytes","name":"note","type":"bytes"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"opened","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"owner","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"","type":"uint256"}],"name":"phases","outputs":[{"internalType":"enum Market.Phase","name":"","type":"uint8"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"Price","name":"price","type":"uint128"}],"name":"take","outputs":[{"internalType":"Price","name":"","type":"uint128"}],"stateMutability":"pure","type":"function"},{"inputs":[{"internalType":"uint256","name":"amount","type":"uint256"}],"name":"take","outputs":[{"components":[{"components":[{"internalType":"address","name":"token","type":"address"},{"internalType":"uint8","name":"decimals","type":"uint8"}],"internalType":"struct Asset20","name":"asset","type":"tuple"},{"internalType":"uint64[2]","name":"window","type":"uint64[2]"},{"internalType":"Price","name":"floor","type":"uint128"}],"internalType":"struct Terms","name":"best","type":"tuple"},{"internalType":"enum Market.Phase","name":"","type":"uint8"}],"stateMutability":"payable","type":"function"},{"inputs":[{"internalType":"uint256","name":"amount","type":"uint256"},{"internalType":"address","name":"to","type":"address"}],"name":"take","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"address","name":"next","type":"address"}],"name":"transferOwnership","outputs":[],"stateMutability":"nonpayable","type":"function"},{"stateMutability":"payable","type":"receive"}];
+declare const _nameMarket: "Market";
+/**
+ * Market Contract (no bytecode)
+ * change file name or add file that ends in '.s.sol' extension if you wish to compile the bytecode
+ * @see [contract docs](https://tevm.sh/learn/contracts/) for more documentation
+ * @notice Lists assets and   takes offers.
+ * @property constructor Opens the market
+ * @property offers(address,address) Offers by asset and bidder
+ * @property owner() Current owner
+ * @property take(uint256) Takes `amount` for the sender
+ * @property transferOwnership(address) Hands the contract to `next`
+ */
+export const Market: Contract<typeof _nameMarket, typeof _abiMarket, undefined, undefined, undefined, undefined>;
+declare const _abi__proto__: readonly ["function twice(uint256 x) pure returns (uint256)"];
+declare const _name__proto__: "__proto__";
+/**
+ * __proto__ Contract (no bytecode)
+ * change file name or add file that ends in '.s.sol' extension if you wish to compile the bytecode
+ * @see [contract docs](https://tevm.sh/learn/contracts/) for more documentation
+ * @property push(uint256[] storage) documented but not listed
+ * @property twice(uint256) listed: read only and by value
+ */
+export const __proto__: Contract<typeof _name__proto__, typeof _abi__proto__, undefined, undefined, undefined, undefined>;
+declare const _abiclass: readonly ["function count() returns (uint256[][3])"];
+declare const _nameclass: "class";
+/**
+ * class Contract (no bytecode)
+ * change file name or add file that ends in '.s.sol' extension if you wish to compile the bytecode
+ * @see [contract docs](https://tevm.sh/learn/contracts/) for more documentation
+ */
+declare const _tevm_class: Contract<typeof _nameclass, typeof _abiclass, undefined, undefined, undefined, undefined>;
+export { _tevm_class as class };
+declare const _abicreateContract: readonly ["function run(bytes data)"];
+declare const _namecreateContract: "createContract";
+/**
+ * createContract Contract (no bytecode)
+ * change file name or add file that ends in '.s.sol' extension if you wish to compile the bytecode
+ * @see [contract docs](https://tevm.sh/learn/contracts/) for more documentation
+ * @property run(bytes) Quotes and `backticks` ${stay} "inert" 
+ */
+declare const _tevm_createContract: Contract<typeof _namecreateContract, typeof _abicreateContract, undefined, undefined, undefined, undefined>;
+export { _tevm_createContract as createContract };
+// solc artifacts of compilation
+export declare const artifacts: {
+  "Market": {
+    "contractName": "Market",
+    "abi": [
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "at",
+            "type": "uint256"
+          },
+          {
+            "components": [
+              {
+                "components": [
+                  {
+                    "internalType": "address",
+                    "name": "token",
+                    "type": "address"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "decimals",
+                    "type": "uint8"
+                  }
+                ],
+                "internalType": "struct Asset20",
+                "name": "asset",
+                "type": "tuple"
+              },
+              {
+                "internalType": "uint64[2]",
+                "name": "window",
+                "type": "uint64[2]"
+              },
+              {
+                "internalType": "Price",
+                "name": "floor",
+                "type": "uint128"
+              }
+            ],
+            "internalType": "struct Terms",
+            "name": "terms",
+            "type": "tuple"
+          }
+        ],
+        "stateMutability": "payable",
+        "type": "constructor"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "closedAt",
+            "type": "uint256"
+          }
+        ],
+        "name": "Closed",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint64",
+            "name": "from",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint64",
+            "name": "to",
+            "type": "uint64"
+          }
+        ],
+        "name": "EmptyWindow",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "caller",
+            "type": "address"
+          }
+        ],
+        "name": "NotOwner",
+        "type": "error"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "asset",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "Price",
+            "name": "price",
+            "type": "uint128"
+          },
+          {
+            "components": [
+              {
+                "components": [
+                  {
+                    "internalType": "address",
+                    "name": "token",
+                    "type": "address"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "decimals",
+                    "type": "uint8"
+                  }
+                ],
+                "internalType": "struct Asset20",
+                "name": "asset",
+                "type": "tuple"
+              },
+              {
+                "internalType": "uint64[2]",
+                "name": "window",
+                "type": "uint64[2]"
+              },
+              {
+                "internalType": "Price",
+                "name": "floor",
+                "type": "uint128"
+              }
+            ],
+            "indexed": false,
+            "internalType": "struct Terms[2]",
+            "name": "terms",
+            "type": "tuple[2]"
+          }
+        ],
+        "name": "Listed",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "to",
+            "type": "address"
+          }
+        ],
+        "name": "OwnerChanged",
+        "type": "event"
+      },
+      {
+        "anonymous": true,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "bytes32",
+            "name": "",
+            "type": "bytes32"
+          },
+          {
+            "indexed": false,
+            "internalType": "string",
+            "name": "",
+            "type": "string"
+          }
+        ],
+        "name": "Trace",
+        "type": "event"
+      },
+      {
+        "stateMutability": "payable",
+        "type": "fallback"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "bytes4",
+            "name": "",
+            "type": "bytes4"
+          }
+        ],
+        "name": "hooks",
+        "outputs": [
+          {
+            "internalType": "function (uint256) view external returns (bool)",
+            "name": "",
+            "type": "function"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "contract Asset",
+            "name": "asset",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "bidder",
+            "type": "address"
+          }
+        ],
+        "name": "offers",
+        "outputs": [
+          {
+            "internalType": "address",
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "internalType": "Price",
+            "name": "price",
+            "type": "uint128"
+          },
+          {
+            "internalType": "bytes",
+            "name": "note",
+            "type": "bytes"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "opened",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "owner",
+        "outputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "name": "phases",
+        "outputs": [
+          {
+            "internalType": "enum Market.Phase",
+            "name": "",
+            "type": "uint8"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "Price",
+            "name": "price",
+            "type": "uint128"
+          }
+        ],
+        "name": "take",
+        "outputs": [
+          {
+            "internalType": "Price",
+            "name": "",
+            "type": "uint128"
+          }
+        ],
+        "stateMutability": "pure",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "amount",
+            "type": "uint256"
+          }
+        ],
+        "name": "take",
+        "outputs": [
+          {
+            "components": [
+              {
+                "components": [
+                  {
+                    "internalType": "address",
+                    "name": "token",
+                    "type": "address"
+                  },
+                  {
+                    "internalType": "uint8",
+                    "name": "decimals",
+                    "type": "uint8"
+                  }
+                ],
+                "internalType": "struct Asset20",
+                "name": "asset",
+                "type": "tuple"
+              },
+              {
+                "internalType": "uint64[2]",
+                "name": "window",
+                "type": "uint64[2]"
+              },
+              {
+                "internalType": "Price",
+                "name": "floor",
+                "type": "uint128"
+              }
+            ],
+            "internalType": "struct Terms",
+            "name": "best",
+            "type": "tuple"
+          },
+          {
+            "internalType": "enum Market.Phase",
+            "name": "",
+            "type": "uint8"
+          }
+        ],
+        "stateMutability": "payable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "amount",
+            "type": "uint256"
+          },
+          {
+            "internalType": "address",
+            "name": "to",
+            "type": "address"
+          }
+        ],
+        "name": "take",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "next",
+            "type": "address"
+          }
+        ],
+        "name": "transferOwnership",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "stateMutability": "payable",
+        "type": "receive"
+      }
+    ],
+    "userdoc": {
+      "errors": {
+        "Closed(uint256)": [
+          {
+            "notice": "Free errors reach the ABI only when a contract uses them."
+          }
+        ],
+        "EmptyWindow(uint64,uint64)": [
+          {
+            "notice": "The offered window is empty"
+          }
+        ]
+      },
+      "kind": "user",
+      "methods": {
+        "constructor": {
+          "notice": "Opens the market"
+        },
+        "offers(address,address)": {
+          "notice": "Offers by asset and bidder"
+        },
+        "owner()": {
+          "notice": "Current owner"
+        },
+        "take(uint256)": {
+          "notice": "Takes `amount` for the sender"
+        },
+        "transferOwnership(address)": {
+          "notice": "Hands the contract to `next`"
+        }
+      },
+      "notice": "Lists assets and   takes offers.",
+      "version": 1
+    }
+  },
+  "__proto__": {
+    "contractName": "__proto__",
+    "abi": [
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "x",
+            "type": "uint256"
+          }
+        ],
+        "name": "twice",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "pure",
+        "type": "function"
+      }
+    ],
+    "userdoc": {
+      "kind": "user",
+      "methods": {
+        "push(uint256[] storage)": {
+          "notice": "documented but not listed"
+        },
+        "twice(uint256)": {
+          "notice": "listed: read only and by value"
+        }
+      },
+      "version": 1
+    }
+  },
+  "class": {
+    "contractName": "class",
+    "abi": [
+      {
+        "inputs": [],
+        "name": "count",
+        "outputs": [
+          {
+            "internalType": "uint256[][3]",
+            "name": "",
+            "type": "uint256[][3]"
+          }
+        ],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      }
+    ],
+    "userdoc": {
+      "kind": "user",
+      "methods": {},
+      "version": 1
+    }
+  },
+  "createContract": {
+    "contractName": "createContract",
+    "abi": [
+      {
+        "inputs": [
+          {
+            "internalType": "bytes",
+            "name": "data",
+            "type": "bytes"
+          }
+        ],
+        "name": "run",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      }
+    ],
+    "userdoc": {
+      "kind": "user",
+      "methods": {
+        "run(bytes)": {
+          "notice": "Quotes and `backticks` ${stay} \"inert\" "
+        }
+      },
+      "version": 1
+    }
+  }
+};

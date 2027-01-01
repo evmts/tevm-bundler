@@ -1,0 +1,27 @@
+[package]
+name = "solgraph_stack_best"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+# The best case for today's stack: the production resolver crate, unchanged, behind a project-level entry point.
+[lib]
+crate-type = ["cdylib"]
+
+[workspace]
+
+[dependencies]
+tevm_resolutions_rs = { path = "../../../packages/resolutions-rs" }
+futures = "0.3.34"
+napi = { version = "3.16.3", default-features = false, features = ["napi8", "tokio_rt", "async"] }
+napi-derive = "3.7.2"
+sha2 = "0.10.9"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "fs"] }
+
+[build-dependencies]
+napi-build = "2.7.0"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

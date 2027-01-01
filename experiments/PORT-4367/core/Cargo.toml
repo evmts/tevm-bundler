@@ -1,0 +1,19 @@
+[package]
+name = "solgraph"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+description = "PORT-4367 experiment: Solidity import graphs answered from directory listings"
+
+[dependencies]
+# Pure Rust build: no C compiler or assembler is needed on Windows.
+blake3 = { version = "=1.8.9", default-features = false, features = ["pure"] }
+
+[target.'cfg(windows)'.dependencies]
+winapi-util = "=0.1.11"
+
+[dev-dependencies]
+blake3 = { version = "=1.8.9", default-features = false, features = ["pure"] }
+proptest = "=1.12.0"
+tempfile = "=3.27.0"

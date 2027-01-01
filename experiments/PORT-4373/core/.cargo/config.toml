@@ -1,0 +1,9 @@
+# The linker that ships with Rust is enough: no C toolchain, zig, Docker image or sysroot.
+[target.aarch64-unknown-linux-musl]
+rustflags = ["-Clinker=rust-lld", "-Clinker-flavor=ld.lld"]
+
+[target.x86_64-unknown-linux-musl]
+rustflags = ["-Clinker=rust-lld", "-Clinker-flavor=ld.lld"]
+
+[target.wasm32-unknown-unknown]
+rustflags = ["-Clink-arg=-zstack-size=8388608"]

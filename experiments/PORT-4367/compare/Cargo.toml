@@ -1,0 +1,19 @@
+[package]
+name = "compare"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+description = "PORT-4367 experiment: today's resolver, the best version of its design, and the listing resolver side by side"
+
+[dependencies]
+solgraph = { path = "../core" }
+tevm_resolutions_rs = { path = "../../../packages/resolutions-rs" }
+serde_json = "1.0.154"
+solar = { version = "0.3.0", package = "solar-compiler", default-features = false }
+tokio = { version = "1.54.1", features = ["rt-multi-thread"] }
+# This binary runs outside Node, so N-API symbols must be looked up at run time.
+napi = { version = "3.16.3", default-features = false, features = ["dyn-symbols"] }
+
+[dev-dependencies]
+proptest = "=1.12.0"

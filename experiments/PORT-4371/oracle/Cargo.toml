@@ -1,0 +1,14 @@
+[package]
+name = "tevm-modgen-oracle"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "Experiment PORT-4371: today's generator without Node, to measure it alone on 32-bit targets"
+license = "MIT"
+
+[dependencies]
+tevm_runtime_rs = { path = "../../../packages/runtime-rs" }
+napi = { version = "3.16.3", default-features = false, features = ["dyn-symbols"] }
+serde_json = "1.0.154"
+
+[workspace]

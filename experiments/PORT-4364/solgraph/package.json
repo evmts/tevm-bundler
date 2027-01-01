@@ -1,0 +1,18 @@
+{
+	"name": "solgraph-experiment",
+	"version": "0.0.0",
+	"private": true,
+	"description": "PORT-4364 experiment: one linux-x64 file for musl, glibc and no libc",
+	"license": "MIT",
+	"type": "commonjs",
+	"main": "index.js",
+	"types": "index.d.ts",
+	"bin": {
+		"solgraph": "./solgraph.linux-x64.node"
+	},
+	"files": [
+		"index.js",
+		"index.d.ts",
+		"solgraph.linux-x64.node"
+	]
+}

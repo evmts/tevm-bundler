@@ -1,0 +1,32 @@
+{
+	"name": "port-4376-any-arch-solidity",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Experiment: .sol imports that need no per-architecture binary and no compiler start-up",
+	"license": "MIT",
+	"type": "module",
+	"exports": {
+		".": "./src/engine.mjs",
+		"./plugin": "./src/plugin.mjs",
+		"./register": "./src/register.mjs"
+	},
+	"files": [
+		"src"
+	],
+	"scripts": {
+		"test": "node --test test/*.test.mjs",
+		"demo": "node --import ./src/register.mjs demo/main.mjs",
+		"differential": "node test/differential.mjs",
+		"matrix": "node install/matrix.mjs",
+		"bench": "node bench/bench.mjs"
+	},
+	"dependencies": {
+		"js-sha3": "0.8.0"
+	},
+	"devDependencies": {
+		"@openzeppelin/contracts": "5.6.1",
+		"@tevm/contract": "1.0.1",
+		"solc": "0.8.39",
+		"viem": "2.58.6"
+	}
+}

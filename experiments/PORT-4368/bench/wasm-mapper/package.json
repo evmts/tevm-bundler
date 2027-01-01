@@ -1,0 +1,19 @@
+{
+	"name": "wasm-mapper",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"typescript": {
+		"contentMapper": {
+			"exec": [
+				"node",
+				"--no-warnings",
+				"./mapper.mjs"
+			],
+			"extensions": [
+				".sol"
+			],
+			"dynamicConfig": true
+		}
+	}
+}

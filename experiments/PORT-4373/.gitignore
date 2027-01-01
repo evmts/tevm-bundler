@@ -1,0 +1,4 @@
+# Built by build.sh
+solface.wasm
+core/target
+core/Cargo.lock

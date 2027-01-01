@@ -1,0 +1,19 @@
+[package]
+name = "tevmc"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "PORT-4375 experiment: one static Linux x64 file that turns Solidity into TEVM contract modules"
+
+[dependencies]
+serde_json = { version = "=1.0.157", features = ["preserve_order"] }
+sha2 = "=0.10.9"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[workspace]

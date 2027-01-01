@@ -1,0 +1,26 @@
+[package]
+name = "solface"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "Experiment PORT-4373: Solidity source to typed JS modules without running a compiler"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "solface"
+path = "src/main.rs"
+
+[dependencies]
+# Overloads are listed in selector order, so a Keccak-256 implementation is needed.
+tiny-keccak = { version = "=2.0.2", features = ["keccak"] }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[workspace]

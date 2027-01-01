@@ -1,0 +1,28 @@
+[package]
+name = "sol_imports_napi_control"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "PORT-4362 control: the same resolver on today's stack (napi-rs, std, one binary per libc)"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+napi = { version = "=3.16.3", default-features = false, features = ["napi8"] }
+napi-derive = "=3.7.2"
+sol_imports = { path = "../native", default-features = false }
+# musl's allocator is slow under threads, so the control gets the usual remedy.
+mimalloc = { version = "=0.1.52", default-features = false, features = ["local_dynamic_tls"], optional = true }
+
+[build-dependencies]
+napi-build = "=2.7.0"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+
+[workspace]

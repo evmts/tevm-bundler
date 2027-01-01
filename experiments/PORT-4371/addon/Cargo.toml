@@ -1,0 +1,26 @@
+[package]
+name = "tevm-modgen-addon"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "Experiment PORT-4371: the streaming generator as a Node addon, the best case for the current stack"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+tevm-modgen = { path = ".." }
+napi = { version = "3.16.3", default-features = false, features = ["napi8"] }
+napi-derive = "3.7.2"
+
+[build-dependencies]
+napi-build = "2.7.0"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+
+[workspace]
