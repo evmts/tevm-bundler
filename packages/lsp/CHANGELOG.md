@@ -1,5 +1,27 @@
 # @tevm/lsp
 
+## 1.1.0
+
+### Patch Changes
+
+- [`3c621d4`](https://github.com/evmts/tevm-bundler/commit/3c621d44109909513c463fd15c6cdab34a38a386) Thanks [@roninjin10](https://github.com/roninjin10)! - Fix two path-confinement defects.
+
+  - `@tevm/bundler-cache`: a module in a project directory named `__external__` shared its cache directory with the out-of-workspace module of the same path, so the cache could return the wrong contract. An in-workspace first segment matching `/^_*__external__$/` is now stored with a leading `_`.
+  - `@tevm/resolutions`: on POSIX a remapped import such as `lib/..\..\etc/passwd` passed the remapping confinement check and resolved outside its target. Backslashes are now converted to `/` before the path is resolved, so resolved import paths never contain `.` or `..` segments.
+  - `@tevm/lsp`: `hashText` moved to its own module with tests. Behavior is unchanged.
+
+- [#15](https://github.com/evmts/tevm-bundler/pull/15) [`7afd3b2`](https://github.com/evmts/tevm-bundler/commit/7afd3b21eacb262d469393643d6eeb4c93cd92ad) Thanks [@roninjin10](https://github.com/roninjin10)! - Fix `tevm-lsp` exiting when a contract is opened or edited.
+
+  - A contract below the project root, such as `src/A.sol`, ended the server. The server now uses the nearest config in the contract's directory or a parent directory, resolves `libs`, `remappings` and `cacheDir` from there, and applies the defaults when there is no config.
+  - An edit that does not compile, or an invalid config, ended the server. The error is now logged and the last view that compiled is kept.
+
+- [`9e99fb6`](https://github.com/evmts/tevm-bundler/commit/9e99fb6e7f26a62bbe5297161440264ea936296f) Thanks [@roninjin10](https://github.com/roninjin10)! - Enable TypeScript hover, completion and definition for Solidity contract imports. Include TypeScript at runtime and omit compiled test files from the package.
+
+- Updated dependencies [[`0e74f87`](https://github.com/evmts/tevm-bundler/commit/0e74f87c2212a0b251f326af721979fb136c9915), [`79f6cda`](https://github.com/evmts/tevm-bundler/commit/79f6cda9f53eb7fabea73c8e42552200bd2a5f5d), [`3c621d4`](https://github.com/evmts/tevm-bundler/commit/3c621d44109909513c463fd15c6cdab34a38a386), [`166aaa5`](https://github.com/evmts/tevm-bundler/commit/166aaa540c11731fde19879908c3595d2bb5505e), [`4ac2339`](https://github.com/evmts/tevm-bundler/commit/4ac2339d2bbd87bae02e2dce763198a6ecba3405), [`fba26fb`](https://github.com/evmts/tevm-bundler/commit/fba26fbc3090876567dbc7016c1fa53949bdd9a5), [`aadb005`](https://github.com/evmts/tevm-bundler/commit/aadb00571bf4663a14fe64439f7bab6cec0bad1f), [`787d685`](https://github.com/evmts/tevm-bundler/commit/787d685324cf8a22db37cb7e3663e9d16643458f), [`949ac15`](https://github.com/evmts/tevm-bundler/commit/949ac1514114d4e5abbdd22a2bf197aad7a3fdc3), [`c35a5ca`](https://github.com/evmts/tevm-bundler/commit/c35a5cad4f72420b5942522aeed7a22afcf3d52e), [`65e3086`](https://github.com/evmts/tevm-bundler/commit/65e3086e7770a3a7e74c4c0923569e65e7f0f41e)]:
+  - @tevm/config@1.1.0
+  - @tevm/base-bundler@1.1.0
+  - @tevm/bundler-cache@1.1.0
+
 ## 1.0.0
 
 ### Patch Changes

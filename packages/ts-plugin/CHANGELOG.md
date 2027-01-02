@@ -1,5 +1,30 @@
 # @tevm/ts-plugin
 
+## 1.1.0
+
+### Patch Changes
+
+- [`0e74f87`](https://github.com/evmts/tevm-bundler/commit/0e74f87c2212a0b251f326af721979fb136c9915) Thanks [@roninjin10](https://github.com/roninjin10)! - Preserve jsonAsConst globs from project configuration and parse matching JSON snapshots as TypeScript. The editor now keeps literal types for ABI entries while unmatched JSON files retain normal JSON handling.
+
+- [`a83e350`](https://github.com/evmts/tevm-bundler/commit/a83e350fb23a188a11f196979b4bbb3133ba1fe1) Thanks [@roninjin10](https://github.com/roninjin10)! - Keep earlier TypeScript plugins active, resolve Solidity sidecars and refresh generated types when imported contracts change. Fix definition spans, public getters and event names. Match the ESM and CommonJS plugin types to the runtime exports, ship the configuration dependency and support brace and absolute globs in `tevm-gen`.
+
+- [`2bcd4fc`](https://github.com/evmts/tevm-bundler/commit/2bcd4fc66ed54055ee1dd83704fa16e50c512fc9) Thanks [@roninjin10](https://github.com/roninjin10)! - Translate Solidity byte offsets into TypeScript text positions for go-to-definition when a source contains Unicode.
+
+- [`b4bdc22`](https://github.com/evmts/tevm-bundler/commit/b4bdc221ba4340682741bf4371268446835c7e25) Thanks [@roninjin10](https://github.com/roninjin10)! - Allow synchronous and asynchronous reads of an empty editor buffer. Missing files still report a read error.
+
+- [`832a227`](https://github.com/evmts/tevm-bundler/commit/832a227c0979a23ea55f5299f643794e1cb0de3b) Thanks [@roninjin10](https://github.com/roninjin10)! - Support TypeScript hosts with a legacy module resolver or no custom resolver. Preserve the resolution mode of each import when using TypeScript defaults.
+
+- [`3455450`](https://github.com/evmts/tevm-bundler/commit/3455450ab788e74e225bd8913baa1055325627d0) Thanks [@roninjin10](https://github.com/roninjin10)! - Resolve package imports from the importing TypeScript file so the editor prefers the nearest installed Solidity package.
+
+- [`5a0756b`](https://github.com/evmts/tevm-bundler/commit/5a0756bb43237b1a5cf487c12cf00d4745dd75f7) Thanks [@roninjin10](https://github.com/roninjin10)! - Load the solc compiler correctly in the published ESM plugin and tevm-gen executable. Clarify that tevm-gen writes TypeScript runtime bindings next to the contracts.
+
+- [`d7f73ad`](https://github.com/evmts/tevm-bundler/commit/d7f73ad41382fe218fa6edbe3d83ecf409aa3256) Thanks [@roninjin10](https://github.com/roninjin10)! - Report configuration fallback once in the TypeScript server log without printing file paths or error details to the console.
+
+- Updated dependencies [[`0e74f87`](https://github.com/evmts/tevm-bundler/commit/0e74f87c2212a0b251f326af721979fb136c9915), [`79f6cda`](https://github.com/evmts/tevm-bundler/commit/79f6cda9f53eb7fabea73c8e42552200bd2a5f5d), [`3c621d4`](https://github.com/evmts/tevm-bundler/commit/3c621d44109909513c463fd15c6cdab34a38a386), [`166aaa5`](https://github.com/evmts/tevm-bundler/commit/166aaa540c11731fde19879908c3595d2bb5505e), [`4ac2339`](https://github.com/evmts/tevm-bundler/commit/4ac2339d2bbd87bae02e2dce763198a6ecba3405), [`fba26fb`](https://github.com/evmts/tevm-bundler/commit/fba26fbc3090876567dbc7016c1fa53949bdd9a5), [`aadb005`](https://github.com/evmts/tevm-bundler/commit/aadb00571bf4663a14fe64439f7bab6cec0bad1f), [`787d685`](https://github.com/evmts/tevm-bundler/commit/787d685324cf8a22db37cb7e3663e9d16643458f), [`949ac15`](https://github.com/evmts/tevm-bundler/commit/949ac1514114d4e5abbdd22a2bf197aad7a3fdc3), [`c35a5ca`](https://github.com/evmts/tevm-bundler/commit/c35a5cad4f72420b5942522aeed7a22afcf3d52e), [`65e3086`](https://github.com/evmts/tevm-bundler/commit/65e3086e7770a3a7e74c4c0923569e65e7f0f41e)]:
+  - @tevm/config@1.1.0
+  - @tevm/base-bundler@1.1.0
+  - @tevm/bundler-cache@1.1.0
+
 ## 1.0.0
 
 ### Patch Changes

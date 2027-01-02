@@ -1,6 +1,6 @@
 {
 	"name": "@tevm/vite-plugin",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"private": false,
 	"description": "Compile Solidity imports into Tevm contract modules with Vite",
 	"keywords": [

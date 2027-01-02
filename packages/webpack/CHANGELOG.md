@@ -1,5 +1,17 @@
 # @tevm/plugin
 
+## 1.1.0
+
+### Patch Changes
+
+- [#13](https://github.com/evmts/tevm-bundler/pull/13) [`f5c58fa`](https://github.com/evmts/tevm-bundler/commit/f5c58faaa040e3a6979cff16afa7fafde2bc1eef) Thanks [@roninjin10](https://github.com/roninjin10)! - Load runtime sidecars such as the `Contract.sol.ts` files written by `tevm-gen`. The plugins skipped compiling a Solidity file with a sidecar but left the import on the `.sol` path, so the bundler parsed Solidity source as JavaScript and the build failed. The import now resolves to the sidecar, as the Bun and RequireJS plugins already did. With webpack and Rspack this covers relative and absolute imports. Aliased and package imports of a file with a sidecar still fail there, because unplugin does not expose their resolver.
+
+- [`b30f235`](https://github.com/evmts/tevm-bundler/commit/b30f235b2798aaea60674fed8b7724eafb6e9b2a) Thanks [@roninjin10](https://github.com/roninjin10)! - Expose the compiler version and Webpack plugin types without requiring other bundlers. Correct the package imports and Node contract example.
+
+- Updated dependencies [[`f5c58fa`](https://github.com/evmts/tevm-bundler/commit/f5c58faaa040e3a6979cff16afa7fafde2bc1eef), [`a40f994`](https://github.com/evmts/tevm-bundler/commit/a40f994a62005e71cecc6b7c62313c9161e20702), [`5f17220`](https://github.com/evmts/tevm-bundler/commit/5f1722089693c8b6eebc50255c5cae62033462eb)]:
+  - @tevm/unplugin@1.1.0
+  - @tevm/solc@1.1.0
+
 ## 1.0.0
 
 ### Patch Changes

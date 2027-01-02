@@ -1,5 +1,11 @@
 # @tevm/vscode
 
+## 1.0.0
+
+### Patch Changes
+
+- [`d80cd5b`](https://github.com/evmts/tevm-bundler/commit/d80cd5b96dd1bc5c2695a5afc2e7cc077b4c5dce) Thanks [@roninjin10](https://github.com/roninjin10)! - Register Solidity files, clean up after failed extension activation, and build a local development VSIX with bundled client and server entry points.
+
 ## 1.0.0-rc.151
 
 ### Patch Changes

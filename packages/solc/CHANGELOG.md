@@ -1,5 +1,11 @@
 # @tevm/contract
 
+## 1.1.0
+
+### Patch Changes
+
+- [`a40f994`](https://github.com/evmts/tevm-bundler/commit/a40f994a62005e71cecc6b7c62313c9161e20702) Thanks [@roninjin10](https://github.com/roninjin10)! - Ship the pinned Solidity compiler as a runtime dependency and forward import callbacks for both object and JSON string input. Correct the metadata methods and model checker types. Reuse injected solc-js builds when their release matches the requested compiler version.
+
 ## 1.0.0
 
 ## 1.0.0-rc.151

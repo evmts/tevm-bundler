@@ -1,5 +1,29 @@
 # @tevm/base
 
+## 1.1.0
+
+### Patch Changes
+
+- [`79f6cda`](https://github.com/evmts/tevm-bundler/commit/79f6cda9f53eb7fabea73c8e42552200bd2a5f5d) Thanks [@roninjin10](https://github.com/roninjin10)! - Return source maps and metadata for asynchronous AST requests just as for synchronous ones. Existing AST entries recompile once. Cache keys for builds without ASTs stay unchanged.
+
+- [`4ac2339`](https://github.com/evmts/tevm-bundler/commit/4ac2339d2bbd87bae02e2dce763198a6ecba3405) Thanks [@roninjin10](https://github.com/roninjin10)! - Expose `resolveImports` and use it to recheck direct and transitive import targets before reusing cached artifacts. Installing a nearer package or adding a higher-priority library now updates the generated ABI automatically.
+
+  Reuse the supplied entry source across import cycles and read shared dependencies once per graph. Synchronous resolution now returns successful compilations even when the cache cannot be written.
+
+- [`787d685`](https://github.com/evmts/tevm-bundler/commit/787d685324cf8a22db37cb7e3663e9d16643458f) Thanks [@roninjin10](https://github.com/roninjin10)! - Expose resolveEntryPath and resolveEntryPathSync and use them to key bare Solidity imports by the installed file. Sibling projects can share a cache without sharing unrelated ABIs. Installing a nearer copy also changes which file the bundler reads.
+
+- [`949ac15`](https://github.com/evmts/tevm-bundler/commit/949ac1514114d4e5abbdd22a2bf197aad7a3fdc3) Thanks [@roninjin10](https://github.com/roninjin10)! - Reuse cached interfaces and abstract contracts when bytecode is requested. Resolve relative project paths in `getContractPath` and correct the Yarn installation hint.
+
+- [`65e3086`](https://github.com/evmts/tevm-bundler/commit/65e3086e7770a3a7e74c4c0923569e65e7f0f41e) Thanks [@roninjin10](https://github.com/roninjin10)! - Populate missing or stale declaration and ESM cache files when changing output formats on a warm compilation. Matching output files and current artifacts are left untouched.
+
+- Updated dependencies [[`0e74f87`](https://github.com/evmts/tevm-bundler/commit/0e74f87c2212a0b251f326af721979fb136c9915), [`79f6cda`](https://github.com/evmts/tevm-bundler/commit/79f6cda9f53eb7fabea73c8e42552200bd2a5f5d), [`2df2579`](https://github.com/evmts/tevm-bundler/commit/2df2579fea6f7c0b73bed4727abf299f5fee5c2e), [`3270283`](https://github.com/evmts/tevm-bundler/commit/327028396e48b939276cd29c1c8aa9a0dc7e28a2), [`7208280`](https://github.com/evmts/tevm-bundler/commit/7208280b29d874c430198976192bfa000ff5d88c), [`3c621d4`](https://github.com/evmts/tevm-bundler/commit/3c621d44109909513c463fd15c6cdab34a38a386), [`054b7c0`](https://github.com/evmts/tevm-bundler/commit/054b7c07f01d4e5f2dd4a78d248f9891fac392e7), [`166aaa5`](https://github.com/evmts/tevm-bundler/commit/166aaa540c11731fde19879908c3595d2bb5505e), [`4ac2339`](https://github.com/evmts/tevm-bundler/commit/4ac2339d2bbd87bae02e2dce763198a6ecba3405), [`fba26fb`](https://github.com/evmts/tevm-bundler/commit/fba26fbc3090876567dbc7016c1fa53949bdd9a5), [`aadb005`](https://github.com/evmts/tevm-bundler/commit/aadb00571bf4663a14fe64439f7bab6cec0bad1f), [`727784e`](https://github.com/evmts/tevm-bundler/commit/727784ee9c33619cdc047bf14370d13488d16c3a), [`787d685`](https://github.com/evmts/tevm-bundler/commit/787d685324cf8a22db37cb7e3663e9d16643458f), [`8404e58`](https://github.com/evmts/tevm-bundler/commit/8404e5812ad342d61061e45ff98dd77f364edd61), [`a40f994`](https://github.com/evmts/tevm-bundler/commit/a40f994a62005e71cecc6b7c62313c9161e20702), [`c35a5ca`](https://github.com/evmts/tevm-bundler/commit/c35a5cad4f72420b5942522aeed7a22afcf3d52e), [`7ff2a85`](https://github.com/evmts/tevm-bundler/commit/7ff2a857938b609c69c7613bd52ee1b2d5e7d681)]:
+  - @tevm/config@1.1.0
+  - @tevm/compiler@1.1.0
+  - @tevm/resolutions@1.1.0
+  - @tevm/bundler-cache@1.1.0
+  - @tevm/runtime@1.1.0
+  - @tevm/solc@1.1.0
+
 ## 1.0.0
 
 ### Patch Changes
