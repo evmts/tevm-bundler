@@ -1,5 +1,14 @@
 # @tevm/runtime
 
+## 1.1.0
+
+### Patch Changes
+
+- [`8404e58`](https://github.com/evmts/tevm-bundler/commit/8404e5812ad342d61061e45ff98dd77f364edd61) Thanks [@roninjin10](https://github.com/roninjin10)! - Fix missing dependencies in published JavaScript and TypeScript entry points. Preserve legacy Solidity constructor notices, avoid CommonJS wrapper name collisions and reject inherited properties as module formats.
+
+- Updated dependencies [[`79f6cda`](https://github.com/evmts/tevm-bundler/commit/79f6cda9f53eb7fabea73c8e42552200bd2a5f5d), [`3270283`](https://github.com/evmts/tevm-bundler/commit/327028396e48b939276cd29c1c8aa9a0dc7e28a2), [`7208280`](https://github.com/evmts/tevm-bundler/commit/7208280b29d874c430198976192bfa000ff5d88c), [`054b7c0`](https://github.com/evmts/tevm-bundler/commit/054b7c07f01d4e5f2dd4a78d248f9891fac392e7), [`787d685`](https://github.com/evmts/tevm-bundler/commit/787d685324cf8a22db37cb7e3663e9d16643458f), [`a40f994`](https://github.com/evmts/tevm-bundler/commit/a40f994a62005e71cecc6b7c62313c9161e20702), [`7ff2a85`](https://github.com/evmts/tevm-bundler/commit/7ff2a857938b609c69c7613bd52ee1b2d5e7d681)]:
+  - @tevm/compiler@1.1.0
+
 ## 1.0.0
 
 ## 1.0.0-rc.151

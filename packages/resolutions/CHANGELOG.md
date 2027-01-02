@@ -1,5 +1,25 @@
 # @tevm/resolutions
 
+## 1.1.0
+
+### Minor Changes
+
+- [`4ac2339`](https://github.com/evmts/tevm-bundler/commit/4ac2339d2bbd87bae02e2dce763198a6ecba3405) Thanks [@roninjin10](https://github.com/roninjin10)! - Expose `resolveImports` and use it to recheck direct and transitive import targets before reusing cached artifacts. Installing a nearer package or adding a higher-priority library now updates the generated ABI automatically.
+
+  Reuse the supplied entry source across import cycles and read shared dependencies once per graph. Synchronous resolution now returns successful compilations even when the cache cannot be written.
+
+### Patch Changes
+
+- [`2df2579`](https://github.com/evmts/tevm-bundler/commit/2df2579fea6f7c0b73bed4727abf299f5fee5c2e) Thanks [@roninjin10](https://github.com/roninjin10)! - Accept inclusive bounds, explicit equality, whitespace between operators and versions, and alternatives in Solidity version pragmas. Keep the source intact so solc checks version compatibility.
+
+- [`3c621d4`](https://github.com/evmts/tevm-bundler/commit/3c621d44109909513c463fd15c6cdab34a38a386) Thanks [@roninjin10](https://github.com/roninjin10)! - Fix two path-confinement defects.
+
+  - `@tevm/bundler-cache`: a module in a project directory named `__external__` shared its cache directory with the out-of-workspace module of the same path, so the cache could return the wrong contract. An in-workspace first segment matching `/^_*__external__$/` is now stored with a leading `_`.
+  - `@tevm/resolutions`: on POSIX a remapped import such as `lib/..\..\etc/passwd` passed the remapping confinement check and resolved outside its target. Backslashes are now converted to `/` before the path is resolved, so resolved import paths never contain `.` or `..` segments.
+  - `@tevm/lsp`: `hashText` moved to its own module with tests. Behavior is unchanged.
+
+- [`727784e`](https://github.com/evmts/tevm-bundler/commit/727784ee9c33619cdc047bf14370d13488d16c3a) Thanks [@roninjin10](https://github.com/roninjin10)! - Recognize shorthand Solidity version ranges and ignore pragmas inside comments and strings. Preserve a single entry ID in cyclic graphs and resolve dot-prefixed library names through the configured libraries.
+
 ## 1.0.0
 
 ## 1.0.0-rc.151

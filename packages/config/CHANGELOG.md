@@ -1,5 +1,15 @@
 # @tevm/contract
 
+## 1.1.0
+
+### Patch Changes
+
+- [`0e74f87`](https://github.com/evmts/tevm-bundler/commit/0e74f87c2212a0b251f326af721979fb136c9915) Thanks [@roninjin10](https://github.com/roninjin10)! - Preserve jsonAsConst globs from project configuration and parse matching JSON snapshots as TypeScript. The editor now keeps literal types for ABI entries while unmatched JSON files retain normal JSON handling.
+
+- [#10](https://github.com/evmts/tevm-bundler/pull/10) [`166aaa5`](https://github.com/evmts/tevm-bundler/commit/166aaa540c11731fde19879908c3595d2bb5505e) Thanks [@roninjin10](https://github.com/roninjin10)! - Load the options on the `@tevm/ts-plugin` entry in `tsconfig.json` and `jsconfig.json`. `foundryProject`, `libs`, `remappings`, `debug` and `cacheDir` were dropped, so a project without a `tevm.config.json` always used the defaults. An option with an invalid value now fails with `InvalidConfigError`, as it does in `tevm.config.json`. Keys that are not Tevm options are still ignored.
+
+- [`c35a5ca`](https://github.com/evmts/tevm-bundler/commit/c35a5cad4f72420b5942522aeed7a22afcf3d52e) Thanks [@roninjin10](https://github.com/roninjin10)! - Load standalone remappings.txt files even when the project has no Tevm plugin or JSON settings. Report malformed entries instead of silently dropping them.
+
 ## 1.0.0
 
 ### Patch Changes

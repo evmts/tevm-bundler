@@ -1,5 +1,22 @@
 # @tevm/base
 
+## 1.1.0
+
+### Patch Changes
+
+- [`3c621d4`](https://github.com/evmts/tevm-bundler/commit/3c621d44109909513c463fd15c6cdab34a38a386) Thanks [@roninjin10](https://github.com/roninjin10)! - Fix two path-confinement defects.
+
+  - `@tevm/bundler-cache`: a module in a project directory named `__external__` shared its cache directory with the out-of-workspace module of the same path, so the cache could return the wrong contract. An in-workspace first segment matching `/^_*__external__$/` is now stored with a leading `_`.
+  - `@tevm/resolutions`: on POSIX a remapped import such as `lib/..\..\etc/passwd` passed the remapping confinement check and resolved outside its target. Backslashes are now converted to `/` before the path is resolved, so resolved import paths never contain `.` or `..` segments.
+  - `@tevm/lsp`: `hashText` moved to its own module with tests. Behavior is unchanged.
+
+- [`fba26fb`](https://github.com/evmts/tevm-bundler/commit/fba26fbc3090876567dbc7016c1fa53949bdd9a5) Thanks [@roninjin10](https://github.com/roninjin10)! - Treat deleted source files as cache misses for both synchronous and asynchronous reads. Keep external Windows modules on different drives or UNC shares separate. Clear existing Windows caches once and recompile after upgrading.
+
+- [#14](https://github.com/evmts/tevm-bundler/pull/14) [`aadb005`](https://github.com/evmts/tevm-bundler/commit/aadb00571bf4663a14fe64439f7bab6cec0bad1f) Thanks [@roninjin10](https://github.com/roninjin10)! - Do not reuse cached artifacts after a project directory is copied or moved together with its `.tevm` cache. The metadata lists absolute source paths, so a copied cache was validated against the original directory and could return the original contract for an edited copy. A cache entry is now a miss unless its metadata lists the entry module being read.
+
+- Updated dependencies [[`79f6cda`](https://github.com/evmts/tevm-bundler/commit/79f6cda9f53eb7fabea73c8e42552200bd2a5f5d), [`3270283`](https://github.com/evmts/tevm-bundler/commit/327028396e48b939276cd29c1c8aa9a0dc7e28a2), [`7208280`](https://github.com/evmts/tevm-bundler/commit/7208280b29d874c430198976192bfa000ff5d88c), [`054b7c0`](https://github.com/evmts/tevm-bundler/commit/054b7c07f01d4e5f2dd4a78d248f9891fac392e7), [`787d685`](https://github.com/evmts/tevm-bundler/commit/787d685324cf8a22db37cb7e3663e9d16643458f), [`a40f994`](https://github.com/evmts/tevm-bundler/commit/a40f994a62005e71cecc6b7c62313c9161e20702), [`7ff2a85`](https://github.com/evmts/tevm-bundler/commit/7ff2a857938b609c69c7613bd52ee1b2d5e7d681)]:
+  - @tevm/compiler@1.1.0
+
 ## 1.0.0
 
 ### Patch Changes
